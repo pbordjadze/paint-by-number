@@ -87,6 +87,7 @@ struct RefineColorsPanel: View {
                 .contentShape(.hoverEffect, Circle())
                 .hoverEffect(.highlight)
                 .accessibilityLabel(Text("Color"))
+                .accessibilityValue(Text(ColorNameText.title(template.palette[paint].colorName)))
                 .accessibilityIdentifier("refine-colors-picker")
                 Spacer(minLength: 8)
                 Toggle(isOn: $family) { Text("Similar Colors Too") }
