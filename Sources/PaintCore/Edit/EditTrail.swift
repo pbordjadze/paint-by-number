@@ -60,7 +60,8 @@ public struct EditTrail: Sendable {
 
     /// The most the encoded stops hold, in bytes: 128 MB, about 53 templates of the largest canvas
     /// (where the decoded ones, the base and the newest come to about 70 MB more). Over it, the
-    /// stops farthest from the template shown go first; the opening and the last moves' stay.
+    /// stops thin evenly, by the least thinning that fits (`spacing(at:thinning:)`), so some stay
+    /// near the end; the opening and the last moves' stay.
     public static let keptBytes = 128 << 20
 
     /// What the encoded stops may hold once the system has warned that memory is short
@@ -70,8 +71,8 @@ public struct EditTrail: Sendable {
     /// Whether it holds no more than `relieve()` leaves it.
     public var isRelieved: Bool { budget <= Self.relievedBytes && decodedKept <= 1 }
 
-    /// Memory is short: the stops are held within `bytes` from now on and one stays decoded, the
-    /// farthest thinned first as ever (`settle`), the opening and the last moves' kept. Nothing
+    /// Memory is short: the stops are held within `bytes` from now on and one stays decoded, thinned
+    /// evenly as ever (`settle`), the opening and the last moves' kept. Nothing
     /// the trail shows changes; an Undo far back lays a longer stretch.
     public mutating func relieve(to bytes: Int = relievedBytes) {
         budget = min(budget, bytes)

@@ -38,7 +38,7 @@ def main():
     before, after = rows(args.before), rows(args.after)
     both = min(len(before), len(after))
     # The editor's outcome too, where both runs wrote it (`trail --steps`).
-    key = ("kind", "verdict", "hash") + (("outcome",) if "outcome" in before[0] and "outcome" in after[0] else ())
+    key = ("kind", "verdict", "hash") + (("outcome",) if before and after and "outcome" in before[0] and "outcome" in after[0] else ())
     same = sum(1 for b, a in zip(before, after) if all(b[k] == a[k] for k in key))
     print(f"{len(before)} edits before, {len(after)} after: {same} of {both} identical ({', '.join(key)})")
     first = next((i for i, (b, a) in enumerate(zip(before, after)) if any(b[k] != a[k] for k in key)), None)
