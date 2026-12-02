@@ -1,3 +1,5 @@
+import CoreGraphics
+import PaintCore
 import Testing
 @testable import PaintByNumber
 
@@ -20,6 +22,20 @@ struct RefineModelTests {
         refine.choose(.ink)
         #expect(refine.tool == .eraser)
         #expect(refine.group == .ink)
+    }
+
+    /// A Line Eraser's touch is a tap when it slides a little; a small scrub back and forth, all
+    /// of it within the slop of where it began, is a rub.
+    @Test func aSmallScrubOfTheLineEraserIsNoTap() {
+        // A picture 1000 points wide and tall: a picture point of 0.001 is a point on screen.
+        let screen = RefineScreen(
+            canvas: CGSize(width: 1000, height: 1000), picture: CGSize(width: 1000, height: 1000),
+            view: CGSize(width: 1000, height: 1000), lineWidth: 1.5)
+        func trace(_ xs: [Float]) -> [SIMD2<Float>] { xs.map { SIMD2(0.5 + $0 / 1000, 0.5) } }
+        #expect(RefineModel.isLineEraserTap(trace([0, 3, 6]), on: screen))
+        #expect(!RefineModel.isLineEraserTap(trace([0, 13]), on: screen))
+        #expect(!RefineModel.isLineEraserTap(trace([0, 8, 0, 8, 0]), on: screen))
+        #expect(!RefineModel.isLineEraserTap([], on: screen))
     }
 
     /// Undo while a curve waits to be bent takes the curve back and leaves the flow's history

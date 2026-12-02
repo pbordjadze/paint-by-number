@@ -342,7 +342,11 @@ paint until October 21. Refine's Tool Guide makes its practice picture this way
   search can find up to a quarter unit less than there is: until October 26 a piece that fit its
   2- or 3-digit number could be found short of it and made a detail area), becomes a detail area
   (`Template.detailRegions`); one with less is not cut off: the chains round it go back to being
-  strokes and the cell stays as it was (`Outcome.tooSmall` says where). A line through a crowd
+  strokes and the cell stays as it was (`Outcome.tooSmall` says where). Editor 9 alone also kept
+  an open line's piece with room only for a detail area's number uncut (a band between
+  near-parallel lines), but its line stayed a stroke inside the bigger area, and a fill there
+  flooded all of it with the band's color: editor 10 cuts the band as a detail area again, and a
+  list recorded with 9 lays by 9's rules (`TemplateEditor.Rules`). A line through a crowd
   cuts what it can. The app says a shape is too small only when its line cut nothing off
   (`EditTrail.Verdict.made`): a line through a crowd also closes slivers where it crosses ink
   beside a junction or runs within a unit of a line, and 7 of 12 random ovals on the parrots book

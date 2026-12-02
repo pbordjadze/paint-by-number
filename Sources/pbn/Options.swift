@@ -34,7 +34,7 @@ struct Options {
     /// `pbn refine` from Refine's Start From Blank: the photo as one area (`TemplateEditor.blank`).
     var blank = false
     /// `pbn edit` and `pbn refine`: the editor version whose rules lay the edits
-    /// (`TemplateEditor.openSliverVersion`), as a painting's `refinements.json` records it; nil is
+    /// (`TemplateEditor.Rules`), as a painting's `refinements.json` records it; nil is
     /// the file's own `editorVersion` (`pbn edit`), else this build's.
     var editor: Int?
     /// `pbn refine` writes each gesture's pictures; `--no-steps` only before and after.

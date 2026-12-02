@@ -262,6 +262,26 @@ struct EditTrailTests {
         #expect(most < 70, "an Undo in a row laid \(most)")
     }
 
+    /// A memory warning (`relieve(to:)`) thins the stops to the lower budget and keeps one
+    /// decoded; the opening stays, the template shown is the same, and an Undo still lays the
+    /// template the shorter list makes.
+    @Test func reliefThinsTheStopsAndKeepsTheOpening() throws {
+        let list: [Edit] = (0..<400).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
+        var trail = EditTrail(base: TemplateEditorTests.scene)
+        let one = TemplateEditorTests.scene.encoded().count
+        try trail.move(to: Array(list.prefix(100)))
+        trail.markOpening()
+        try trail.move(to: list)
+        let shown = trail.template
+        #expect(!trail.isRelieved)
+        trail.relieve(to: 6 * one)
+        #expect(trail.isRelieved && trail.snapshotCount <= 1 && trail.template == shown)
+        #expect(trail.holding.encodedBytes <= 6 * one + 3 * one)
+        #expect(trail.stopCounts.contains(100), "the opening stays")
+        try trail.move(to: Array(list.dropLast(50)))
+        #expect(trail.template == TemplateEditorTests.scene && trail.snapshotCount <= 1 && trail.isRelieved)
+    }
+
     /// Whatever the moves, the template shown is the one the list makes laid whole from the
     /// base, byte for byte, and so is what the trail says of each edit: a template taken from a
     /// kept one is never another.

@@ -108,13 +108,14 @@ struct EditWork {
     /// The edit is a split (`TemplateEditor.Edit.split`): the line it lays is an undrawn boundary,
     /// its ends meet any edge, and what of it closes nothing leaves no stroke.
     var splitting = false
-    /// The editor version whose rules lay the edit (`TemplateEditor.openSliverVersion`).
+    /// The editor version whose rules lay the edit (`TemplateEditor.Rules`).
     var editor = TemplateEditor.version
     /// The edit is a closed draw (a figure from Shapes, a loop of the Pen): a sliver of it that ink
     /// there before bounds in part is not cut off (`isSliver`).
     var closedDraw = false
     /// The edit is an open drawn line (`TemplateEditor.Edit.draw`, not closed): the one edit whose
-    /// thin pieces with room only for a detail area's number are not cut off (`splitRegion`). A
+    /// thin pieces with room only for a detail area's number are not cut off (`splitRegion`), in
+    /// a list editor 9 began (`TemplateEditor.Rules.declinesOpenSlivers`). A
     /// reshape, a Cell Edge, a split and the Brush lay lines too, and cut as they always have.
     var openDraw = false
     /// The boundaries this edit's line laid (the chains of its line; `drawRun`): a split's

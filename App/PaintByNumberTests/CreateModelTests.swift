@@ -729,6 +729,71 @@ struct CreateModelTests {
         model.cancelAll()
     }
 
+    /// An Undo pressed while an edit is on its way is that edit's: when the edit makes nothing (a
+    /// rub over no line), the change before it stays; when it makes something, it is taken back.
+    /// A change queued after the edit (a repaint) releases it: the Undo takes that change back.
+    @Test func anUndoForAnEditThatMakesNothingTakesNothingBack() async throws {
+        let model = CreateModel()
+        model.load(sample: try #require(Sample.named("red-fox")))
+        try await waitUntil { model.isFinal }
+        let before = try #require(model.preview?.template)
+        model.beginRefining()
+        try await waitForEdits(model, model.edit(line(in: before)))
+        let first = model.refinements.edits
+        try #require(first.count == 1)
+        let rub = TemplateEditor.Edit.erase(path: [SIMD2(0.5, 0.5)], radius: 0.01)
+
+        _ = model.edit(rub)
+        model.undo()
+        await model.editsLaid()
+        #expect(model.refinements.edits == first)
+
+        // A second Undo, sent after the first, takes back the line as usual.
+        model.undo()
+        await model.editsLaid()
+        #expect(model.refinements.edits.isEmpty)
+
+        // An edit that makes something, undone on its way, is taken back alone: the same short
+        // line, laid once first to be sure it cuts, then sent again with an Undo after it.
+        model.redo()
+        await model.editsLaid()
+        try #require(model.refinements.edits == first)
+        let w = Float(before.width), h = Float(before.height)
+        let short = TemplateEditor.Edit.draw(points: [SIMD2(0.2 * w, 0.2 * h), SIMD2(0.3 * w, 0.25 * h)])
+        try await waitForEdits(model, model.edit(short))
+        try #require(model.refinements.edits.count == 2, "the short line is made")
+        model.undo()
+        await model.editsLaid()
+        try #require(model.refinements.edits == first)
+        _ = model.edit(short)
+        model.undo()
+        await model.editsLaid()
+        #expect(model.refinements.edits == first)
+
+        // A repaint queued after a rub on its way: the Undo is the repaint's.
+        let from = try #require(model.preview?.template.palette.first?.oklab)
+        _ = model.edit(rub)
+        model.recolor(.repaint(from: from, to: SIMD3(0.5, 0.1, -0.1), family: true))
+        model.undo()
+        await model.editsLaid()
+        #expect(model.refinements.edits == first)
+        model.cancelAll()
+    }
+
+    /// A memory warning that comes while the flow has no trail yet (its photo still being made)
+    /// still leaves the trail made later keeping fewer templates.
+    @Test func aMemoryWarningHoldsForTrailsMadeLater() async throws {
+        let model = CreateModel()
+        model.load(sample: try #require(Sample.named("red-fox")))
+        model.relieveMemory()
+        try await waitUntil { model.isFinal }
+        let before = try #require(model.preview?.template)
+        model.beginRefining()
+        try await waitForEdits(model, model.edit(line(in: before)))
+        #expect(model.trailIsRelieved)
+        model.cancelAll()
+    }
+
     /// A tap of Fill makes the shape under it an area, and a tap in that area takes the fill out
     /// again: the template is the one it was.
     @Test func aTapInAFilledAreaClearsTheFill() async throws {

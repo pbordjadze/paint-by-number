@@ -825,7 +825,7 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   preview's sliders on this path. A refined painting keeps the trail its edits were laid on
   beside its template (`ArtworkStore.KeptTrail`: `trail-base.pbnt`, `trail.json`, written by
   Start and by Done, left behind by any other new template, checked against the template's
-  digest, the editor and the editor version its refinements record), so its ✎ Change opens on its own base with nothing made or laid
+  digest, the editor, and rules the same as those of the editor version its refinements record, `TemplateEditor.sameRules`, as a draft's kept trail is), so its ✎ Change opens on its own base with nothing made or laid
   again; without one (a painting refined before, or a trail that no longer fits) the base is
   made again and the edits laid. Demos opening on a preview, drafts and drawings resumed keep the preview.
   `PaintNowTests`. From 1.5 (painting-company row 361) Tonight's
@@ -958,7 +958,7 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   was the ink's width and Snap on or off was the same, painting-company row 175; until November 3
   a free tip, a corner, the picture's edge or a stroke past a wall's corner kept many a newcomer's
   shape open, `tools/refine_from_scratch.py`, which also replays that QA with `--qa`; and the
-  editor closes a shape drawn in pieces however they lie, `TemplateEditor.version` 3, and a strip between two lines drawn from one shape to another, 4, and leaves a sliver that ink there before bounds in part uncut, 5, and an open line's band with room only for a detail area's number, 9; never onto writing, which the editor never
+  editor closes a shape drawn in pieces however they lie, `TemplateEditor.version` 3, and a strip between two lines drawn from one shape to another, 4, and leaves a sliver that ink there before bounds in part uncut, 5 (9 alone also left an open line's band with room only for a detail area's number uncut, its line a stroke inside the area, where a fill flooded the area: 10 cuts the band as a detail area again; a list keeps its editor's rules, `TemplateEditor.Rules`); never onto writing, which the editor never
   joins a line to: `RefineGestures.drawingLines(of:writing:)`, `LineArtDrawing.Line.isWriting`), Shapes draws a straight line, a rectangle, an oval, a curve (two
   drags: its ends, then its bend), a hexagon or a star (`RefineShape`, `ShapePath`); the Eraser
   rubs out what it touches (a tap, a dab), the Line Eraser rubs too and a tap takes a line from
@@ -1151,7 +1151,11 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     sparser to the edge of the 300 steps, within 128 MB (`spacing(at:)`, `keptBytes`), with the
     ones the last moves left and the one Refine opened on (`markOpening`), and lays a changed
     list only from the kept template that shares the most of it (`move(to:)`); the history's
-    steps share their edits in runs (`RefineHistory.Steps`). A tap in a filled area removes that
+    steps share their edits in runs (`RefineHistory.Steps`). On a memory warning the trail keeps
+    a quarter of that and one decoded (`CreateModel.relieveMemory`, `MemoryWarnings`,
+    `EditTrail.relieve(to:)`), and so does every trail made after it until another photo comes. An
+    Undo pressed while an edit is on its way, with nothing queued after it, is that edit's: if it
+    lands as nothing, nothing is taken back (`CreateModel.undo`). A tap in a filled area removes that
     fill's edit and lays the edits after it again.
   - **What still regenerates, and why.** The text corrections (the Text tool, always offered:
     a tap turning a found line off or on, a drag marking one it missed), and the sliders, are image settings: they make the base again (`startGeneration`,

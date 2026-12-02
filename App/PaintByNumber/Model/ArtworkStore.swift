@@ -186,8 +186,9 @@ nonisolated struct ArtworkStore: Sendable {
             /// The editor that laid them (`TemplateEditor.version` of the app that kept it): an
             /// app with another editor lays them again.
             var editor: Int
-            /// The editor version whose rules it laid them by (`EditTrail.editor`), the one the
-            /// painting's refinements record.
+            /// The editor version whose rules it laid them by (`EditTrail.editor`): one with the
+            /// same rules as the painting's refinements record (`TemplateEditor.Rules`; a list
+            /// below 8 is raised to 8 by its first line laid as drawn, and lays alike).
             var rules: Int
             /// `digest(of:)` of the template they made: the trail is that template's alone.
             var templateDigest: String
@@ -230,7 +231,7 @@ nonisolated struct ArtworkStore: Sendable {
             let size = try fm.attributesOfItem(atPath: recordURL.path)[.size] as? Int ?? .max
             guard size <= KeptTrail.maximumRecordBytes(edits: edits) else { return nil }
             let record = try JSONDecoder().decode(KeptTrail.Record.self, from: Data(contentsOf: recordURL))
-            guard record.editor == TemplateEditor.version, record.rules == refinements.editorVersion,
+            guard record.editor == TemplateEditor.version, TemplateEditor.sameRules(record.rules, refinements.editorVersion),
                   record.made.count == edits,
                   try KeptTrail.digest(of: KeptTrail.editsEncoding(refinements.edits)) == record.editsDigest
             else { return nil }
@@ -251,7 +252,8 @@ nonisolated struct ArtworkStore: Sendable {
     /// base and which edits changed it, `KeptTrail`). A failure leaves none: the painting is whole
     /// without it, and the next ✎ Change lays its edits again.
     private func keepTrail(_ trail: EditTrail.Kept?, of template: Template, refinements: TemplateRefinements, in dir: URL, id: UUID) {
-        guard let trail, !trail.edits.isEmpty, trail.edits == refinements.edits, trail.editor == refinements.editorVersion,
+        guard let trail, !trail.edits.isEmpty, trail.edits == refinements.edits,
+              TemplateEditor.sameRules(trail.editor, refinements.editorVersion),
               trail.template == template
         else { return }
         do {

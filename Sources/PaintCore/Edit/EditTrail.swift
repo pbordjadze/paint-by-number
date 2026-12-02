@@ -34,7 +34,7 @@ public struct EditTrail: Sendable {
     public let base: Template
     /// The editor version whose rules lay the edits: the one their list recorded (the app's
     /// `TemplateRefinements.editorVersion`), so a list begun with an earlier editor, and the
-    /// edits added to it, lay as it was made (`TemplateEditor.openSliverVersion`).
+    /// edits added to it, lay as it was made (`TemplateEditor.Rules`).
     public let editor: Int
     /// The edits laid so far, in order, as the list that was asked for gives them.
     public private(set) var edits: [TemplateEditor.Edit] = []
@@ -50,6 +50,8 @@ public struct EditTrail: Sendable {
     private var departures = 0
     /// The bytes the encoded stops may hold: `keptBytes` (a test's smaller one shows the thinning).
     var budget = Self.keptBytes
+    /// How many kept templates stay decoded: `snapshotsKept`, fewer once memory ran short (`relieve`).
+    private var decodedKept = Self.snapshotsKept
 
     /// How many kept templates stay decoded: a full canvas's template is 10–20 MB, most of it the
     /// region map (Instruments, painting-company row 263: the create flow peaked at 1.3 GB). The
@@ -60,6 +62,22 @@ public struct EditTrail: Sendable {
     /// (where the decoded ones, the base and the newest come to about 70 MB more). Over it, the
     /// stops farthest from the template shown go first; the opening and the last moves' stay.
     public static let keptBytes = 128 << 20
+
+    /// What the encoded stops may hold once the system has warned that memory is short
+    /// (`relieve(to:)`): a quarter of `keptBytes`.
+    public static let relievedBytes = keptBytes / 4
+
+    /// Whether it holds no more than `relieve()` leaves it.
+    public var isRelieved: Bool { budget <= Self.relievedBytes && decodedKept <= 1 }
+
+    /// Memory is short: the stops are held within `bytes` from now on and one stays decoded, the
+    /// farthest thinned first as ever (`settle`), the opening and the last moves' kept. Nothing
+    /// the trail shows changes; an Undo far back lays a longer stretch.
+    public mutating func relieve(to bytes: Int = relievedBytes) {
+        budget = min(budget, bytes)
+        decodedKept = min(decodedKept, 1)
+        settle()
+    }
 
     /// How many of the templates the last moves left behind stay kept whatever their distance:
     /// the one an Undo or a change in the middle left (for Redo, or its Undo) and the one before.
@@ -209,9 +227,10 @@ public struct EditTrail: Sendable {
 
     /// The trail `kept` was, whatever list is wanted now: from it another list is laid only from
     /// where the two part (`move(to:)`). Nil when it was laid on another base than `base`, or by
-    /// another editor version's rules than `editor`.
+    /// other rules than `editor`'s (`TemplateEditor.Rules`: a version whose rules are the same
+    /// takes it up, as `editor`).
     public init?(base: Template, resuming kept: Kept, editor: Int = TemplateEditor.version) {
-        guard kept.made.count == kept.edits.count, kept.editor == editor, kept.base == base else { return nil }
+        guard kept.made.count == kept.edits.count, TemplateEditor.sameRules(kept.editor, editor), kept.base == base else { return nil }
         self.base = base
         self.editor = editor
         edits = kept.edits
@@ -419,7 +438,7 @@ public struct EditTrail: Sendable {
             // The opening marked where the trail stands is the newest itself, its memory shared,
             // until the trail moves on.
             if distance[k] == 0 { continue }
-            if decoded < Self.snapshotsKept {
+            if decoded < decodedKept {
                 decoded += 1
                 continue
             }

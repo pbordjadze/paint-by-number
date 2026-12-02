@@ -448,7 +448,7 @@ final class RefineModel {
             // the line's end, which then doubled back.
             if let last = current.last, screen.onScreenLength(point - last) >= 1 { current.append(point) }
             // A Line Eraser's tap that slid a little (a Pencil's does) is still a tap, not a rub.
-            if tool == .smartEraser, current.allSatisfy({ screen.onScreenLength($0 - first) < Self.lineEraserTapSlop }) {
+            if tool == .smartEraser, Self.isLineEraserTap(current, on: screen) {
                 endStroke()
                 eraseLine(at: first)
                 return
@@ -484,7 +484,20 @@ final class RefineModel {
     /// How far, in points on screen, a Line Eraser's touch may slide and still take the line
     /// under it as a tap does: past a pan's own start (about 10 points), or a slide that began
     /// the brush could never count as a tap.
-    static let lineEraserTapSlop: CGFloat = 12
+    nonisolated static let lineEraserTapSlop: CGFloat = 12
+    /// How long, in points on screen, a Line Eraser's touch may run in all and still be a tap: a
+    /// small scrub back and forth stays within the slop of where it began, and is a rub.
+    nonisolated static let lineEraserTapPath: CGFloat = 16
+
+    /// Whether a Line Eraser's `trace` (picture points) is a tap, which takes the whole line under
+    /// it: every point within `lineEraserTapSlop` of the first, and the path within `lineEraserTapPath`.
+    nonisolated static func isLineEraserTap(_ trace: [SIMD2<Float>], on screen: RefineScreen) -> Bool {
+        guard let first = trace.first,
+              trace.allSatisfy({ screen.onScreenLength($0 - first) < lineEraserTapSlop })
+        else { return false }
+        let path = zip(trace, trace.dropFirst()).reduce(CGFloat(0)) { $0 + screen.onScreenLength($1.1 - $1.0) }
+        return path < lineEraserTapPath
+    }
 
     func endStroke() {
         trace = nil

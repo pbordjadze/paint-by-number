@@ -125,8 +125,8 @@ nonisolated struct DraftStore: Sendable {
     }
 
     /// The trail kept beside the draft's `refinements`, nil when there is none or it can't be
-    /// read. It was laid by the rules of the editor version they record (`write` keeps no other),
-    /// so a draft begun with an earlier editor is taken up again as it was, not laid again.
+    /// read. It was laid by the rules of the editor version they record (`write` keeps none laid by
+    /// other rules, `TemplateEditor.Rules`), so a draft begun with an earlier editor is taken up again as it was, not laid again.
     func kept(refinements: TemplateRefinements) -> EditTrail.Kept? {
         let edits = refinements.edits
         guard fm.fileExists(atPath: url(KeptFile.made).path) else { return nil }
@@ -171,7 +171,8 @@ nonisolated struct DraftStore: Sendable {
                 guard fm.fileExists(atPath: url(.source).path) else { throw StoreError.missingPhoto }
                 try fm.copyItem(at: url(.source), to: stored)
             }
-            if let kept, kept.edits == draft.refinements.edits, kept.editor == draft.refinements.editorVersion {
+            if let kept, kept.edits == draft.refinements.edits,
+               TemplateEditor.sameRules(kept.editor, draft.refinements.editorVersion) {
                 do {
                     for (file, template) in [(KeptFile.base, kept.base), (.laid, kept.template)] {
                         let compressed = try (template.encoded() as NSData).compressed(using: .lzfse) as Data
