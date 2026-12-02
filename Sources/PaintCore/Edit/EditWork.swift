@@ -189,6 +189,7 @@ struct EditWork {
 
         /// The edges whose boxes may meet the box `lo`–`hi`, each once, in order.
         func edges(meeting lo: LatticePoint, _ hi: LatticePoint) -> [Int] {
+            guard lo.x <= hi.x, lo.y <= hi.y else { return [] }
             let (xs, ys) = span(lo, hi)
             var found: [Int] = []
             for y in ys { for x in xs { for e in cells[y * Self.side + x] { found.append(Int(e)) } } }
@@ -206,6 +207,8 @@ struct EditWork {
             cells: Array(repeating: [], count: EdgeGrid.side * EdgeGrid.side))
         for e in t.edges.indices where !edgeDead[e] {
             let b = box(of: e)
+            // An edge with no points has an empty box, which meets nothing (as the full walk has it).
+            guard b.lo.x <= b.hi.x, b.lo.y <= b.hi.y else { continue }
             let (xs, ys) = grid.span(b.lo, b.hi)
             for y in ys { for x in xs { grid.cells[y * EdgeGrid.side + x].append(Int32(e)) } }
         }
