@@ -66,7 +66,7 @@ enum Fields {
     static var tuning: [String: WritableKeyPath<PipelineTuning, Float>] {
         ["smoothing": \.smoothing, "textureFlattening": \.textureFlattening, "minimumCellSize": \.minimumCellSize,
          "subjectEmphasis": \.subjectEmphasis, "accentColors": \.accentColors, "colorfulness": \.colorfulness,
-         "subjectCellSize": \.subjectCellSize, "faceCellSize": \.faceCellSize]
+         "subjectCellSize": \.subjectCellSize, "faceCellSize": \.faceCellSize, "paintSpacing": \.paintSpacing]
     }
 }
 

@@ -907,7 +907,8 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   lights turned warm and its shadows cool, its greys mixed from color (no mud), and the
   tuning `subjectCellSize` 2.5 and `faceCellSize` 3 (`CreateModel.newTuning`: the subject's
   body in fewer, larger cells, the face kept; a large face in broad tones, its eyes kept, which
-  Auto's drafts, having no eyes, don't see); Auto chooses with that tuning and `AutoTaste.finished` (`newTaste`),
+  Auto's drafts, having no eyes, don't see; `paintSpacing` 1.5, paints never nearer than 0.03,
+  so a high Colors count makes no paints a painter can't tell apart); Auto chooses with that tuning and `AutoTaste.finished` (`newTaste`),
   and the mix is laid on its choice (`CreateModel.mixed`, the first draft too). A resumed draft
   keeps the mix and tuning it recorded. The release, starters and regenerated paintings keep
   what their settings record.

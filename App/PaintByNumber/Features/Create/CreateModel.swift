@@ -462,9 +462,12 @@ final class CreateModel {
     /// subject's body in fewer, larger cells, the face kept (`PipelineTuning.subjectCellSize`),
     /// a large face in broad tones, its eyes kept (`faceCellSize`; Auto's drafts have no eyes,
     /// so it scores a face's cells as importance sizes them, a few too many), and Auto scoring the finished painting (`AutoTaste.finished`), so its time band doesn't
-    /// buy the detail back; the release's are the defaults. The tuning is recorded with the
-    /// painting like the mix; the taste is in no painting (decisions are never stored).
-    nonisolated static let newTuning = PipelineTuning(subjectCellSize: 2.5, faceCellSize: 3)
+    /// buy the detail back; the release's are the defaults. Its paints are at least one and a
+    /// half just-noticeable differences apart (`paintSpacing`): a high Colors setting made
+    /// paints a painter couldn't tell apart, side by side in the tray. The tuning is recorded
+    /// with the painting like the mix, so a painting made before keeps its paints when remade;
+    /// the taste is in no painting (decisions are never stored).
+    nonisolated static let newTuning = PipelineTuning(subjectCellSize: 2.5, faceCellSize: 3, paintSpacing: 1.5)
     nonisolated static let newTaste = AutoTaste.finished
 
     /// The mix and tuning of the settings: a new photo's (`newPaintMix`, `newTuning`), or the
@@ -1939,7 +1942,7 @@ final class CreateModel {
                     // the importance map; the candidate's count bounds how close.
                     template.palette = mix.mixed(
                         template.palette, shares: mix == .kit ? [] : LivelyPaint.shares(of: template), space: template.colorSpace,
-                        minDistance: GenerationSettings(colorCount: template.palette.count).minPaletteDistance)
+                        minDistance: GenerationSettings(colorCount: template.palette.count, tuning: tuning).minPaletteDistance)
                 }
                 guard let preview = try? Self.makePreview(
                     template, settings: nil, refinements: TemplateRefinements(), isDraft: true, style: .painting)

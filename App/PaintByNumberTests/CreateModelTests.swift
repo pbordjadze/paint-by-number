@@ -452,6 +452,8 @@ struct CreateModelTests {
         #expect(model.settings.colorCount == 12)
         model.colorCount = 999
         #expect(model.settings.colorCount == GenerationSettings.colorCountRange.upperBound)
+        // A new painting's paints stay visibly apart at the most Colors (`PipelineTuning.paintSpacing`).
+        #expect(model.settings.minPaletteDistance == 0.03)
         #expect(model.preview == nil && !model.isFinal)
     }
 
