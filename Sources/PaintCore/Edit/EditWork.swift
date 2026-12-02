@@ -180,26 +180,44 @@ struct EditWork {
         return (lo, hi)
     }
 
-    /// The alive edges filed by the cells of a uniform grid over the canvas that their boxes
-    /// cover: the edges a box may meet, found without walking them all. Good only while no edge
-    /// changes (`contacts(of:near:)`).
+    /// Boxes (of the alive edges, `edgeGrid()`; of strokes or lines, `drawRun` and `node`) filed by
+    /// the cells of a uniform grid over the canvas that they cover: the ones a box may meet, found
+    /// without walking them all. Good only while none of them changes (`contacts(of:near:)`).
     struct EdgeGrid {
         static let side = 64
         let cell: Int64
-        var cells: [[Int32]]
+        /// Each cell's indices, in increasing order.
+        var cells: [[Int]]
 
-        /// The cells a box covers, as column and row ranges.
+        /// An empty grid over a canvas `extent` lattice units on its long side.
+        init(extent: Int64) {
+            cell = max(1, (extent + Int64(Self.side) - 1) / Int64(Self.side))
+            cells = Array(repeating: [], count: Self.side * Self.side)
+        }
+
+        /// Files `index` (each larger than the one filed before) under the cells its box covers. An
+        /// empty box meets nothing and is not filed.
+        mutating func file(_ index: Int, _ lo: LatticePoint, _ hi: LatticePoint) {
+            guard lo.x <= hi.x, lo.y <= hi.y else { return }
+            let (xs, ys) = span(lo, hi)
+            for y in ys { for x in xs { cells[y * Self.side + x].append(index) } }
+        }
+
+        /// The cells a box covers, as column and row ranges (clamped to the grid: a box off the
+        /// canvas files, and is found, in the cells at its edge).
         func span(_ lo: LatticePoint, _ hi: LatticePoint) -> (ClosedRange<Int>, ClosedRange<Int>) {
             func index(_ v: Int64) -> Int { min(max(Int(Lattice.floorDiv(v, cell)), 0), Self.side - 1) }
             return (index(lo.x)...index(hi.x), index(lo.y)...index(hi.y))
         }
 
-        /// The edges whose boxes may meet the box `lo`–`hi`, each once, in order.
+        /// The indices filed whose boxes may meet the box `lo`–`hi`, each once, in order.
         func edges(meeting lo: LatticePoint, _ hi: LatticePoint) -> [Int] {
             guard lo.x <= hi.x, lo.y <= hi.y else { return [] }
             let (xs, ys) = span(lo, hi)
+            // Most boxes lie in one cell, whose list is the answer as it is.
+            if xs.count == 1, ys.count == 1 { return cells[ys.lowerBound * Self.side + xs.lowerBound] }
             var found: [Int] = []
-            for y in ys { for x in xs { for e in cells[y * Self.side + x] { found.append(Int(e)) } } }
+            for y in ys { for x in xs { found.append(contentsOf: cells[y * Self.side + x]) } }
             found.sort()
             var out: [Int] = []
             for e in found where e != out.last { out.append(e) }
@@ -207,17 +225,15 @@ struct EditWork {
         }
     }
 
+    /// A grid over this canvas.
+    var emptyGrid: EdgeGrid { EdgeGrid(extent: Int64(max(t.width, t.height)) * Lattice.unit) }
+
     mutating func edgeGrid() -> EdgeGrid {
-        let extent = Int64(max(t.width, t.height)) * Lattice.unit
-        var grid = EdgeGrid(
-            cell: max(1, (extent + Int64(EdgeGrid.side) - 1) / Int64(EdgeGrid.side)),
-            cells: Array(repeating: [], count: EdgeGrid.side * EdgeGrid.side))
+        var grid = emptyGrid
         for e in t.edges.indices where !edgeDead[e] {
             let b = box(of: e)
             // An edge with no points has an empty box, which meets nothing (as the full walk has it).
-            guard b.lo.x <= b.hi.x, b.lo.y <= b.hi.y else { continue }
-            let (xs, ys) = grid.span(b.lo, b.hi)
-            for y in ys { for x in xs { grid.cells[y * EdgeGrid.side + x].append(Int32(e)) } }
+            grid.file(e, b.lo, b.hi)
         }
         return grid
     }
