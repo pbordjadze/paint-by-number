@@ -162,17 +162,18 @@ extension EditWork {
         var contact: Lattice.Contact
     }
 
-    /// Every contact of `poly` with the alive edges.
-    mutating func contacts(of poly: [LatticePoint]) -> [Contact] {
+    /// Every contact of `poly` with the alive edges, in the order of the edges, their segments
+    /// and its own. `grid`, made since the edges last changed, says which edges to look at.
+    mutating func contacts(of poly: [LatticePoint], near grid: EdgeGrid? = nil) -> [Contact] {
         var lo = LatticePoint(repeating: .max), hi = LatticePoint(repeating: .min)
         for p in poly { lo = pointwiseMin(lo, p); hi = pointwiseMax(hi, p) }
         var out: [Contact] = []
-        for e in t.edges.indices where !edgeDead[e] {
+        for e in grid?.edges(meeting: lo, hi) ?? Array(t.edges.indices) where !edgeDead[e] {
             let b = box(of: e)
             guard b.lo.x <= hi.x, b.hi.x >= lo.x, b.lo.y <= hi.y, b.hi.y >= lo.y else { continue }
-            let pts = lattice(of: e)
-            for j in 0..<(pts.count - 1) {
-                let a0 = pts[j], a1 = pts[j + 1]
+            let start = Int(t.edges[e].pointStart), count = Int(t.edges[e].pointCount)
+            for j in 0..<(count - 1) {
+                let a0 = Lattice.point(t.points[start + j]), a1 = Lattice.point(t.points[start + j + 1])
                 guard max(a0.x, a1.x) >= lo.x, min(a0.x, a1.x) <= hi.x, max(a0.y, a1.y) >= lo.y, min(a0.y, a1.y) <= hi.y else { continue }
                 for k in 0..<(poly.count - 1) {
                     let c = Lattice.contact(poly[k], poly[k + 1], a0, a1)
@@ -224,10 +225,13 @@ extension EditWork {
             return (pts, slo, shi)
         }
         var judged: [Int: (ok: Bool, touchesOutline: Bool)] = [:]
+        // The edges stand still while the strokes are judged: one grid serves every stroke.
+        var grid: EdgeGrid?
         func judge(_ i: Int) -> (ok: Bool, touchesOutline: Bool) {
             if let known = judged[i] { return known }
             let pts = shapes[i]!.points
-            let found = contacts(of: pts)
+            if grid == nil { grid = edgeGrid() }
+            let found = contacts(of: pts, near: grid)
             let verdict = (
                 ok: Self.isSimple(pts) && !found.contains { c in
                     switch c.contact {
@@ -246,11 +250,15 @@ extension EditWork {
             }
             return false
         }
+        // Each stroke's box on its own (an empty one for a stroke with no shape): following the
+        // chain reads them for every pair of strokes.
+        let boxes = shapes.map { $0.map { (lo: $0.lo, hi: $0.hi) } ?? (lo: LatticePoint(repeating: .max), hi: LatticePoint(repeating: .min)) }
         func meets(_ i: Int, _ points: [LatticePoint], within lo: LatticePoint, _ hi: LatticePoint) -> Bool {
-            guard let shape = shapes[i], shape.lo.x <= hi.x, shape.hi.x >= lo.x, shape.lo.y <= hi.y, shape.hi.y >= lo.y else { return false }
+            let box = boxes[i]
+            guard box.lo.x <= hi.x, box.hi.x >= lo.x, box.lo.y <= hi.y, box.hi.y >= lo.y, let shape = shapes[i] else { return false }
             return meet(points, shape.points) && isCandidate(i)
         }
-        var taken = Set(strokes.indices.filter { meets($0, run, within: lo, hi) })
+        var taken = strokes.indices.map { meets($0, run, within: lo, hi) }
         // And the strokes of the regions the line runs through that touch those regions'
         // outlines: two of them can close a shape between them without meeting at all, as two
         // lines drawn from one shape to another do round the strip between (a stem from a flower
@@ -259,20 +267,20 @@ extension EditWork {
         for (a, b) in zip(run, run.dropFirst()) {
             if let r = locate(a &+ b, scale: 2) { crossed.insert(r) }
         }
-        for i in strokes.indices where !taken.contains(i) && shapes[i] != nil && crossed.contains(strokes[i].region) {
+        for i in strokes.indices where !taken[i] && shapes[i] != nil && crossed.contains(strokes[i].region) {
             let verdict = judge(i)
-            if verdict.ok && verdict.touchesOutline { taken.insert(i) }
+            if verdict.ok && verdict.touchesOutline { taken[i] = true }
         }
-        var frontier = taken.sorted()
+        var frontier = strokes.indices.filter { taken[$0] }
         while let a = frontier.popLast() {
             let shape = shapes[a]!
-            for b in strokes.indices where !taken.contains(b) && meets(b, shape.points, within: shape.lo, shape.hi) {
-                taken.insert(b)
+            for b in strokes.indices where !taken[b] && meets(b, shape.points, within: shape.lo, shape.hi) {
+                taken[b] = true
                 frontier.append(b)
             }
         }
         // In the strokes' order, as they were when the box held them all.
-        let candidates = taken.sorted().map { (index: $0, points: shapes[$0]!.points) }
+        let candidates = strokes.indices.filter { taken[$0] }.map { (index: $0, points: shapes[$0]!.points) }
         let members = Array(candidates.indices)
 
         var lines = [NodedLine(points: run)] + members.map { NodedLine(points: candidates[$0].points) }
@@ -435,8 +443,17 @@ extension EditWork {
                     grew = true
                 }
             }
+            // Lines whose boxes are apart have no contact (`Lattice.contact` finds none between
+            // segments whose boxes are apart): only the pairs whose boxes meet are walked.
+            let boxes = lines.map { line in
+                var lo = LatticePoint(repeating: .max), hi = LatticePoint(repeating: .min)
+                for p in line.points { lo = pointwiseMin(lo, p); hi = pointwiseMax(hi, p) }
+                return (lo: lo, hi: hi)
+            }
             for a in lines.indices {
                 for b in a..<lines.count {
+                    guard boxes[a].lo.x <= boxes[b].hi.x, boxes[b].lo.x <= boxes[a].hi.x,
+                          boxes[a].lo.y <= boxes[b].hi.y, boxes[b].lo.y <= boxes[a].hi.y else { continue }
                     let pa = lines[a].points, pb = lines[b].points
                     let closed = pa.first == pa.last
                     for k in 0..<(pa.count - 1) {
@@ -465,8 +482,11 @@ extension EditWork {
                     }
                 }
             }
+            // The edges are cut only once every line has been met with them, so one grid serves
+            // all the lines; filing every edge pays only when there are a few lines to look up.
+            let grid = lines.count >= 8 ? edgeGrid() : nil
             for i in lines.indices {
-                for c in contacts(of: lines[i].points) {
+                for c in contacts(of: lines[i].points, near: grid) {
                     var found: [LatticePoint] = []
                     switch c.contact {
                     case .none: continue

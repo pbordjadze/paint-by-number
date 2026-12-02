@@ -133,6 +133,8 @@ extension EditWork {
         var outLabels: [Label] = []
         var mesh = FillMesh()
         var scratch: [Int32] = []
+        // The region that last used each vertex: its vertices found without a set.
+        var seenBy: [Int] = []
         for r in aliveRegions {
             var region = t.regions[r]
             region.ringStart = UInt32(rings.count)
@@ -168,8 +170,15 @@ extension EditWork {
             } else {
                 // Copied as it was: the vertices its triangles use, in their order.
                 let lo = Int(t.regions[r].indexStart), n = Int(t.regions[r].indexCount)
-                var used = Set<Int32>()
-                for k in lo..<(lo + n) { used.insert(Int32(t.mesh.indices[k])) }
+                if seenBy.count < t.mesh.vertices.count { seenBy = [Int](repeating: -1, count: t.mesh.vertices.count) }
+                var used: [Int32] = []
+                for k in lo..<(lo + n) {
+                    let v = Int(t.mesh.indices[k])
+                    if seenBy[v] != r {
+                        seenBy[v] = r
+                        used.append(Int32(v))
+                    }
+                }
                 let sorted = used.sorted()
                 if scratch.count < t.mesh.vertices.count { scratch = [Int32](repeating: 0, count: t.mesh.vertices.count) }
                 let base = UInt32(mesh.vertices.count)

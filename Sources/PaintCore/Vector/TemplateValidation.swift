@@ -97,6 +97,7 @@ extension Template {
         guard report.invalidEdges.isEmpty else { return report }
 
         var totalArea = 0.0
+        var used: [UInt64] = []
         for r in 0..<regions.count {
             let region = regions[r]
             var ringsOK = region.ringCount >= 1
@@ -131,7 +132,7 @@ extension Template {
             var meshOK = region.indexCount % 3 == 0
             let lo = Int(region.indexStart), hi = Int(region.indexStart) + Int(region.indexCount)
             guard work.consume(Int(region.indexCount)) else { return exceeded("region mesh spans") }
-            var used = Set<SIMD2<Float>>()
+            used.removeAll(keepingCapacity: true)
             for t in stride(from: lo, to: hi, by: 3) where meshOK {
                 let a = mesh.vertices[Int(mesh.indices[t])], b = mesh.vertices[Int(mesh.indices[t + 1])]
                 let c = mesh.vertices[Int(mesh.indices[t + 2])]
@@ -139,11 +140,15 @@ extension Template {
                 let ta = Template.signedArea([a, b, c])
                 if ta < 0 { meshOK = false }
                 meshArea += ta
-                used.insert(a); used.insert(b); used.insert(c)
+                if let k = Self.vertexKey(a) { used.append(k) }
+                if let k = Self.vertexKey(b) { used.append(k) }
+                if let k = Self.vertexKey(c) { used.append(k) }
             }
             // Watertight: every boundary vertex is a triangle vertex (no T-junctions against
-            // the neighbouring region's triangles).
-            if polygons.contains(where: { $0.contains { !used.contains($0) } }) { meshOK = false }
+            // the neighbouring region's triangles). Sorted keys, not a set: hashing every
+            // vertex of every region was a third of an edit's validation.
+            used.sort()
+            if polygons.contains(where: { $0.contains { !Self.sortedKeys(used, contain: $0) } }) { meshOK = false }
             if !meshOK || abs(meshArea - area) > 1e-4 * max(1, abs(area)) || abs(Double(region.area) - area) > 1e-3 * max(1, abs(area)) {
                 report.badMeshRegions.append(r)
             }
@@ -240,6 +245,25 @@ extension Template {
             }
         }
         return best.squareRoot()
+    }
+
+    /// A point's key for `sortedKeys(_:contain:)`: equal keys for points `==` calls equal (both
+    /// zeros alike), nil for a point with a NaN, which equals none.
+    static func vertexKey(_ p: SIMD2<Float>) -> UInt64? {
+        guard !p.x.isNaN, !p.y.isNaN else { return nil }
+        let x = p.x == 0 ? 0 : p.x.bitPattern, y = p.y == 0 ? 0 : p.y.bitPattern
+        return UInt64(x) << 32 | UInt64(y)
+    }
+
+    /// Whether `keys`, sorted, hold the key of a point `==` to `p`.
+    static func sortedKeys(_ keys: [UInt64], contain p: SIMD2<Float>) -> Bool {
+        guard let key = vertexKey(p) else { return false }
+        var lo = 0, hi = keys.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if keys[mid] < key { lo = mid + 1 } else { hi = mid }
+        }
+        return lo < keys.count && keys[lo] == key
     }
 
     static func signedArea(_ poly: [SIMD2<Float>]) -> Double {

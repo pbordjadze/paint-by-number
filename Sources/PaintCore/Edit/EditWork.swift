@@ -75,7 +75,10 @@ struct EditWork {
     var verifyLabels: Set<Int> = []
     /// Lines this edit left inside a region as strokes: numbers keep off them.
     var freshInk: [Int: [[SIMD2<Float>]]] = [:]
-    var edgeBoxes: [Int: (lo: LatticePoint, hi: LatticePoint)] = [:]
+    /// Each edge's box once measured (`box(of:)`), by index (`addEdge` keeps it as long as
+    /// `t.edges`): nil until then and after its points change. An array, not a dictionary: a
+    /// line drawn on a busy drawing looks thousands of edges up for every stroke it judges.
+    var edgeBoxes: [(lo: LatticePoint, hi: LatticePoint)?]
     /// The distance between a region's numbers (`RegionFills.addExtraLabels`' spacing).
     let labelSpacing: Float
     /// What the edit did, counted.
@@ -136,6 +139,7 @@ struct EditWork {
         }
         originalStrokeCount = art.strokes.count
         edgeDead = [Bool](repeating: false, count: template.edges.count)
+        edgeBoxes = Array(repeating: nil, count: template.edges.count)
         edgeDirty = edgeDead
         regionAlive = [Bool](repeating: true, count: template.regions.count)
         regionDetail = (0..<template.regions.count).map { template.isDetailRegion($0) }
@@ -169,6 +173,45 @@ struct EditWork {
         return (lo, hi)
     }
 
+    /// The alive edges filed by the cells of a uniform grid over the canvas that their boxes
+    /// cover: the edges a box may meet, found without walking them all. Good only while no edge
+    /// changes (`contacts(of:near:)`).
+    struct EdgeGrid {
+        static let side = 64
+        let cell: Int64
+        var cells: [[Int32]]
+
+        /// The cells a box covers, as column and row ranges.
+        func span(_ lo: LatticePoint, _ hi: LatticePoint) -> (ClosedRange<Int>, ClosedRange<Int>) {
+            func index(_ v: Int64) -> Int { min(max(Int(Lattice.floorDiv(v, cell)), 0), Self.side - 1) }
+            return (index(lo.x)...index(hi.x), index(lo.y)...index(hi.y))
+        }
+
+        /// The edges whose boxes may meet the box `lo`–`hi`, each once, in order.
+        func edges(meeting lo: LatticePoint, _ hi: LatticePoint) -> [Int] {
+            let (xs, ys) = span(lo, hi)
+            var found: [Int] = []
+            for y in ys { for x in xs { for e in cells[y * Self.side + x] { found.append(Int(e)) } } }
+            found.sort()
+            var out: [Int] = []
+            for e in found where e != out.last { out.append(e) }
+            return out
+        }
+    }
+
+    mutating func edgeGrid() -> EdgeGrid {
+        let extent = Int64(max(t.width, t.height)) * Lattice.unit
+        var grid = EdgeGrid(
+            cell: max(1, (extent + Int64(EdgeGrid.side) - 1) / Int64(EdgeGrid.side)),
+            cells: Array(repeating: [], count: EdgeGrid.side * EdgeGrid.side))
+        for e in t.edges.indices where !edgeDead[e] {
+            let b = box(of: e)
+            let (xs, ys) = grid.span(b.lo, b.hi)
+            for y in ys { for x in xs { grid.cells[y * EdgeGrid.side + x].append(Int32(e)) } }
+        }
+        return grid
+    }
+
     func isFrame(_ e: Int) -> Bool { t.edges[e].right == BoundaryEdge.outside }
     func isInked(_ e: Int) -> Bool { LineLayer.isDrawn(layers[e]) }
 
@@ -190,6 +233,7 @@ struct EditWork {
         weights.append(weight)
         edgeDead.append(false)
         edgeDirty.append(true)
+        edgeBoxes.append(nil)
         return e
     }
 
