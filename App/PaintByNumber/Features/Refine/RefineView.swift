@@ -972,14 +972,14 @@ extension RefineView {
         case .larger: resize(by: 2)
         case .fit: refine.fit()
         case .fullScreen: refine.toggleFullScreen()
-        // ⌘Z held repeats: a step while the last is still being taken is dropped, so a held key
-        // never queues more than it has shown.
+        // ⌘Z held repeats: one step may wait behind the one being taken (quick presses each
+        // count), and more are dropped, so a held key never queues past what it has shown.
         case .undo:
-            guard model.historySteps == 0 else { return }
+            guard model.historySteps < 2 else { return }
             Breadcrumbs.trace("refine undo: key")
             refine.undo()
         case .redo:
-            guard model.historySteps == 0 else { return }
+            guard model.historySteps < 2 else { return }
             Breadcrumbs.trace("refine redo: key")
             refine.redo()
         }
@@ -1120,10 +1120,10 @@ extension RefineView {
         HStack(spacing: 10) {
             GlassEffectContainer(spacing: 8) {
                 HStack(spacing: 8) {
-                    // ⌘Z held repeats: as the canvas's keys (`pressed`), a step while the last is
-                    // still being taken is dropped.
+                    // ⌘Z held repeats: as the canvas's keys (`pressed`), one step may wait behind
+                    // the one being taken, and more are dropped.
                     Button("Undo", systemImage: "arrow.uturn.backward", action: {
-                        guard model.historySteps == 0 else { return }
+                        guard model.historySteps < 2 else { return }
                         Breadcrumbs.trace("refine undo: button")
                         refine.undo()
                     })
@@ -1131,7 +1131,7 @@ extension RefineView {
                         .keyboardShortcut("z")
                         .accessibilityIdentifier("refine-undo")
                     Button("Redo", systemImage: "arrow.uturn.forward", action: {
-                        guard model.historySteps == 0 else { return }
+                        guard model.historySteps < 2 else { return }
                         Breadcrumbs.trace("refine redo: button")
                         refine.redo()
                     })

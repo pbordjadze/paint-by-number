@@ -482,8 +482,9 @@ final class RefineModel {
     }
 
     /// How far, in points on screen, a Line Eraser's touch may slide and still take the line
-    /// under it as a tap does.
-    static let lineEraserTapSlop: CGFloat = 6
+    /// under it as a tap does: past a pan's own start (about 10 points), or a slide that began
+    /// the brush could never count as a tap.
+    static let lineEraserTapSlop: CGFloat = 12
 
     func endStroke() {
         trace = nil

@@ -954,7 +954,9 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
             guard repeating != nil else { return }
             let points = (0..<recognizer.numberOfTouches).map { recognizer.location(ofTouch: $0, in: self) }
             if scrollView.isZooming || points.count != repeatStarts.count
-                || zip(points, repeatStarts).contains(where: { hypot($0.x - $1.x, $0.y - $1.y) > Self.repeatMovement }) {
+                // Each finger may roll a little more than the hold's start allowed (a long hold
+                // drifts); a slide or a turn still stops it.
+                || zip(points, repeatStarts).contains(where: { hypot($0.x - $1.x, $0.y - $1.y) > Self.repeatMovement * 1.5 }) {
                 stopRepeating()
             }
         default:
@@ -1126,6 +1128,17 @@ final class RefineBrushRecognizer: UIPanGestureRecognizer {
             samples += (event.coalescedTouches(for: tracked) ?? [tracked]).map { $0.location(in: space ?? view) }
         }
         super.touchesMoved(touches, with: event)
+    }
+
+    // The tracked touch lifting while another keeps the pan going: the next touch is tracked.
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let tracked, touches.contains(tracked) { self.tracked = nil }
+        super.touchesEnded(touches, with: event)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let tracked, touches.contains(tracked) { self.tracked = nil }
+        super.touchesCancelled(touches, with: event)
     }
 
     override func reset() {
