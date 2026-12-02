@@ -225,6 +225,8 @@ extension EditWork {
             return (pts, slo, shi)
         }
         var judged: [Int: (ok: Bool, touchesOutline: Bool)] = [:]
+        // What each stroke judged meets of the edges, which noding meets again first.
+        var judgedContacts: [Int: [Contact]] = [:]
         // The edges stand still while the strokes are judged: one grid serves every stroke.
         var grid: EdgeGrid?
         func judge(_ i: Int) -> (ok: Bool, touchesOutline: Bool) {
@@ -241,6 +243,7 @@ extension EditWork {
                 },
                 touchesOutline: !found.isEmpty)
             judged[i] = verdict
+            judgedContacts[i] = found
             return verdict
         }
         func isCandidate(_ i: Int) -> Bool { judge(i).ok }
@@ -258,7 +261,13 @@ extension EditWork {
             guard box.lo.x <= hi.x, box.hi.x >= lo.x, box.lo.y <= hi.y, box.hi.y >= lo.y, let shape = shapes[i] else { return false }
             return meet(points, shape.points) && isCandidate(i)
         }
-        var taken = strokes.indices.map { meets($0, run, within: lo, hi) }
+        // The strokes filed by their boxes: following the chain looks up, for each stroke taken,
+        // only those whose boxes may meet its own (a tracing's strokes, touching end to end, make
+        // one web of thousands).
+        var strokeGrid = emptyGrid
+        for (i, box) in boxes.enumerated() { strokeGrid.file(i, box.lo, box.hi) }
+        var taken = [Bool](repeating: false, count: strokes.count)
+        for i in strokeGrid.edges(meeting: lo, hi) where meets(i, run, within: lo, hi) { taken[i] = true }
         // And the strokes of the regions the line runs through that touch those regions'
         // outlines: two of them can close a shape between them without meeting at all, as two
         // lines drawn from one shape to another do round the strip between (a stem from a flower
@@ -274,7 +283,7 @@ extension EditWork {
         var frontier = strokes.indices.filter { taken[$0] }
         while let a = frontier.popLast() {
             let shape = shapes[a]!
-            for b in strokes.indices where !taken[b] && meets(b, shape.points, within: shape.lo, shape.hi) {
+            for b in strokeGrid.edges(meeting: shape.lo, shape.hi) where !taken[b] && meets(b, shape.points, within: shape.lo, shape.hi) {
                 taken[b] = true
                 frontier.append(b)
             }
@@ -284,7 +293,7 @@ extension EditWork {
         let members = Array(candidates.indices)
 
         var lines = [NodedLine(points: run)] + members.map { NodedLine(points: candidates[$0].points) }
-        try node(&lines)
+        try node(&lines, known: [nil] + candidates.map { judgedContacts[$0.index] })
 
         // The line and the strokes of the graph, cut at the points they meet the drawing.
         struct Chain {
@@ -431,7 +440,16 @@ extension EditWork {
     /// path by under a lattice step, which can make it meet another line elsewhere (two lines
     /// close and nearly parallel): the lines are checked again, until they meet only at vertices.
     /// Lines that lay along one another for a stretch are given vertices at its ends.
-    mutating func node(_ lines: inout [NodedLine]) throws {
+    ///
+    /// `known`: the contacts lines have with the edges as they stand (`contacts(of:near:)`, by
+    /// line, nil where not found already). After the first pass a pair of lines neither of which
+    /// moved, or a line that did not move and meets no edge that did, meets as it did: the marks it
+    /// makes are made, and only the lines that moved and those beside them are met again (a line
+    /// laid on a tracing's web of thousands of strokes moves a few).
+    mutating func node(_ lines: inout [NodedLine], known: [[Contact]?] = []) throws {
+        // Nil in the first pass, when every line is met.
+        var moved: [Bool]?
+        var movedEdges: [Int] = []
         for _ in 0..<8 {
             var inserts = [[(segment: Int, point: LatticePoint)]](repeating: [], count: lines.count)
             var edgeInserts: [Int: [(segment: Int, point: LatticePoint)]] = [:]
@@ -450,8 +468,13 @@ extension EditWork {
                 for p in line.points { lo = pointwiseMin(lo, p); hi = pointwiseMax(hi, p) }
                 return (lo: lo, hi: hi)
             }
+            // The pairs are found through a grid of the boxes, each line's in order, as the walk
+            // of every pair had them.
+            var lineGrid = emptyGrid
+            for (i, box) in boxes.enumerated() { lineGrid.file(i, box.lo, box.hi) }
             for a in lines.indices {
-                for b in a..<lines.count {
+                for b in lineGrid.edges(meeting: boxes[a].lo, boxes[a].hi) where b >= a {
+                    if let moved, !moved[a], !moved[b] { continue }
                     guard boxes[a].lo.x <= boxes[b].hi.x, boxes[b].lo.x <= boxes[a].hi.x,
                           boxes[a].lo.y <= boxes[b].hi.y, boxes[b].lo.y <= boxes[a].hi.y else { continue }
                     let pa = lines[a].points, pb = lines[b].points
@@ -485,8 +508,16 @@ extension EditWork {
             // The edges are cut only once every line has been met with them, so one grid serves
             // all the lines; filing every edge pays only when there are a few lines to look up.
             let grid = lines.count >= 8 ? edgeGrid() : nil
+            // Edges that moved, looked at for each line that did not while there are a few.
+            let movedBoxes = movedEdges.count <= 64 ? movedEdges.map { box(of: $0) } : nil
             for i in lines.indices {
-                for c in contacts(of: lines[i].points, near: grid) {
+                if let moved, !moved[i], let movedBoxes {
+                    let b = boxes[i]
+                    guard movedBoxes.contains(where: { $0.lo.x <= b.hi.x && b.lo.x <= $0.hi.x && $0.lo.y <= b.hi.y && b.lo.y <= $0.hi.y })
+                    else { continue }
+                }
+                let found = (moved == nil && i < known.count ? known[i] : nil) ?? contacts(of: lines[i].points, near: grid)
+                for c in found {
                     var found: [LatticePoint] = []
                     switch c.contact {
                     case .none: continue
@@ -509,8 +540,14 @@ extension EditWork {
                 }
             }
             guard grew else { return }
-            for i in lines.indices where !inserts[i].isEmpty { lines[i].points = Self.inserting(inserts[i], into: lines[i].points) }
-            for e in edgeInserts.keys.sorted() { split(edge: e, at: edgeInserts[e]!) }
+            var next = [Bool](repeating: false, count: lines.count)
+            for i in lines.indices where !inserts[i].isEmpty {
+                lines[i].points = Self.inserting(inserts[i], into: lines[i].points)
+                next[i] = true
+            }
+            moved = next
+            movedEdges = []
+            for e in edgeInserts.keys.sorted() { movedEdges += split(edge: e, at: edgeInserts[e]!) }
         }
         throw EditFailure.collision("the lines meet too closely")
     }
