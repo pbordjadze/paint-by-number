@@ -243,9 +243,15 @@ struct RefineView: View {
                 .toolbar { toolbar }
                 .toolbarVisibility(refine.fullScreen || usesSide ? .hidden : .visible, for: .navigationBar)
                 .statusBarHidden(refine.fullScreen)
-                .persistentSystemOverlays(refine.fullScreen ? .hidden : .automatic))
+                .persistentSystemOverlays(refine.fullScreen ? .hidden : .automatic)
+                // The picture to its edges: a stroke there draws, never pulls the system's in.
+                .defersSystemGestures(on: refine.fullScreen ? .all : []))
         }
         .fullScreenCover(item: $refine.guide) { topic in RefineGuideView(opening: topic) }
+        // Back from the Tool Guide or Try Painting, the canvas takes the keys again.
+        .onChange(of: refine.isCovered) { _, covered in
+            if !covered { refine.keysRequest += 1 }
+        }
         .onChange(of: refine.base?.id) { refine.landedColors() }
         // The tools along the bottom are measured afresh when they come back from the side, and
         // a Layers panel opened beside the picture hangs from the bar's button once upright.
@@ -371,6 +377,7 @@ struct RefineView: View {
         .accessibilityLabel(Text(Self.canvasLabel))
         .accessibilityValue(Self.changes(model.shownChangeCount))
         .accessibilityActions {
+            if model.canUndo { Button("Undo", action: { Breadcrumbs.trace("refine undo: button"); refine.undo() }) }
             if model.canRedo { Button("Redo", action: { Breadcrumbs.trace("refine redo: button"); refine.redo() }) }
             if !isPractice {
                 Button(action: refine.toggleFullScreen) { refine.fullScreen ? Text("Exit Full Screen") : Text("Full Screen") }
@@ -941,6 +948,10 @@ extension RefineView {
             RefineKey(input: "z", modifiers: .command, title: String(localized: "Undo"), action: .undo),
             RefineKey(input: "z", modifiers: [.command, .shift], title: String(localized: "Redo"), action: .redo),
         ]
+        // Escape, Cancel's key, leaves the full screen, where Cancel isn't.
+        if refine.fullScreen {
+            keys.append(RefineKey(input: UIKeyCommand.inputEscape, modifiers: [], title: String(localized: "Exit Full Screen"), action: .fullScreen))
+        }
         return keys
     }
 
@@ -952,10 +963,14 @@ extension RefineView {
         case .larger: resize(by: 2)
         case .fit: refine.fit()
         case .fullScreen: refine.toggleFullScreen()
+        // ⌘Z held repeats: a step while the last is still being taken is dropped, so a held key
+        // never queues more than it has shown.
         case .undo:
+            guard model.historySteps == 0 else { return }
             Breadcrumbs.trace("refine undo: key")
             refine.undo()
         case .redo:
+            guard model.historySteps == 0 else { return }
             Breadcrumbs.trace("refine redo: key")
             refine.redo()
         }
@@ -1092,11 +1107,21 @@ extension RefineView {
         HStack(spacing: 10) {
             GlassEffectContainer(spacing: 8) {
                 HStack(spacing: 8) {
-                    Button("Undo", systemImage: "arrow.uturn.backward", action: { Breadcrumbs.trace("refine undo: button"); refine.undo() })
+                    // ⌘Z held repeats: as the canvas's keys (`pressed`), a step while the last is
+                    // still being taken is dropped.
+                    Button("Undo", systemImage: "arrow.uturn.backward", action: {
+                        guard model.historySteps == 0 else { return }
+                        Breadcrumbs.trace("refine undo: button")
+                        refine.undo()
+                    })
                         .disabled(!model.canUndo)
                         .keyboardShortcut("z")
                         .accessibilityIdentifier("refine-undo")
-                    Button("Redo", systemImage: "arrow.uturn.forward", action: { Breadcrumbs.trace("refine redo: button"); refine.redo() })
+                    Button("Redo", systemImage: "arrow.uturn.forward", action: {
+                        guard model.historySteps == 0 else { return }
+                        Breadcrumbs.trace("refine redo: button")
+                        refine.redo()
+                    })
                         .disabled(!model.canRedo)
                         .keyboardShortcut("z", modifiers: [.command, .shift])
                         .accessibilityIdentifier("refine-redo")

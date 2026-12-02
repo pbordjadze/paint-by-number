@@ -2,6 +2,7 @@ import PaintCore
 import QuartzCore
 import SwiftUI
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// The edits sent on the Refine screen that the template doesn't show yet, in the order they were
 /// sent, over the drawing in `rect` (view coordinates): lines drawn in the drawing's own
@@ -574,11 +575,13 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
 
     private static let allTouches = [UITouch.TouchType.direct, .indirect, .pencil, .indirectPointer]
         .map { NSNumber(value: $0.rawValue) }
+    private static let fingersAndPointer = [UITouch.TouchType.direct, .indirect, .indirectPointer]
+        .map { NSNumber(value: $0.rawValue) }
 
     private let scrollView = UIScrollView()
     /// The picture at zoom 1, which the scroll view zooms: touches read in its coordinates.
     private let content = UIView()
-    private let brush = UIPanGestureRecognizer()
+    private let brush = RefineBrushRecognizer()
     private let tap = UITapGestureRecognizer()
     private let press = UILongPressGestureRecognizer()
     private let undoTap = UITapGestureRecognizer()
@@ -591,9 +594,10 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
     private var touchDown: CGPoint?
     /// The stroke under way is the Pencil's: the picture holds still under it.
     private var pencilStroke = false
-    /// Undo or Redo, stepping while their fingers are held, and where the fingers came down.
+    /// Undo or Redo, stepping while their fingers are held, and where each finger was as the hold
+    /// began: any one of them moving (two fingers twisting in place, their middle still) stops it.
     private var repeating: Task<Void, Never>?
-    private var repeatStart: CGPoint?
+    private var repeatStarts: [CGPoint] = []
     /// Steps the hold under way has taken, for the diary.
     private var repeatSteps = 0
     /// When a Pencil last came down on the picture or lifted from a stroke (`CACurrentMediaTime`).
@@ -628,6 +632,7 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
         brush.addTarget(self, action: #selector(handleBrush(_:)))
         brush.maximumNumberOfTouches = 1
         brush.delegate = self
+        brush.space = content
         scrollView.addGestureRecognizer(brush)
         tap.addTarget(self, action: #selector(handleTap(_:)))
         scrollView.addGestureRecognizer(tap)
@@ -725,10 +730,11 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
         tap.allowedTouchTypes = drawing
         press.allowedTouchTypes = Self.allTouches
         scrollView.panGestureRecognizer.minimumNumberOfTouches = only ? 1 : 2
+        // Never the Pencil: its stroke with a finger down moved the picture.
         scrollView.panGestureRecognizer.allowedTouchTypes = only
-            ? [NSNumber(value: UITouch.TouchType.direct.rawValue)] : Self.allTouches
+            ? [NSNumber(value: UITouch.TouchType.direct.rawValue)] : Self.fingersAndPointer
         scrollView.pinchGestureRecognizer?.allowedTouchTypes = only
-            ? [UITouch.TouchType.direct, .indirectPointer].map { NSNumber(value: $0.rawValue) } : Self.allTouches
+            ? [UITouch.TouchType.direct, .indirectPointer].map { NSNumber(value: $0.rawValue) } : Self.fingersAndPointer
     }
 
     /// While the Pencil draws, or a finger holds to pick a color, a palm or another finger neither
@@ -858,9 +864,9 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
             let start = touchDown ?? CGPoint(x: location.x - moved.x, y: location.y - moved.y)
             touchDown = nil
             onDraw?(.began, normalized(start))
-            onDraw?(.moved, normalized(location))
+            drawSamples(location)
         case .changed:
-            onDraw?(.moved, normalized(location))
+            drawSamples(location)
         case .ended:
             endStroke()
             onDraw?(.ended, normalized(location))
@@ -868,6 +874,13 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
             endStroke()
             onDraw?(.cancelled, normalized(location))
         }
+    }
+
+    /// Every sample the touch made since the last report, in order (a Pencil's 240 a second come
+    /// in fewer callbacks: read once each, a fast curve was a polygon), else where it is.
+    private func drawSamples(_ location: CGPoint) {
+        let samples = brush.takeSamples()
+        for point in samples.isEmpty ? [location] : samples { onDraw?(.moved, normalized(point)) }
     }
 
     private func endStroke() {
@@ -905,6 +918,14 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
     /// A tap of two fingers undoes, of three redoes, of four asks for the full screen.
     @objc private func handleFingers(_ recognizer: UITapGestureRecognizer) {
         guard recognizer.state == .ended else { return }
+        // The holds' rule (`RefineFingerSteps`): no palm beside the Pencil, no thumbs gripping the
+        // sides (with no hold to refuse them, they tapped on lifting). Four fingers of a hand lie
+        // wider than two, so the full screen's asks only the rest.
+        let points = (0..<recognizer.numberOfTouches).map { recognizer.location(ofTouch: $0, in: self) }
+        let quiet = !isDrawing && (sincePencil.map { $0 >= RefineFingerSteps.tapQuiet } ?? true)
+        let oneHand = recognizer.numberOfTouchesRequired > 3 || points.count < 2
+            || RefineFingerSteps.mayStep(fingers: points, drawing: false, sincePencil: nil)
+        guard quiet, oneHand else { return }
         switch recognizer.numberOfTouchesRequired {
         case 2:
             Breadcrumbs.trace("refine undo: two-finger tap")
@@ -919,20 +940,23 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
     /// Two fingers held keep undoing, three keep redoing, until they lift, run out of steps or
     /// move the picture.
     @objc private func handleRepeat(_ recognizer: UILongPressGestureRecognizer) {
-        let at = recognizer.location(in: self)
         switch recognizer.state {
         case .began:
             cancelDrawing()
-            repeatStart = at
             let points = (0..<recognizer.numberOfTouches).map { recognizer.location(ofTouch: $0, in: self) }
             Breadcrumbs.trace(
                 "refine \(recognizer === redoHold ? "redo" : "undo") hold began: \(points.count) touches at "
                     + points.map { "(\(Int($0.x)),\(Int($0.y)))" }.joined(separator: " ") + " in \(Int(bounds.width))x\(Int(bounds.height))")
             repeatSteps = 0
             startRepeating(redo: recognizer === redoHold)
+            repeatStarts = points
         case .changed:
-            if scrollView.isZooming { stopRepeating() }
-            if let start = repeatStart, hypot(at.x - start.x, at.y - start.y) > Self.repeatMovement { stopRepeating() }
+            guard repeating != nil else { return }
+            let points = (0..<recognizer.numberOfTouches).map { recognizer.location(ofTouch: $0, in: self) }
+            if scrollView.isZooming || points.count != repeatStarts.count
+                || zip(points, repeatStarts).contains(where: { hypot($0.x - $1.x, $0.y - $1.y) > Self.repeatMovement }) {
+                stopRepeating()
+            }
         default:
             Breadcrumbs.trace("refine hold ended (state \(recognizer.state.rawValue)) after \(repeatSteps) steps")
             stopRepeating()
@@ -959,7 +983,7 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
     private func stopRepeating() {
         repeating?.cancel()
         repeating = nil
-        repeatStart = nil
+        repeatStarts = []
     }
 
     /// A quick pinch in fits the picture to the screen; a quick pinch out right after goes back to
@@ -1045,7 +1069,24 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
             touchDown = touch.location(in: content)
             pencilStroke = touch.type == .pencil
         }
-        if touch.type == .pencil { lastPencil = CACurrentMediaTime() }
+        if gestureRecognizer === press {
+            // The Pencil's hold picks only with a tool that taps: paused before a careful line,
+            // it opened the loupe.
+            if touch.type == .pencil { return !strokes }
+            // A palm resting or a finger still beside the Pencil is no hold: it took the stroke
+            // from the Pencil, and lifting it changed the paint.
+            if touch.type == .direct, isDrawing || (sincePencil.map { $0 < RefineFingerSteps.pencilQuiet } ?? false) {
+                return false
+            }
+        }
+        if touch.type == .pencil, gestureRecognizer === brush {
+            lastPencil = CACurrentMediaTime()
+            // The Pencil coming down takes over from a palm's or a finger's hold, which picks nothing.
+            if press.state == .began || press.state == .changed {
+                press.isEnabled = false
+                press.isEnabled = true
+            }
+        }
         return true
     }
 
@@ -1053,12 +1094,50 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
     /// (`RefineFingerSteps`), read from where they are now.
     private func fingersStep(_ recognizer: UIGestureRecognizer) -> Bool {
         let points = (0..<recognizer.numberOfTouches).map { recognizer.location(ofTouch: $0, in: self) }
-        return RefineFingerSteps.mayStep(
-            fingers: points,
-            // A finger's stroke gives way to two fingers (`cancelDrawing`); the Pencil's doesn't.
-            drawing: (pencilStroke && (brush.state == .began || brush.state == .changed))
-                || press.state == .began || press.state == .changed,
-            sincePencil: lastPencil.map { CACurrentMediaTime() - $0 })
+        return RefineFingerSteps.mayStep(fingers: points, drawing: isDrawing, sincePencil: sincePencil)
+    }
+
+    /// The Pencil is drawing or a hold is picking: fingers then neither step nor tap. A finger's
+    /// stroke gives way to two fingers (`cancelDrawing`); the Pencil's doesn't.
+    private var isDrawing: Bool {
+        (pencilStroke && (brush.state == .began || brush.state == .changed)) || press.state == .began || press.state == .changed
+    }
+
+    /// How long since the Pencil was last on the glass; nil if it hasn't been.
+    private var sincePencil: TimeInterval? {
+        lastPencil.map { CACurrentMediaTime() - $0 }
+    }
+}
+
+/// The brush's pan, which keeps every sample its touch made between two reports
+/// (`UIEvent.coalescedTouches(for:)`), in `space`'s coordinates, until they are taken.
+final class RefineBrushRecognizer: UIPanGestureRecognizer {
+    weak var space: UIView?
+    private var tracked: UITouch?
+    private var samples: [CGPoint] = []
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if tracked == nil { tracked = touches.first }
+        super.touchesBegan(touches, with: event)
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let tracked, touches.contains(tracked) {
+            samples += (event.coalescedTouches(for: tracked) ?? [tracked]).map { $0.location(in: space ?? view) }
+        }
+        super.touchesMoved(touches, with: event)
+    }
+
+    override func reset() {
+        super.reset()
+        tracked = nil
+        samples = []
+    }
+
+    /// The samples since the last take, oldest first.
+    func takeSamples() -> [CGPoint] {
+        defer { samples = [] }
+        return samples
     }
 }
 
@@ -1073,6 +1152,9 @@ nonisolated enum RefineFingerSteps {
     static let widestHand: CGFloat = 200
     /// How long after the Pencil was on the glass fingers don't step: a palm resting while it draws.
     static let pencilQuiet: TimeInterval = 1.5
+    /// The same for a tap of fingers, which is over in moments: a palm brushing the glass as the
+    /// Pencil lifts, never two fingers tapped to undo the stroke just drawn.
+    static let tapQuiet: TimeInterval = 0.3
 
     static func mayStep(fingers: [CGPoint], drawing: Bool, sincePencil: TimeInterval?) -> Bool {
         guard !drawing, fingers.count >= 2 else { return false }

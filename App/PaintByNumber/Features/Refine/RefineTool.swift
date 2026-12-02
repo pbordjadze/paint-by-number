@@ -77,6 +77,14 @@ nonisolated enum RefineTool: Hashable, CaseIterable {
         }
     }
 
+    /// What the Pencil's Switch Between Current Tool and Eraser picks with this tool in hand,
+    /// `previous` picked before it: on an eraser, back to the tool that switched to it (Shapes
+    /// went to the Eraser and came back as the Pen), else the partner.
+    func pencilSwitch(after previous: RefineTool?) -> RefineTool? {
+        if erases, let previous, previous.pencilPartner == self { return previous }
+        return pencilPartner
+    }
+
     /// What the tool does shows in the painting (paints, and a cell edge, which draws no line), so
     /// the painting shows beneath it.
     /// The tool drags something already there (a line, an edge, a number), drawing no ink.

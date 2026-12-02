@@ -46,6 +46,17 @@ struct RefineToolTests {
         #expect(!RefineTool.eyedropper.paints && !RefineTool.pen.paints && !RefineTool.select.paints)
     }
 
+    /// Switch to Eraser toggles: Shapes to the Eraser and back to Shapes, not on to the Pen; an
+    /// eraser picked by hand goes to the Pen.
+    @Test func thePencilSwitchesBackToTheToolBeforeTheEraser() {
+        #expect(RefineTool.shape.pencilSwitch(after: .pen) == .eraser)
+        #expect(RefineTool.eraser.pencilSwitch(after: .shape) == .shape)
+        #expect(RefineTool.eraser.pencilSwitch(after: .pen) == .pen)
+        #expect(RefineTool.eraser.pencilSwitch(after: .bucket) == .pen)
+        #expect(RefineTool.smartEraser.pencilSwitch(after: .shape) == .pen)
+        #expect(RefineTool.bucket.pencilSwitch(after: .eraser) == nil)
+    }
+
     /// Colors' changes to the edits: the photo's colors start from the edits without looks (a
     /// painting's from before Looks left) and repaints, and a repaint of the color the last one
     /// repainted takes its place.

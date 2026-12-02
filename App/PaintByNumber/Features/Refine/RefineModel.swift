@@ -431,8 +431,16 @@ final class RefineModel {
             trace = current
             if tool == .merge { light(current) }
         case .ended:
-            guard var current = trace else { return }
-            current.append(point)
+            guard var current = trace, let first = current.first else { return }
+            // The lift as the samples before it: closer than a point, it bent a tiny hook into
+            // the line's end, which then doubled back.
+            if let last = current.last, screen.onScreenLength(point - last) >= 1 { current.append(point) }
+            // A Line Eraser's tap that slid a little (a Pencil's does) is still a tap, not a rub.
+            if tool == .smartEraser, current.allSatisfy({ screen.onScreenLength($0 - first) < Self.lineEraserTapSlop }) {
+                endStroke()
+                eraseLine(at: first)
+                return
+            }
             let edit = tool.erases ? eraserEdit(current)
                 : tool == .cellEdge ? RefineGestures.cellEdge(current, on: screen, snapping: snapLines)
                 : tool == .merge ? RefineGestures.merge(current, on: screen)
@@ -461,8 +469,13 @@ final class RefineModel {
         }
     }
 
+    /// How far, in points on screen, a Line Eraser's touch may slide and still take the line
+    /// under it as a tap does.
+    static let lineEraserTapSlop: CGFloat = 6
+
     func endStroke() {
         trace = nil
+        marking = nil
         snapLines = nil
         mergeAreas = []
         mergeWanted = nil
@@ -792,6 +805,7 @@ final class RefineModel {
 
     func undo() {
         trace = nil
+        marking = nil
         // Undo while a curve waits to be bent takes the curve back, not the change before.
         if curve != nil {
             curve = nil
@@ -896,10 +910,11 @@ final class RefineModel {
     /// or an eraser's pen, the tool before, or the tools and the palette beside the Pencil
     /// (`location`, where it hovers; else the picture's middle).
     func pencil(_ action: RefinePencilAction, at location: CGPoint?) {
-        guard model.hasLineArtInput else { return }
+        // A squeeze mid-stroke would drop the stroke under way (`pick` ends it).
+        guard model.hasLineArtInput, trace == nil, marking == nil else { return }
         switch action {
         case .switchEraser:
-            if let partner = tool.pencilPartner { pick(partner) }
+            if let partner = tool.pencilSwitch(after: previousTool) { pick(partner) }
         case .switchPrevious:
             if let previousTool { pick(previousTool) }
         case .showPalette:
