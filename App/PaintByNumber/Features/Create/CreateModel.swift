@@ -391,6 +391,8 @@ final class CreateModel {
     /// The base template on screen with the edits laid on it, and what it is the base of.
     @ObservationIgnored private var trail: EditTrail? {
         didSet {
+            // A trail made after a memory warning (composed again, resumed) keeps fewer too.
+            if memoryShort, trail?.isRelieved == false { trail?.relieve() }
             let left = trail?.replayed.left ?? 0
             if left != leftOut { leftOut = left }
         }
@@ -413,8 +415,13 @@ final class CreateModel {
     @ObservationIgnored private var handledEdits = 0
     /// The newest edit, by its number, whose turn changed the refinements (`keeping`).
     @ObservationIgnored private var keptEdits = 0
-    /// The newest edit an Undo sent while it was on its way answers for (`undo()`).
-    @ObservationIgnored private var undoneEdits = 0
+    /// The numbered edit queued last, while nothing has been queued after it: an Undo sent now
+    /// answers for it (`undo()`). Any other change queued (`enqueue`) releases it.
+    @ObservationIgnored private var lastQueuedEdit: Int?
+    /// The system warned that memory is short (`relieveMemory`): every trail the flow shows keeps
+    /// fewer templates, those made later too (a warning while there is none included), until
+    /// another photo comes (`forgetEdits`).
+    @ObservationIgnored private var memoryShort = false
     /// How many edits the newest base left out, as the painter was last told.
     @ObservationIgnored private var leftOutEdits = 0
     /// Refine's changes run one after another (`enqueue`); a new photo makes the ones waiting moot.
@@ -449,8 +456,15 @@ final class CreateModel {
 
     /// Memory is short: in its turn, the edit trail keeps fewer of the templates it laid
     /// (`EditTrail.relieve(to:)`); what shows is the same, and an Undo far back lays a longer stretch.
+    /// Whether the trail on screen keeps no more than a memory warning leaves (the tests' view).
+    var trailIsRelieved: Bool { trail?.isRelieved ?? false }
+
     func relieveMemory() {
+        memoryShort = true
+        // Not a change of the painter's: an Undo waiting for an edit still answers for it.
+        let claim = lastQueuedEdit
         enqueue { [self] in trail?.relieve() }
+        lastQueuedEdit = claim
     }
 
     var settings: GenerationSettings {
@@ -1458,6 +1472,7 @@ final class CreateModel {
         sentEdits += 1
         let serial = sentEdits
         enqueue { [self] in await keeping(serial) { await lay(edit, serial: serial, tapped: false) } }
+        lastQueuedEdit = serial
         return serial
     }
 
@@ -1469,6 +1484,7 @@ final class CreateModel {
         sentEdits += 1
         let serial = sentEdits
         enqueue { [self] in await keeping(serial) { await lay(.fill(at: point, color: color), serial: serial, tapped: true) } }
+        lastQueuedEdit = serial
         return serial
     }
 
@@ -1490,6 +1506,7 @@ final class CreateModel {
                 await lay(.paintArea(at: point, color: color), serial: serial, tapped: false, placement: again ? .inPlaceOfLast : .last)
             }
         }
+        lastQueuedEdit = serial
         return serial
     }
 
@@ -1548,20 +1565,23 @@ final class CreateModel {
         }
     }
 
-    /// Runs the turn of the edit numbered `serial`, noting whether it changed the refinements.
+    /// Runs the turn of the edit numbered `serial`, noting whether it changed the refinements;
+    /// not when another photo came meanwhile (`forgetEdits` starts the numbers and history over).
     private func keeping(_ serial: Int, _ turn: () async -> Void) async {
+        let epoch = refineEpoch
         let changes = history.changes
         await turn()
+        guard epoch == refineEpoch else { return }
         if history.changes != changes { keptEdits = max(keptEdits, serial) }
     }
 
     /// Takes back the newest change, in its turn. Pressed while an edit is on its way (Refine's
     /// Undo is on for one), it is that edit's Undo: when the edit lands as nothing (a line
-    /// declined, a rub that found no line), nothing is taken back, not the change before it.
+    /// declined, a rub that found no line), nothing is taken back, not the change before it. Only
+    /// while nothing else is queued after the edit (a repaint, a correction, another Undo).
     func undo() {
         historySteps += 1
-        let awaited = handledEdits < sentEdits && undoneEdits < sentEdits ? sentEdits : nil
-        if let awaited { undoneEdits = awaited }
+        let awaited = lastQueuedEdit.flatMap { handledEdits < $0 ? $0 : nil }
         enqueue { [self] in
             defer { historySteps = max(0, historySteps - 1) }
             if let awaited, keptEdits < awaited { return }
@@ -1649,6 +1669,7 @@ final class CreateModel {
 
     /// Runs `work` after the changes enqueued before it, unless another photo has come since.
     private func enqueue(_ work: @escaping @MainActor @Sendable () async -> Void) {
+        lastQueuedEdit = nil
         let previous = refineQueue
         let epoch = refineEpoch
         refineQueue = Task {
@@ -1671,7 +1692,8 @@ final class CreateModel {
         sentEdits = 0
         handledEdits = 0
         keptEdits = 0
-        undoneEdits = 0
+        lastQueuedEdit = nil
+        memoryShort = false
         leftOutEdits = 0
         settledEdits = 0
         closedShape = nil

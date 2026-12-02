@@ -1080,10 +1080,8 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
             // it opened the loupe.
             if touch.type == .pencil { return !strokes }
             // A palm resting or a finger still beside the Pencil is no hold: it took the stroke
-            // from the Pencil, and lifting it changed the paint. Only while the Pencil draws or
-            // just lifted (a tap's quiet): a Pencil coming down cancels a hold already begun
-            // (below), so a deliberate hold a moment after a line still picks.
-            if touch.type == .direct, isDrawing || (sincePencil.map { $0 < RefineFingerSteps.tapQuiet } ?? false) {
+            // from the Pencil, and lifting it changed the paint.
+            if touch.type == .direct, isDrawing || (sincePencil.map { $0 < RefineFingerSteps.pencilQuiet } ?? false) {
                 return false
             }
         }

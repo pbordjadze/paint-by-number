@@ -1153,7 +1153,8 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     list only from the kept template that shares the most of it (`move(to:)`); the history's
     steps share their edits in runs (`RefineHistory.Steps`). On a memory warning the trail keeps
     a quarter of that and one decoded (`CreateModel.relieveMemory`, `MemoryWarnings`,
-    `EditTrail.relieve(to:)`). An Undo pressed while an edit is on its way is that edit's: if it
+    `EditTrail.relieve(to:)`), and so does every trail made after it until another photo comes. An
+    Undo pressed while an edit is on its way, with nothing queued after it, is that edit's: if it
     lands as nothing, nothing is taken back (`CreateModel.undo`). A tap in a filled area removes that
     fill's edit and lays the edits after it again.
   - **What still regenerates, and why.** The text corrections (the Text tool, always offered:

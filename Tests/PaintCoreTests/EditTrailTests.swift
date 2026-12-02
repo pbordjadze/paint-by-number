@@ -273,12 +273,13 @@ struct EditTrailTests {
         trail.markOpening()
         try trail.move(to: list)
         let shown = trail.template
+        #expect(!trail.isRelieved)
         trail.relieve(to: 6 * one)
-        #expect(trail.snapshotCount <= 1 && trail.template == shown)
+        #expect(trail.isRelieved && trail.snapshotCount <= 1 && trail.template == shown)
         #expect(trail.holding.encodedBytes <= 6 * one + 3 * one)
         #expect(trail.stopCounts.contains(100), "the opening stays")
         try trail.move(to: Array(list.dropLast(50)))
-        #expect(trail.template == TemplateEditorTests.scene && trail.snapshotCount <= 1)
+        #expect(trail.template == TemplateEditorTests.scene && trail.snapshotCount <= 1 && trail.isRelieved)
     }
 
     /// Whatever the moves, the template shown is the one the list makes laid whole from the

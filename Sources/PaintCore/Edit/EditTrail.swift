@@ -67,6 +67,9 @@ public struct EditTrail: Sendable {
     /// (`relieve(to:)`): a quarter of `keptBytes`.
     public static let relievedBytes = keptBytes / 4
 
+    /// Whether it holds no more than `relieve()` leaves it.
+    public var isRelieved: Bool { budget <= Self.relievedBytes && decodedKept <= 1 }
+
     /// Memory is short: the stops are held within `bytes` from now on and one stays decoded, the
     /// farthest thinned first as ever (`settle`), the opening and the last moves' kept. Nothing
     /// the trail shows changes; an Undo far back lays a longer stretch.
