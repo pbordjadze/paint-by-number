@@ -98,6 +98,24 @@ public struct EditTrail: Sendable {
         }
     }
 
+    /// `spacing(at:)` thinned (`settle`): every so many edits, the largest power of two no more
+    /// than `thinning` times the square root of the distance, where that is sparser.
+    static func spacing(at distance: Int, thinning: Double) -> Int? {
+        guard let every = spacing(at: distance) else { return nil }
+        let wanted = thinning * Double(distance).squareRoot()
+        var thinned = 1
+        while Double(2 * thinned) <= wanted { thinned *= 2 }
+        return max(every, thinned)
+    }
+
+    /// The thinnings `settle` tries, the least first: none, then a half growing by a fourth root of
+    /// two a step (a stop every 2 edits at 16 back is 1, every 16 at 300 back about 1.2).
+    static let thinnings: [Double] = [0] + (0..<40).map { 0.5 * pow(2, Double($0) / 4) }
+
+    /// The thinning the stops were last kept with: the templates a move lays on the way are kept
+    /// as `settle` would keep them.
+    private var thinning = 0.0
+
     /// A list's prefix told by its edits alone: two 64-bit hashes chained edit by edit, so equal
     /// prefixes have equal prints, and different ones (but by a chance of about 2^-128) different
     /// ones. Seeded anew in each process: prints are never stored.
@@ -366,7 +384,7 @@ public struct EditTrail: Sendable {
                 let distance = target.count - position
                 if distance <= Self.snapshotsKept {
                     stops.append(Stop(count: position, prints: targetPrints, made: made, raw: laidOn))
-                } else if let every = Self.spacing(at: distance), position % every == 0 {
+                } else if let every = Self.spacing(at: distance, thinning: thinning), position % every == 0 {
                     stops.append(Stop(count: position, prints: targetPrints, made: made, data: laidOn.encoded()))
                 }
             }
@@ -401,18 +419,26 @@ public struct EditTrail: Sendable {
     }
 
     /// Keeps the stops worth keeping (`spacing(at:)`, the opening, the last moves' templates), the
-    /// nearest few decoded and the rest encoded, within `keptBytes`.
+    /// nearest few decoded and the rest encoded, within `budget`.
+    ///
+    /// A stop is kept by its distance from the template shown, or from a template the last moves
+    /// left if it is nearer one: Redo, and the Undo of a Cancel or of a fill taken out of the
+    /// middle, go back to those, and a fill taken back near the end then lays from the stops near
+    /// it (at 3,362 edits of a tracing, a fill taken back 10 edits from the end after Cancel and
+    /// its Undo laid 49 to 177). Over the budget, which holds 20 stops of 6 MB there against the
+    /// 48 `spacing(at:)` asks, the stops thin as a whole (`spacing(at:thinning:)`), with the least
+    /// thinning that fits: every so many edits, a power of two growing with the square root of the
+    /// distance, each one near the end and sparser further off. A stop the thinning keeps stays
+    /// kept as the list grows until it is far enough for the next power of two, so the stops thin
+    /// evenly and leave no stretch bare; thinned one by one where they were densest, they left
+    /// 140 edits bare, which one Undo of a hold laid at once (5 s).
     private mutating func settle() {
         let n = edits.count
         let shown = prints[n]
         let recent = departures - Self.departuresKept
         var kept: [Stop] = []
-        var distance: [Int] = []
-        // Whether a stop is on the way back from the template shown (a prefix of its list).
-        var behind: [Bool] = []
         var index: [Print: Int] = [:]
         for stop in stops {
-            let pinned = stop.marked || (stop.departed ?? Int.min) > recent
             if let k = index[stop.key] {
                 // The same template twice: one stop, with what each was kept for.
                 kept[k].marked = kept[k].marked || stop.marked
@@ -423,63 +449,44 @@ public struct EditTrail: Sendable {
             }
             // The newest is the trail's own.
             if stop.key == shown, !stop.marked { continue }
-            let common = Print.common(stop.prints, stop.count, prints, n)
-            let d = stop.count + n - 2 * common
-            guard pinned || Self.spacing(at: d).map({ stop.count % $0 == 0 }) == true else { continue }
             index[stop.key] = kept.count
             kept.append(stop)
-            distance.append(d)
-            behind.append(common == stop.count)
         }
+        func departedLately(_ stop: Stop) -> Bool { (stop.departed ?? Int.min) > recent }
+        let pinned = kept.map { $0.marked || departedLately($0) }
+        func steps(_ stop: Stop, _ prints: [Print], _ count: Int) -> Int {
+            stop.count + count - 2 * Print.common(stop.prints, stop.count, prints, count)
+        }
+        let fromShown = kept.map { steps($0, prints, n) }
+        let anchors = kept.filter { departedLately($0) && $0.key != shown }
+        let distance = kept.indices.map { k in anchors.reduce(fromShown[k]) { min($0, steps(kept[k], $1.prints, $1.count)) } }
+
         // The nearest few stay decoded; the rest are encoded.
-        let order = kept.indices.sorted { distance[$0] < distance[$1] }
-        var decoded = 0
-        for k in order where kept[k].raw != nil {
-            // The opening marked where the trail stands is the newest itself, its memory shared,
-            // until the trail moves on.
-            if distance[k] == 0 { continue }
-            if decoded < decodedKept {
-                decoded += 1
-                continue
+        let order = kept.indices.sorted { fromShown[$0] < fromShown[$1] }
+        var decoded = Set<Int>()
+        for k in order where kept[k].raw != nil && fromShown[k] != 0 && decoded.count < decodedKept { decoded.insert(k) }
+        func chosen(_ thinning: Double) -> [Bool] {
+            kept.indices.map { k in
+                decoded.contains(k) || pinned[k]
+                    || Self.spacing(at: distance[k], thinning: thinning).map { kept[k].count % $0 == 0 } == true
             }
+        }
+        var staying = chosen(0)
+        // The opening marked where the trail stands is the newest itself, its memory shared,
+        // until the trail moves on.
+        for k in kept.indices where staying[k] && !decoded.contains(k) && kept[k].raw != nil && fromShown[k] != 0 {
             if kept[k].data == nil { kept[k].data = kept[k].raw?.encoded() }
             kept[k].raw = nil
         }
-        // Within the budget, the stops thin where they are densest for their distance (the gap a
-        // stop's leaving opens between its neighbours on its side, over the square root of its
-        // distance), so the gaps grow slowly with the distance and the farthest still reach back:
-        // on a large template, dropping the farthest first left an Undo of 300 laying 1,700 edits
-        // from the base (81 s at 2,000 edits), and thinning by the gap over the distance left
-        // gaps of a third of it, an Undo in a row laying 127 where this lays 63 (the tests' 12
-        // templates over 400 edits). The way back (Undo's) keeps its farthest and thins after
-        // the rest (Redo's, the lists left); the opening and the last moves' stay.
-        var bytes = kept.reduce(0) { $0 + ($1.raw == nil ? $1.data?.count ?? 0 : 0) }
-        var lines = [order.filter { behind[$0] }, order.filter { !behind[$0] }]
-        while bytes > budget {
-            var best: (cost: Double, side: Int, at: Int)?
-            for side in lines.indices {
-                let line = lines[side]
-                for (i, k) in line.enumerated() {
-                    let stop = kept[k]
-                    guard stop.raw == nil, !stop.marked, (stop.departed ?? Int.min) <= recent else { continue }
-                    let d = distance[k]
-                    let before = i > 0 ? distance[line[i - 1]] : 0
-                    let cost: Double
-                    if i + 1 < line.count {
-                        cost = Double(distance[line[i + 1]] - before) / Double(max(d, 1)).squareRoot() * (side == 0 ? 2 : 1)
-                    } else {
-                        // The farthest back goes last: its leaving shortens the reach.
-                        cost = side == 0 ? .greatestFiniteMagnitude : 2 * Double(d - before) / Double(max(d, 1)).squareRoot()
-                    }
-                    if best.map({ cost < $0.cost }) ?? true { best = (cost, side, i) }
-                }
-            }
-            guard let best else { break }
-            bytes -= kept[lines[best.side][best.at]].data?.count ?? 0
-            lines[best.side].remove(at: best.at)
+        thinning = 0
+        for t in Self.thinnings {
+            let choice = chosen(t)
+            let bytes = kept.indices.reduce(0) { $0 + (choice[$1] && kept[$1].raw == nil ? kept[$1].data?.count ?? 0 : 0) }
+            staying = choice
+            thinning = t
+            if bytes <= budget { break }
         }
-        let staying = Set(lines.joined())
-        stops = kept.indices.filter { staying.contains($0) }.map { kept[$0] }
+        stops = kept.indices.filter { staying[$0] }.map { kept[$0] }
     }
 
     /// The looks and repaints among the first `count` edits that changed the template.

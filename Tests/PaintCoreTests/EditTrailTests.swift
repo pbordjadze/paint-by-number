@@ -262,6 +262,34 @@ struct EditTrailTests {
         #expect(most < 70, "an Undo in a row laid \(most)")
     }
 
+    /// Over the budget, edits added one at a time leave no stretch of the Undo window bare, and
+    /// after Cancel and its Undo the stops near the end are still there: a fill taken back from
+    /// near the end lays the edits after it and few more (at 3,362 edits of a tracing, 49 to 177
+    /// were laid for one 10 from the end).
+    @Test func addedOverTheBudgetTheStopsStayNearTheEnd() throws {
+        let list: [Edit] = (0..<400).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
+        var trail = EditTrail(base: TemplateEditorTests.scene)
+        trail.budget = 12 * TemplateEditorTests.scene.encoded().count
+        for k in 1...list.count {
+            try trail.move(to: Array(list.prefix(k)))
+            if k == 100 { trail.markOpening() }
+        }
+        var stepped = trail
+        var most = 0
+        for back in 1...300 {
+            let replay = try stepped.move(to: Array(list.dropLast(back)))
+            most = max(most, replay.made + replay.left)
+        }
+        #expect(most < 70, "an Undo in a row laid \(most): \(trail.stopCounts)")
+        try trail.move(to: Array(list.prefix(100)))
+        #expect(try trail.move(to: list) == EditTrail.Replay(), "Cancel's Undo lays nothing")
+        var taken = list
+        taken.remove(at: list.count - 30)
+        let replay = try trail.move(to: taken)
+        #expect(replay.made + replay.left < 50, "a rub taken back 30 from the end laid \(replay.made + replay.left)")
+        #expect(trail.template == TemplateEditorTests.scene)
+    }
+
     /// A memory warning (`relieve(to:)`) thins the stops to the lower budget and keeps one
     /// decoded; the opening stays, the template shown is the same, and an Undo still lays the
     /// template the shorter list makes.
