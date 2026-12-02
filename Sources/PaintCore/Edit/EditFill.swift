@@ -5,9 +5,12 @@ extension EditWork {
     /// the ink round the tapped region encloses, found by flooding across undrawn edges, or the
     /// tapped region alone when that reaches the canvas frame (a shape left open) so a fill
     /// never runs into the background. Its regions become one (any ink between them stays as
-    /// strokes), painted the paint nearest `color` within a just-noticeable difference, else a
-    /// new paint added last (no other number changes), and it is a detail area, kept whatever
-    /// its size, numbered down to the detail floor, as a fill has always made it. A paint it
+    /// strokes), painted the paint nearest `color` within the tolerance a drawn line's piece takes
+    /// a paint by (`TemplateEditor.paintTolerance`: `color` is the photo's there, as a line's
+    /// pieces' are; editor version 9. Before, and still for a list an earlier editor began, a
+    /// just-noticeable difference, which filled the palette with twins of its paints), else a new
+    /// paint added last (no other number changes), and it is a detail area, kept whatever its
+    /// size, numbered down to the detail floor, as a fill has always made it. A paint it
     /// leaves with no area leaves the palette, the numbers after it closing up, as Merge's
     /// does (editor version 2: before, the paint stayed, and the painting's numbers skipped it).
     mutating func fill(at p: LatticePoint, color: SIMD3<Float>) throws {
@@ -37,7 +40,8 @@ extension EditWork {
         members.sort()
 
         let used = livePaints
-        let color = UInt32(paint(matching: color))
+        let tolerance = editor >= TemplateEditor.openSliverVersion ? TemplateEditor.paintTolerance(t.palette) : SegmentationParameters.jnd
+        let color = UInt32(paint(matching: color, within: tolerance))
         let keep = members.contains(tapped) ? tapped : members[0]
         if members.count > 1 {
             try merge(members, keep: keep, color: color, detail: true)
@@ -57,16 +61,17 @@ extension EditWork {
         summary.detailAreas += 1
     }
 
-    /// The paint a tapped color (OKLab) takes: the nearest within a just-noticeable difference,
-    /// else a new paint of that color, added last so no other number changes.
-    mutating func paint(matching color: SIMD3<Float>) -> Int {
+    /// The paint a tapped color (OKLab) takes: the nearest within `tolerance`, by default a
+    /// just-noticeable difference (a color the painter picked: Only This Area, the Brush), else a
+    /// new paint of that color, added last so no other number changes.
+    mutating func paint(matching color: SIMD3<Float>, within tolerance: Float = SegmentationParameters.jnd) -> Int {
         var paint = -1
         var nearest = Float.infinity
         for (k, c) in t.palette.enumerated() {
             let d = ColorScience.distance(c.oklab, color)
             if d < nearest { paint = k; nearest = d }
         }
-        if paint < 0 || nearest > SegmentationParameters.jnd {
+        if paint < 0 || nearest > tolerance {
             t.palette.append(PaletteColor(oklab: color, space: t.colorSpace))
             paint = t.palette.count - 1
             summary.paintsAdded += 1

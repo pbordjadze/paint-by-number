@@ -243,4 +243,7 @@ nonisolated struct ArtworkDraft: Sendable {
     /// False when `title` is only the name the app gave (`Artwork.titled`): it is made distinct
     /// from the paintings' names, and the painting is offered a name when it is finished.
     var isNamed = true
+    /// The trail that laid `refinements`' edits into `template`, for ✎ Change's Done to keep beside
+    /// the painting (`ArtworkStore.KeptTrail`); nil where none was laid here.
+    var trail: EditTrail.Kept?
 }

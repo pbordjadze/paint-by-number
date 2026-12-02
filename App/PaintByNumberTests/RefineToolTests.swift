@@ -26,6 +26,15 @@ struct RefineToolTests {
         #expect(!RefineFingerSteps.mayStep(fingers: [CGPoint(x: 400, y: 500)], drawing: false, sincePencil: nil))
     }
 
+    /// A tap of fingers is refused only as thumbs on the screen's two sides: fingers spread wide
+    /// in the middle still tap.
+    @Test func onlyThumbsOnBothSidesAreAGrip() {
+        #expect(RefineFingerSteps.gripping(fingers: [CGPoint(x: 30, y: 600), CGPoint(x: 800, y: 640)], width: 834))
+        #expect(!RefineFingerSteps.gripping(fingers: [CGPoint(x: 418, y: 100), CGPoint(x: 418, y: 1300)], width: 834))
+        #expect(!RefineFingerSteps.gripping(fingers: [CGPoint(x: 30, y: 600), CGPoint(x: 90, y: 640)], width: 834))
+        #expect(!RefineFingerSteps.gripping(fingers: [CGPoint(x: 400, y: 500), CGPoint(x: 460, y: 520)], width: 834))
+    }
+
     /// The Pencil's double tap switches between drawing (the Pen or Shapes) and the Eraser; the
     /// cell and paint tools and Text have no partner.
     @Test func thePencilSwitchesPenAndEraser() {
@@ -44,6 +53,17 @@ struct RefineToolTests {
         #expect(RefineTool.bucket.paints && RefineTool.brush.paints && RefineTool.cellEdge.paints && RefineTool.editPaint.paints)
         #expect(!RefineTool.merge.paints)
         #expect(!RefineTool.eyedropper.paints && !RefineTool.pen.paints && !RefineTool.select.paints)
+    }
+
+    /// Switch to Eraser toggles: Shapes to the Eraser and back to Shapes, not on to the Pen; an
+    /// eraser picked by hand goes to the Pen.
+    @Test func thePencilSwitchesBackToTheToolBeforeTheEraser() {
+        #expect(RefineTool.shape.pencilSwitch(after: .pen) == .eraser)
+        #expect(RefineTool.eraser.pencilSwitch(after: .shape) == .shape)
+        #expect(RefineTool.eraser.pencilSwitch(after: .pen) == .pen)
+        #expect(RefineTool.eraser.pencilSwitch(after: .bucket) == .pen)
+        #expect(RefineTool.smartEraser.pencilSwitch(after: .shape) == .pen)
+        #expect(RefineTool.bucket.pencilSwitch(after: .eraser) == nil)
     }
 
     /// Colors' changes to the edits: the photo's colors start from the edits without looks (a

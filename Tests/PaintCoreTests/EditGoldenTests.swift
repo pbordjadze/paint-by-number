@@ -38,10 +38,14 @@ struct EditGoldenTests {
     /// 6's: its rub and Line Eraser tap find their lines where they were made
     /// (`EditTrailTests.aRubLaidAgainFollowsItsLineALittleWayOff` pins the rest). 8's is 7's: no
     /// draw of the fixture is `asDrawn`, so its draws with paints are nudged as they always were
-    /// (`EditPaintTests.aDrawAsDrawnStaysStraightBesideAJunction` pins the new flag).
+    /// (`EditPaintTests.aDrawAsDrawnStaysStraightBesideAJunction` pins the new flag). 9's is 8's:
+    /// no open draw of the fixture closes a sliver with room only for a detail number, and its fill
+    /// takes the same paint either way (`BlankTemplateTests`' `aBandAnOpenLineClosesWith…` and
+    /// `aFillMatchesAPaintWithinTheLinesTolerance` pin those).
     static let pins: [Int: UInt64] = [
         1: 0x609c_c372_67f9_af85, 2: 0x609c_c372_67f9_af85, 3: 0x609c_c372_67f9_af85, 4: 0x609c_c372_67f9_af85,
         5: 0x609c_c372_67f9_af85, 6: 0xfc89_3354_b530_d48d, 7: 0xfc89_3354_b530_d48d, 8: 0xfc89_3354_b530_d48d,
+        9: 0xfc89_3354_b530_d48d,
     ]
 
     /// The kinds of edit, one per case of `TemplateEditor.Edit`.

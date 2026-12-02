@@ -154,7 +154,7 @@ final class Drafts {
         do {
             let opened = try await Background.run { () throws -> Opened in
                 guard let draft = try store.read() else { throw DraftStore.StoreError.missingPhoto }
-                return Opened(draft: draft, photo: try store.photoData(), kept: store.kept(edits: draft.refinements.edits))
+                return Opened(draft: draft, photo: try store.photoData(), kept: store.kept(refinements: draft.refinements))
             }
             // A trail on disk that can't be taken up is written again once the edits are laid.
             if opened.kept == nil { keptOnDisk = false }

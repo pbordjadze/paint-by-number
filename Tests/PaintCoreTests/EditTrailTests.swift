@@ -53,6 +53,13 @@ struct EditTrailTests {
         #expect(resumed.replayed.made == Self.edits.count && resumed.replayed.left == 2)
         #expect(EditTrail(base: TemplateEditorTests.scene, edits: Array(kept.edits.dropLast()), resuming: kept) == nil)
         #expect(EditTrail(base: try Self.laid([Self.edits[0]]), edits: kept.edits, resuming: kept) == nil)
+        // Laid by one editor version's rules, it is no list's laid by another's.
+        #expect(kept.editor == TemplateEditor.version)
+        #expect(EditTrail(base: TemplateEditorTests.scene, edits: kept.edits, resuming: kept, editor: TemplateEditor.version - 1) == nil)
+        let older = EditTrail(base: TemplateEditorTests.scene, editor: TemplateEditor.version - 1).kept
+        #expect(older.editor == TemplateEditor.version - 1)
+        #expect(EditTrail(base: TemplateEditorTests.scene, resuming: older, editor: TemplateEditor.version - 1)?.editor
+            == TemplateEditor.version - 1)
         var undone = resumed
         try undone.move(to: Array(Self.edits.dropLast()))
         #expect(undone.template == (try Self.laid(Array(Self.edits.dropLast()))))
@@ -78,18 +85,19 @@ struct EditTrailTests {
         let three = try Self.laid(Array(Self.edits.prefix(3)))
         #expect(trail.template == three)
 
-        // Putting back lays only what is new.
+        // Putting back lays nothing either: the templates taken back are kept.
         replay = try trail.move(to: Array(Self.edits.prefix(4)))
-        #expect(replay.made == 1 && replay.left == 0)
+        #expect(replay == EditTrail.Replay())
         replay = try trail.move(to: Self.edits)
-        #expect(replay.made == 1)
+        #expect(replay == EditTrail.Replay())
         #expect(trail.template == full)
 
         // All the way back is the base, exactly, and forward again is the same template.
         replay = try trail.move(to: [])
         #expect(replay == EditTrail.Replay() && trail.template == trail.base && trail.edits.isEmpty)
         replay = try trail.move(to: Self.edits)
-        #expect(replay.made == Self.edits.count && trail.template == full)
+        #expect(replay == EditTrail.Replay() && trail.template == full)
+        #expect(trail.replayed.made == Self.edits.count)
     }
 
     /// An edit taken out of the middle is laid again from there: what comes before it is not.
@@ -193,27 +201,144 @@ struct EditTrailTests {
         #expect(trail.add(.draw(points: rectangle, closed: true)) == .made(tooSmall: false))
     }
 
-    /// Only the newest few templates are kept, however many edits there are.
-    @Test func snapshotsAreBounded() throws {
+    /// The templates kept are bounded however many edits there are: the nearest few decoded,
+    /// the rest encoded, each one near the template shown and sparser further back
+    /// (`EditTrail.spacing(at:)`), none past the Undo window but the opening's.
+    @Test func keptTemplatesAreBounded() throws {
         var trail = EditTrail(base: TemplateEditorTests.scene)
-        var list: [Edit] = []
-        for k in 0..<(EditTrail.snapshotsKept + 6) {
-            let x = Float(12 + 10 * k)
-            list.append(.draw(points: [SIMD2(x, 100), SIMD2(x + 4, 112)]))
+        // Rubs over bare paper change nothing, so a long list is quick to lay, and each prefix
+        // is a list of its own.
+        let list: [Edit] = (0..<500).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
+        try trail.move(to: list)
+        #expect(trail.snapshotCount <= EditTrail.snapshotsKept)
+        let counts = trail.stopCounts
+        for count in counts {
+            let distance = list.count - count
+            #expect(EditTrail.spacing(at: distance).map { count % $0 == 0 } == true, "a template kept \(distance) edits back")
         }
-        for edit in list { trail.add(edit) }
-        #expect(trail.edits.count == list.count)
-        #expect(trail.snapshotCount <= EditTrail.snapshotsKept)
-        // Further back than the kept ones, the way back is laid from the base.
-        let back = Array(list.prefix(3))
-        let replay = try trail.move(to: back)
-        let backTo3 = try Self.laid(back)
-        #expect(replay.made == 3 && trail.template == backTo3)
-        #expect(trail.snapshotCount <= EditTrail.snapshotsKept)
-        _ = try trail.move(to: list)
-        #expect(trail.snapshotCount <= EditTrail.snapshotsKept)
-        let everything = try Self.laid(list)
-        #expect(trail.template == everything)
+        #expect(counts.count < 60 && counts.contains(list.count - 1) && counts.contains(list.count - 8))
+        #expect(counts.allSatisfy { list.count - $0 <= 376 })
+        // Anywhere in the Undo window, the way back lays fewer edits than the spacing there.
+        for back in [1, 9, 30, 100, 299] {
+            var undone = trail
+            let replay = try undone.move(to: Array(list.dropLast(back)))
+            #expect(replay.made + replay.left < (EditTrail.spacing(at: back) ?? 0), "\(back) back")
+        }
+        // Adding one at a time keeps the same bound.
+        var added = EditTrail(base: TemplateEditorTests.scene)
+        for k in 0..<12 {
+            let x = Float(12 + 11 * k)
+            added.add(.draw(points: [SIMD2(x, 98), SIMD2(x + 4, 114)]))
+            #expect(added.snapshotCount <= EditTrail.snapshotsKept)
+        }
+        let near = max(1, added.edits.count - 8)..<added.edits.count
+        #expect(near.allSatisfy(added.stopCounts.contains), "each template near the newest is kept")
+    }
+
+    /// Over the budget the stops thin where they are densest for their distance: the near ones
+    /// stay and the farthest still reach back, so an Undo deep in the window lays a stretch, never
+    /// the list from the base.
+    @Test func overTheBudgetTheStopsThinAndStillReachBack() throws {
+        let list: [Edit] = (0..<400).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
+        var trail = EditTrail(base: TemplateEditorTests.scene)
+        let one = TemplateEditorTests.scene.encoded().count
+        trail.budget = 12 * one
+        try trail.move(to: list)
+        let counts = trail.stopCounts
+        #expect(counts.count <= 12 + EditTrail.snapshotsKept)
+        #expect((1...3).allSatisfy { counts.contains(list.count - $0) })
+        #expect(counts.contains { list.count - $0 > 250 }, "the far stops thin, not go: \(counts)")
+        var undone = trail
+        let replay = try undone.move(to: Array(list.dropLast(299)))
+        #expect(replay.made + replay.left < 100)
+        #expect(undone.template == TemplateEditorTests.scene)
+        // Undo after Undo, the Redo side filling up, the way back keeps its reach.
+        var stepped = trail
+        var most = 0
+        for back in 1...300 {
+            let replay = try stepped.move(to: Array(list.dropLast(back)))
+            most = max(most, replay.made + replay.left)
+        }
+        #expect(most < 70, "an Undo in a row laid \(most)")
+    }
+
+    /// Whatever the moves, the template shown is the one the list makes laid whole from the
+    /// base, byte for byte, and so is what the trail says of each edit: a template taken from a
+    /// kept one is never another.
+    @Test func everyMoveShowsTheTemplateTheListMakes() throws {
+        let scene = TemplateEditorTests.scene
+        var pool: [Edit] = Self.edits + [Self.doublingBack, Self.overPaper]
+        for k in 0..<8 { pool.append(.draw(points: [SIMD2(Float(12 + 11 * k), 98), SIMD2(Float(16 + 11 * k), 114)])) }
+        pool.append(.fill(at: SIMD2(30, 120), color: SIMD3(0.4, 0.1, -0.1)))
+        var rng = SplitMix64(seed: 7)
+        func below(_ n: Int) -> Int { Int(rng.next() % UInt64(max(n, 1))) }
+        var trail = EditTrail(base: scene)
+        trail.markOpening()
+        var list: [Edit] = []
+        for step in 0..<40 {
+            var target = list
+            switch below(6) {
+            case 0, 1: target.append(pool[below(pool.count)])
+            case 2: target = Array(target.dropLast(1 + below(3)))
+            case 3: if !target.isEmpty { target.remove(at: below(target.count)) }
+            case 4: target.insert(pool[below(pool.count)], at: below(target.count + 1))
+            default: target = step % 3 == 0 ? [] : list + [pool[below(pool.count)]]
+            }
+            try trail.move(to: target)
+            list = target
+            var fresh = EditTrail(base: scene)
+            try fresh.move(to: target)
+            #expect(trail.edits == target)
+            #expect(trail.template.encoded() == fresh.template.encoded(), "step \(step)")
+            #expect(trail.replayed == fresh.replayed && trail.kept.made == fresh.kept.made, "step \(step)")
+            #expect(trail.snapshotCount <= EditTrail.snapshotsKept)
+        }
+    }
+
+    /// Refine's opening stays kept however far the edits go on, so Cancel lays nothing.
+    @Test func theOpeningIsKeptForCancel() throws {
+        var trail = EditTrail(base: TemplateEditorTests.scene)
+        trail.add(Self.edits[0])
+        trail.markOpening()
+        let opening = trail.template
+        let rubs: [Edit] = (0..<420).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
+        try trail.move(to: [Self.edits[0]] + rubs)
+        #expect(try trail.move(to: [Self.edits[0]]) == EditTrail.Replay())
+        #expect(trail.template == opening)
+    }
+
+    /// A trail taken up again from what it kept goes on from there: a list that goes on from its
+    /// edits lays only the new ones, and any other is laid from the base, as the trail it was
+    /// would have (its templates before the newest are not kept).
+    @Test func aKeptTrailGoesOnToAnotherList() throws {
+        var trail = EditTrail(base: TemplateEditorTests.scene)
+        for edit in Self.edits.prefix(4) { trail.add(edit) }
+        var resumed = try #require(EditTrail(base: TemplateEditorTests.scene, resuming: trail.kept))
+        #expect(resumed.template == trail.template && resumed.edits == Array(Self.edits.prefix(4)))
+        var replay = try resumed.move(to: Self.edits)
+        #expect(replay.made + replay.left == 1)
+        #expect(resumed.template == (try Self.laid(Self.edits)))
+        var target = Self.edits
+        target.remove(at: 1)
+        var other = try #require(EditTrail(base: TemplateEditorTests.scene, resuming: trail.kept))
+        replay = try other.move(to: target)
+        #expect(replay.made + replay.left == target.count)
+        #expect(other.template.encoded() == (try Self.laid(target)).encoded())
+        #expect(EditTrail(base: try Self.laid([Self.edits[0]]), resuming: trail.kept) == nil)
+    }
+
+    /// Prefixes' prints: equal lists are equal prints, and the stretch two lists share is found.
+    @Test func printsTellAListsPrefix() {
+        typealias Print = EditTrail.Print
+        let a = Print.extended([Print()], by: Self.edits, from: 0)
+        var other = Self.edits
+        other[3] = Self.overPaper
+        let b = Print.extended([Print()], by: other, from: 0)
+        #expect(a.count == Self.edits.count + 1 && a[0] == Print())
+        #expect(Array(a.prefix(4)) == Array(b.prefix(4)) && a[4] != b[4] && a[5] != b[5])
+        #expect(Print.common(a, 5, b, 5) == 3)
+        #expect(Print.common(a, 5, a, 2) == 2 && Print.common(a, 0, b, 5) == 0)
+        #expect(Print.extended(a, by: other, from: 3) == b)
     }
 
     @Test func aCancelledMoveLeavesTheTrailAsItWas() throws {

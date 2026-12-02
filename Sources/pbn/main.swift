@@ -77,7 +77,7 @@
 //       ink.pgm (the ink at the working size), template.pbnt, the previews generate writes and
 //       stats.json (its `drawing` block: the settings, whether the sheet was pulled square and
 //       its corners)
-//   pbn edit <template.pbnt> <edits.json> --out <dir> [--photo <image>]
+//   pbn edit <template.pbnt> <edits.json> --out <dir> [--photo <image>] [--editor N]
 //       applies manual edits to a finished coloring-book template, in order, as the app's Refine
 //       does (TemplateEditor): no edge map, no segmentation. edits.json: [{"kind": "draw",
 //       "points": [[x, y], ...], "closed": false, "paints": [{"at": [x, y], "color": [L, a,
@@ -124,9 +124,13 @@
 //       the ink strays from the line, `maxDeviation`, in the middle of the line, and how far an
 //       end moved onto ink, `maxEndShift`; `unexpectedChanges`, 0: regions the edit changed that
 //       it neither touched, merged nor sat beside) and how many regions are bit for bit as
-//       they were (`identicalRegions`)
+//       they were (`identicalRegions`). edits.json may instead be a painting's refinements.json
+//       (an object with "edits"): its edits are laid by the rules of the editor that began them,
+//       its "editorVersion" (0 when it has edits and none), as the app lays them again; --editor N
+//       lays them by editor N's (TemplateEditor.openSliverVersion), and without either, this
+//       build's
 //   pbn refine <photo> <gestures.json> --out <dir> [--template t.pbnt | --blank | --edges map.pgm [--lines drawing.pgm]]
-//       [--no-steps] [generate options]
+//       [--no-steps] [--editor N] [generate options]
 //       replays Refine's gestures as the app makes them (RefineGestures: the Pen's smoothing and
 //       its ends joining the lines they land near, the retired Color Splitter, the Cell Edge, Shapes (a line, rectangle, oval, hexagon, star or curve), the Eraser's reach on screen, the Merge, the Paint Brush, Bend Line and Move Edge, Move Number, the Line
 //       Eraser's line from junction to junction, Fill with the photo's color there, the Bucket
@@ -143,7 +147,9 @@
 //       the toast Refine shows and, for a Merge, how many areas it lit while the finger was down
 //       (`lit`); tools/refine_sheet.py lays them out in one picture. --no-steps
 //       writes no step pictures (a long script's would fill the disk: 70 MB a gesture at the
-//       largest canvas), and refine.json's `picture` and `touches` are empty
+//       largest canvas), and refine.json's `picture` and `touches` are empty. --editor N lays
+//       the gestures by editor N's rules, as the app lays a painting refined with editor N (this
+//       build's by default)
 //   pbn practice painted|inked --out <dir>
 //       writes the Tool Guide's practice picture (RefinePractice) for pbn refine: photo.ppm,
 //       template.pbnt (its scene, for --template) and painting.ppm (as the page shows it)

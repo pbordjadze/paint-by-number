@@ -18,6 +18,9 @@ import os
 ///                                  painting, read again to regenerate it
 ///                   change.json    ✎ Change's refinements not yet kept by Done, so iOS ending the
 ///                                  app loses no edit (`Library.keepChange`)
+///                   trail-base.pbnt, trail.json  the base a refined painting's edits were laid
+///                                  on and which changed it, so ✎ Change lays nothing again
+///                                  (`KeptTrail`; optional, safe to ignore)
 ///     <root>/.staging/  new artworks are assembled here and moved into place atomically
 ///     <root>/.trash/    deleted artworks wait here while the deletion can still be undone
 nonisolated struct ArtworkStore: Sendable {
@@ -150,6 +153,120 @@ nonisolated struct ArtworkStore: Sendable {
     private func writeTemplate(_ template: Template, in dir: URL) throws {
         let compressed = try (template.encoded() as NSData).compressed(using: .lzfse) as Data
         try compressed.write(to: dir.appending(path: File.template.rawValue), options: .atomic)
+    }
+
+    // MARK: The kept trail
+
+    /// What a refined painting's last ✎ Change laid, kept beside its template by Done
+    /// (`replaceContents`) so the next ✎ Change opens with nothing made or laid again
+    /// (`CreateModel.load(artwork:…)`): the base its edits were laid on and which of them changed
+    /// it (the template is the painting's own). Never what makes the painting: missing, damaged,
+    /// of another editor, of other edits or of another template (any other new template leaves it
+    /// behind, and an older app carrying it into a template or edits it saved is caught by
+    /// `templateDigest` and `editsDigest`), the base is made again and the edits laid, as before
+    /// trails were kept.
+    nonisolated struct KeptTrail: Sendable {
+        let base: Template
+        let made: [Bool]
+        /// The editor version whose rules laid the edits (`EditTrail.editor`): their list's
+        /// recorded one (`TemplateRefinements.editorVersion`).
+        let editor: Int
+
+        nonisolated enum File: String, CaseIterable {
+            /// The base, encoded and LZFSE-compressed as `template.pbnt`.
+            case base = "trail-base.pbnt"
+            /// `Record`.
+            case record = "trail.json"
+        }
+
+        /// What `trail.json` holds.
+        nonisolated struct Record: Codable, Equatable {
+            /// Whether each of the painting's edits changed the template it was laid on.
+            var made: [Bool]
+            /// The editor that laid them (`TemplateEditor.version` of the app that kept it): an
+            /// app with another editor lays them again.
+            var editor: Int
+            /// The editor version whose rules it laid them by (`EditTrail.editor`), the one the
+            /// painting's refinements record.
+            var rules: Int
+            /// `digest(of:)` of the template they made: the trail is that template's alone.
+            var templateDigest: String
+            /// `digest(of:)` of the base's encoding, as `trail-base.pbnt` holds it decompressed.
+            var baseDigest: String
+            /// `digest(of:)` of the edits they are (`editsEncoding`): the trail is those edits' alone.
+            var editsDigest: String
+        }
+
+        /// The most `trail.json` may hold for `edits` edits: its digests and numbers, and at most
+        /// six bytes an edit (`false,`).
+        static func maximumRecordBytes(edits: Int) -> Int { 4096 + 6 * edits }
+
+        /// The edits as one encoding, the same for the same edits (keys sorted), for their digest.
+        static func editsEncoding(_ edits: [TemplateEditor.Edit]) throws -> Data {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .sortedKeys
+            return try encoder.encode(edits)
+        }
+
+        /// A digest of `encoded` (a template's `encoded()`): FNV-1a, 64 bits, in hex.
+        static func digest(of encoded: Data) -> String {
+            var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+            encoded.withUnsafeBytes { bytes in
+                for byte in bytes { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
+            }
+            return String(hash, radix: 16)
+        }
+    }
+
+    func url(_ file: KeptTrail.File, of id: UUID) -> URL { directory(for: id).appending(path: file.rawValue) }
+
+    /// The painting's kept trail for `refinements`, its saved ones; nil when there is none or it
+    /// doesn't fit the painting as it is (`KeptTrail`), never an error.
+    func readKeptTrail(_ id: UUID, refinements: TemplateRefinements) -> KeptTrail? {
+        let edits = refinements.edits.count
+        guard edits > 0, fm.fileExists(atPath: url(KeptTrail.File.record, of: id).path) else { return nil }
+        do {
+            let recordURL = url(KeptTrail.File.record, of: id)
+            let size = try fm.attributesOfItem(atPath: recordURL.path)[.size] as? Int ?? .max
+            guard size <= KeptTrail.maximumRecordBytes(edits: edits) else { return nil }
+            let record = try JSONDecoder().decode(KeptTrail.Record.self, from: Data(contentsOf: recordURL))
+            guard record.editor == TemplateEditor.version, record.rules == refinements.editorVersion,
+                  record.made.count == edits,
+                  try KeptTrail.digest(of: KeptTrail.editsEncoding(refinements.edits)) == record.editsDigest
+            else { return nil }
+            let template = try Self.lzfseDecoded(
+                Data(contentsOf: url(.template, of: id), options: .mappedIfSafe), maximumBytes: Self.maximumTemplateBytes)
+            guard KeptTrail.digest(of: template) == record.templateDigest else { return nil }
+            let encodedBase = try Self.lzfseDecoded(
+                Data(contentsOf: url(KeptTrail.File.base, of: id), options: .mappedIfSafe), maximumBytes: Self.maximumTemplateBytes)
+            guard KeptTrail.digest(of: encodedBase) == record.baseDigest else { return nil }
+            return KeptTrail(base: try Template(encoded: encodedBase), made: record.made, editor: record.rules)
+        } catch {
+            Log.library.error("The kept trail of \(id.uuidString, privacy: .public) can't be read; its edits will be laid again: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
+    /// Writes `trail` into `dir` beside `template` when it laid `refinements`' edits into it (the
+    /// base and which edits changed it, `KeptTrail`). A failure leaves none: the painting is whole
+    /// without it, and the next ✎ Change lays its edits again.
+    private func keepTrail(_ trail: EditTrail.Kept?, of template: Template, refinements: TemplateRefinements, in dir: URL, id: UUID) {
+        guard let trail, !trail.edits.isEmpty, trail.edits == refinements.edits, trail.editor == refinements.editorVersion,
+              trail.template == template
+        else { return }
+        do {
+            let encodedBase = trail.base.encoded()
+            let record = KeptTrail.Record(
+                made: trail.made, editor: TemplateEditor.version, rules: trail.editor,
+                templateDigest: KeptTrail.digest(of: template.encoded()), baseDigest: KeptTrail.digest(of: encodedBase),
+                editsDigest: KeptTrail.digest(of: try KeptTrail.editsEncoding(trail.edits)))
+            let base = try (encodedBase as NSData).compressed(using: .lzfse) as Data
+            try base.write(to: dir.appending(path: KeptTrail.File.base.rawValue), options: .atomic)
+            try JSONEncoder().encode(record).write(to: dir.appending(path: KeptTrail.File.record.rawValue), options: .atomic)
+        } catch {
+            for file in KeptTrail.File.allCases { try? fm.removeItem(at: dir.appending(path: file.rawValue)) }
+            Log.library.error("Keeping the trail of \(id.uuidString, privacy: .public) failed: \(String(describing: error), privacy: .public)")
+        }
     }
 
     // MARK: Progress
@@ -357,7 +474,7 @@ nonisolated struct ArtworkStore: Sendable {
     /// leaves a half-written artwork in the library.
     func create(
         _ artwork: Artwork, template: Template, progress: PaintProgress, sourceJPEG: Data?, thumbnailPNG: Data?,
-        refinements: TemplateRefinements = TemplateRefinements()
+        refinements: TemplateRefinements = TemplateRefinements(), trail: EditTrail.Kept? = nil
     ) throws {
         let staging = stagingRoot.appending(path: artwork.id.uuidString, directoryHint: .isDirectory)
         try? fm.removeItem(at: staging)
@@ -370,6 +487,7 @@ nonisolated struct ArtworkStore: Sendable {
             if !refinements.isEmpty {
                 try JSONEncoder().encode(refinements).write(to: staging.appending(path: File.refinements.rawValue), options: .atomic)
             }
+            keepTrail(trail, of: template, refinements: refinements, in: staging, id: artwork.id)
             try writeMeta(artwork, in: staging)
             try fm.moveItem(at: staging, to: directory(for: artwork.id))
         } catch {
@@ -382,10 +500,12 @@ nonisolated struct ArtworkStore: Sendable {
     /// the new folder is assembled in staging (keeping the photo and any file this version
     /// doesn't know) and replaces the old one atomically, so a crash leaves either version.
     /// A nil `thumbnailPNG` keeps the current thumbnail, and nil `refinements` the current ones
-    /// (the painting's ✎ Change gives its new ones: none, written as no file).
+    /// (the painting's ✎ Change gives its new ones: none, written as no file). `trail`, the trail
+    /// that laid those refinements' edits into `template`, is kept beside it (`KeptTrail`); any
+    /// other new template leaves the old one's behind.
     func replaceContents(
         of artwork: Artwork, template: Template, progress: PaintProgress, thumbnailPNG: Data?,
-        refinements: TemplateRefinements? = nil
+        refinements: TemplateRefinements? = nil, trail: EditTrail.Kept? = nil
     ) throws {
         let id = artwork.id
         let staging = stagingRoot.appending(path: id.uuidString, directoryHint: .isDirectory)
@@ -394,6 +514,7 @@ nonisolated struct ArtworkStore: Sendable {
         do {
             // ✎ Change's unsaved edits were made on the template being replaced: they go with it…
             var rewritten = Set([File.meta, .template, .progress, .thumbnail, .change].map(\.rawValue))
+            rewritten.formUnion(KeptTrail.File.allCases.map(\.rawValue))
             if refinements != nil { rewritten.insert(File.refinements.rawValue) }
             for item in try fm.contentsOfDirectory(at: directory(for: id), includingPropertiesForKeys: nil)
             where !rewritten.contains(item.lastPathComponent) {
@@ -411,6 +532,7 @@ nonisolated struct ArtworkStore: Sendable {
             }
             if let refinements, !refinements.isEmpty {
                 try JSONEncoder().encode(refinements).write(to: staging.appending(path: File.refinements.rawValue), options: .atomic)
+                keepTrail(trail, of: template, refinements: refinements, in: staging, id: id)
             }
             try writeMeta(artwork, in: staging)
             _ = try fm.replaceItemAt(directory(for: id), withItemAt: staging)

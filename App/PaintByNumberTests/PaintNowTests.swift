@@ -201,6 +201,97 @@ struct PaintNowTests {
         #expect(draft.template == made.template)
     }
 
+    /// ✎ Change's Done tapped as a stroke ends: the edit, still being laid, is in the
+    /// refinements once the queue has had its turn (`editsLaid`), so Done keeps it rather than
+    /// taking the tools for unchanged. And edits it left unsaved (iOS ended the app) on a painting
+    /// with no saved edits come back laid on the painting's own template, not on a base made
+    /// again from its photo, which can come out another; Refine says they are back.
+    @Test func changeKeepsAnEditStillBeingLaidAndBringsItBackOnThePainting() async throws {
+        let library = makeLibrary()
+        let created = try await library.create(draft(photo: try photo()))
+        let made = try await library.regenerate(artwork: created.id, settings: GenerationSettings(colorCount: 6, detail: 0).normalized)
+        let artwork = try #require(library.artwork(with: created.id))
+        let inputs = try await library.changeInputs(for: artwork.id)
+        #expect(inputs.refinements.edits.isEmpty)
+        // A template the photo no longer makes exactly (as `source.jpg` may not).
+        let painting = made.template.mirrored()
+        let model = CreateModel(previewStyle: .painting)
+        model.load(artwork: artwork, photo: inputs.photo, template: painting, refinements: inputs.refinements, saved: inputs.refinements)
+        await model.settled()
+        #expect(model.preview?.template == painting)
+        model.beginRefining()
+        let opened = model.refinements
+        let w = Float(painting.width), h = Float(painting.height)
+        let box = TemplateEditor.Edit.draw(
+            points: [SIMD2(0.3 * w, 0.3 * h), SIMD2(0.7 * w, 0.3 * h), SIMD2(0.7 * w, 0.7 * h), SIMD2(0.3 * w, 0.7 * h)], closed: true)
+        let serial = model.edit(box)
+        // Done comes as the stroke ends: the edit isn't in the refinements yet.
+        #expect(model.refinements == opened)
+        await model.editsLaid()
+        #expect(model.settledEdits >= serial)
+        #expect(model.refinements.edits.count == 1 && model.refinements != opened)
+        let changed = try #require(model.preview?.template)
+        #expect(changed != painting)
+        let draft = try await model.makeDraft()
+        #expect(draft.refinements == model.refinements && draft.template == changed)
+        model.cancelAll()
+
+        let again = CreateModel(previewStyle: .painting)
+        again.load(artwork: artwork, photo: inputs.photo, template: painting, refinements: model.refinements, saved: inputs.refinements)
+        again.opensOnUnsavedEdits = true
+        await again.settled()
+        #expect(again.keptTrail?.base == painting)
+        #expect(again.preview?.template == changed)
+        again.beginRefining()
+        await again.editsLaid()
+        #expect(again.note?.kind == .restored)
+        again.cancelAll()
+    }
+
+    /// ✎ Change's Done keeps the trail its edits were laid on beside the painting, so the next ✎
+    /// Change opens on the painting's own base and template with nothing made or laid again (a
+    /// base made again from the photo can come out another); a template made any other way
+    /// leaves it behind, and the edits are laid again.
+    @Test func doneKeepsTheTrailForTheNextChange() async throws {
+        let library = makeLibrary()
+        let created = try await library.create(draft(photo: try photo()))
+        let made = try await library.regenerate(artwork: created.id, settings: GenerationSettings(colorCount: 6, detail: 0).normalized)
+        let artwork = try #require(library.artwork(with: created.id))
+        var inputs = try await library.changeInputs(for: artwork.id)
+        #expect(inputs.trail == nil)
+        // A template the photo no longer makes exactly (as `source.jpg` may not).
+        let painting = made.template.mirrored()
+        let model = CreateModel(previewStyle: .painting)
+        model.load(artwork: artwork, photo: inputs.photo, template: painting, refinements: inputs.refinements, saved: inputs.refinements)
+        await model.settled()
+        model.beginRefining()
+        let w = Float(painting.width), h = Float(painting.height)
+        model.edit(.draw(
+            points: [SIMD2(0.3 * w, 0.3 * h), SIMD2(0.7 * w, 0.3 * h), SIMD2(0.7 * w, 0.7 * h), SIMD2(0.3 * w, 0.7 * h)], closed: true))
+        await model.editsLaid()
+        let draft = try await model.makeDraft()
+        #expect(draft.trail?.base == painting && draft.trail?.template == draft.template && draft.trail?.made == [true])
+        let document = try await library.adopt(draft, into: artwork.id)
+        model.cancelAll()
+
+        inputs = try await library.changeInputs(for: artwork.id)
+        let trail = try #require(inputs.trail)
+        #expect(trail.base == painting && trail.made == [true])
+        let adopted = try #require(library.artwork(with: artwork.id))
+        let again = CreateModel(previewStyle: .painting)
+        again.load(
+            artwork: adopted, photo: inputs.photo, template: document.template, refinements: inputs.refinements,
+            saved: inputs.refinements, trail: inputs.trail)
+        await again.settled()
+        #expect(again.keptTrail?.base == painting)
+        #expect(again.preview?.template == document.template)
+        again.cancelAll()
+
+        // Made again, the painting has no trail: its template is another's.
+        _ = try await library.regenerate(artwork: artwork.id, settings: adopted.settings)
+        #expect(try await library.changeInputs(for: artwork.id).trail == nil)
+    }
+
     /// Try Painting in a painting's ✎ Change names the paints as that painting does, a received
     /// one by its sender's seed at its recorded vocabulary (painting-company row 269); in a create
     /// flow, as the painting Start will make.

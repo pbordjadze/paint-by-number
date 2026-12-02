@@ -167,7 +167,7 @@ func runRefine(_ options: Options) throws {
     try writePPM(bookRaster(base), "before.ppm", in: outDir)
 
     let width = script.screen?.width ?? 960
-    var trail = EditTrail(base: base)
+    var trail = EditTrail(base: base, editor: options.editor ?? TemplateEditor.version)
     var undo: [[TemplateEditor.Edit]] = [], redo: [[TemplateEditor.Edit]] = []
     var steps: [RefineReport.Step] = []
     let touch = SIMD3<Float>(0.9, 0.1, 0.6)
@@ -334,7 +334,7 @@ func runRefine(_ options: Options) throws {
             try trail.move(to: target)
         } else if let edit {
             // As the app lays it (`CreateModel.laying`): a drawn line with the photo's colors.
-            let painted = TemplateEditor.painted(edit, on: t, photo: photo)
+            let painted = TemplateEditor.painted(edit, on: t, photo: photo, editor: trail.editor)
             step.edit = painted
             let before = trail.edits
             // The counts below are of this laying, the one that made the template, its colors

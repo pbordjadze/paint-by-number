@@ -69,8 +69,13 @@ public struct GenerationSettings: Sendable, Hashable, Codable {
     /// own number. Large palettes pack paints closer, or a photo's gamut couldn't hold that
     /// many distinct paints — down to one just-noticeable difference (`SegmentationParameters.jnd`)
     /// and never below: paints a painter can't tell apart would be one paint with two numbers.
+    /// `PipelineTuning.paintSpacing` raises that floor (new paintings ask for 1.5 differences,
+    /// the app's `CreateModel.newTuning`); at 1, every painting recorded without it, the
+    /// distance is what it always was.
     public var minPaletteDistance: Float {
-        max(SegmentationParameters.jnd, 0.04 * min(1, (24 / Float(normalized.colorCount)).squareRoot()))
+        let s = normalized
+        let floor = SegmentationParameters.jnd * max(1, s.tuning.paintSpacing)
+        return max(floor, 0.04 * min(1, (24 / Float(s.colorCount)).squareRoot()))
     }
 
     /// Clamped copy.

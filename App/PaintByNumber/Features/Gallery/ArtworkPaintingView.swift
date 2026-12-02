@@ -60,6 +60,9 @@ struct ArtworkPaintingView: View {
     /// ✎ Change opening or saving (`openChange`, `changeEnded`): never cancelled when the screen
     /// goes, so Done's change is saved whatever comes after.
     @State private var changing: Task<Void, Never>?
+    /// ✎ Change's Done is being saved into the painting (`changeEnded`): the screen, which takes
+    /// no touches meanwhile, says so.
+    @State private var savingChange = false
     @State private var recutFailed = false
     /// The cuts this painting has had while open, by length, the one it opened with too: going
     /// back to one puts that very template back (`Library.restoreCut`), never makes it again (the
@@ -400,6 +403,12 @@ struct ArtworkPaintingView: View {
                     Toast(text: recutFailedText, systemImage: "exclamationmark.triangle", edge: .top)
                         .allowsHitTesting(false)
                 }
+                if savingChange {
+                    Toast(text: String(localized: "Updating…"), systemImage: "pencil.and.outline", edge: .top) {
+                        ProgressView()
+                    }
+                    .allowsHitTesting(false)
+                }
                 if let notice {
                     Toast(text: notice.notice.text, systemImage: notice.notice.systemImage, edge: .top)
                         // Taps reach the canvas under it.
@@ -425,6 +434,7 @@ struct ArtworkPaintingView: View {
         .animation(.settle, value: showsLengthChip)
         .animation(.settle, value: recutFailed)
         .animation(.settle, value: saveFailed)
+        .animation(.settle, value: savingChange)
         .onChange(of: saveFailed) { _, failed in
             if failed { Announcer.announce(String(localized: "Couldn’t save progress")) }
         }
@@ -469,14 +479,23 @@ struct ArtworkPaintingView: View {
                 return
             }
             // ✎ Change's edits on disk before the hold below waits for the writes.
-            if let refinements = presentedChange?.model.refinements, presentedChange?.opened != nil {
-                keepChange(refinements, after: nil)
-            }
+            let open = presentedChange?.opened != nil ? presentedChange : nil
+            if let open { keepChange(open.model.refinements, after: nil) }
             FeedbackEngine.shared.rest()
             autosaver?.saveNow(refreshThumbnail: true)
             if phase == .background {
                 let library = library
                 BackgroundSaving.shared.hold { await library.flush() }
+                // And the edit still being laid as the app went, once it lands: a hold of its
+                // own, so the painting's writes above aren't kept waiting, which iOS ends when
+                // its background time runs out.
+                if let open {
+                    BackgroundSaving.shared.hold {
+                        await open.model.editsLaid()
+                        keepChange(open.model.refinements, after: nil, of: open)
+                        await library.flush()
+                    }
+                }
                 OutsideDesk.layOutOnLeaving(library)
             }
         }
@@ -717,8 +736,11 @@ struct ArtworkPaintingView: View {
                 let inputs = try await library.changeInputs(for: id)
                 try Task.checkCancellation()
                 let model = CreateModel(previewStyle: .painting)
-                // Edits a ✎ Change left unsaved (iOS ended the app) come back where they were.
-                model.load(artwork: artwork, photo: inputs.photo, template: template, refinements: inputs.unsaved ?? inputs.refinements)
+                // Edits a ✎ Change left unsaved (iOS ended the app) come back where they were, on
+                // the template they were made on.
+                model.load(
+                    artwork: artwork, photo: inputs.photo, template: template, refinements: inputs.unsaved ?? inputs.refinements,
+                    saved: inputs.refinements, trail: inputs.trail)
                 model.opensOnUnsavedEdits = inputs.unsaved != nil
                 Breadcrumbs.trace("change opened \(id.uuidString), unsaved edits back: \(inputs.unsaved?.edits.count ?? 0)")
                 let opened = PaintingChange(model: model, restored: inputs.unsaved != nil)
@@ -741,25 +763,35 @@ struct ArtworkPaintingView: View {
         changeKeeping?.cancel()
         changeKeeping = nil
         let model = ended.model
-        // Closed before the tools opened (Cancel while Preparing) is a cancel too. Edits brought
-        // back from an earlier ✎ Change are a change, though the tools opened on them.
-        guard let opened = ended.opened, !model.refiningCancelled, ended.restored || model.refinements != opened else {
-            model.cancelAll()
-            // Nothing left unsaved: Cancel lets go of edits brought back too, and so does a load of
-            // them that failed (else every ✎ Change would fail on them), into the painting's vault
-            // (`ArtworkStore.Vault`), never deleted. Cancel while Preparing leaves them for the next time.
-            var failed = false
-            if case .failed = model.phase { failed = true }
-            Breadcrumbs.trace("change closed \(artworkID.uuidString) without keeping, failed to open: \(failed)")
-            if ended.opened != nil || model.refiningCancelled || failed { library.keepChange(nil, for: artworkID) }
+        // Closed before the tools opened (Cancel while Preparing) is a cancel too.
+        guard let opened = ended.opened, !model.refiningCancelled else {
+            closeChange(ended)
             return
         }
-        // On disk until the painting takes them (`adopt` removes them), so a Done that fails, or
-        // iOS ending the app meanwhile, loses none.
-        library.keepChange(model.refinements, for: artworkID)
-        Breadcrumbs.trace("change done tapped \(artworkID.uuidString), \(model.refinements.edits.count) edits")
+        // On disk at once, as before the wait below: no background hold covers that wait, and
+        // the one-second keep was just called off. Written again once the last edit has landed.
+        if ended.restored || model.refinements != opened { library.keepChange(model.refinements, for: artworkID) }
+        // Done: the screen takes no touches until the painting has the change (or it failed).
         changing = Task {
-            defer { changing = nil }
+            defer {
+                changing = nil
+                savingChange = false
+            }
+            // A stroke Done was tapped right after may still be being laid (tens of
+            // milliseconds): it is in the refinements once it lands, never compared or kept
+            // without it.
+            await model.editsLaid()
+            // Edits brought back from an earlier ✎ Change are a change, though the tools opened on them.
+            guard ended.restored || model.refinements != opened else {
+                closeChange(ended)
+                return
+            }
+            // On disk until the painting takes them (`adopt` removes them), so a Done that fails, or
+            // iOS ending the app meanwhile, loses none.
+            library.keepChange(model.refinements, for: artworkID)
+            savingChange = true
+            Announcer.announce(String(localized: "Updating…"))
+            Breadcrumbs.trace("change done tapped \(artworkID.uuidString), \(model.refinements.edits.count) edits")
             do {
                 let draft = try await model.makeDraft()
                 let document = try await library.adopt(draft, into: artworkID)
@@ -779,19 +811,33 @@ struct ArtworkPaintingView: View {
         }
     }
 
+    /// ✎ Change closed with nothing to keep: Cancel, Done with nothing changed, or the tools never
+    /// opened. Nothing is left unsaved: Cancel lets go of edits brought back too, and so does a
+    /// load of them that failed (else every ✎ Change would fail on them), into the painting's
+    /// vault (`ArtworkStore.Vault`), never deleted. Cancel while Preparing leaves them for the next time.
+    private func closeChange(_ ended: PaintingChange) {
+        let model = ended.model
+        model.cancelAll()
+        var failed = false
+        if case .failed = model.phase { failed = true }
+        Breadcrumbs.trace("change closed \(artworkID.uuidString) without keeping, failed to open: \(failed)")
+        if ended.opened != nil || model.refiningCancelled || failed { library.keepChange(nil, for: artworkID) }
+    }
+
     /// How long ✎ Change's edits wait, the painter still drawing, before they are written.
     private static let changeKeepDelay: Duration = .seconds(1)
 
     /// Keeps the open ✎ Change's edits on disk (`Library.keepChange`) after `delay` without
-    /// another edit, or at once (nil: the app is leaving the foreground); none when they are back
-    /// where the tools opened.
-    private func keepChange(_ refinements: TemplateRefinements, after delay: Duration?) {
+    /// another edit, or at once (nil, or the app out of the foreground: it may not come back);
+    /// none when they are back where the tools opened. `change`: only while it is the one open
+    /// (the app leaving, its edits kept once laid: not after its Done or Cancel).
+    private func keepChange(_ refinements: TemplateRefinements, after delay: Duration?, of change: PaintingChange? = nil) {
+        guard let open = presentedChange, let opened = open.opened, change.map({ $0.id == open.id }) ?? true else { return }
         changeKeeping?.cancel()
         changeKeeping = nil
-        guard let open = presentedChange, let opened = open.opened else { return }
         let kept = open.restored || refinements != opened ? refinements : nil
         let library = library, id = artworkID
-        guard let delay else {
+        guard let delay, scenePhase == .active else {
             library.keepChange(kept, for: id)
             return
         }

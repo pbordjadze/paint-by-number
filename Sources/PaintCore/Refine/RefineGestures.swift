@@ -140,12 +140,12 @@ public enum RefineGestures {
     public static let steadyString: CGFloat = 48
 
     /// A finger's samples as the screen keeps them while it moves: a sample closer than a point
-    /// to the last kept adds nothing the line shows; the last, where the finger lifts, is kept.
+    /// to the last kept adds nothing the line shows, the last, where the finger lifts, too (kept
+    /// whatever, it bent a hook under a point into the line's end, which then doubled back).
     public static func trace(_ samples: [SIMD2<Float>], on screen: RefineScreen) -> [SIMD2<Float>] {
         guard let first = samples.first else { return [] }
         var kept = [first]
-        for p in samples.dropFirst().dropLast() where screen.onScreenLength(p - kept[kept.count - 1]) >= 1 { kept.append(p) }
-        if samples.count > 1 { kept.append(samples[samples.count - 1]) }
+        for p in samples.dropFirst() where screen.onScreenLength(p - kept[kept.count - 1]) >= 1 { kept.append(p) }
         return kept
     }
 

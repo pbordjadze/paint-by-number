@@ -99,9 +99,9 @@ import Foundation
 /// - **Erase line.** The line under a point is taken out from junction to junction, the regions
 ///   it kept apart merging as above.
 /// - **Fill.** The closed shape under the point, bounded by ink (the tapped region alone if it
-///   reaches the canvas frame), becomes one detail area painted with the paint within a
-///   just-noticeable difference of the color, else a new paint added last. A paint left with no
-///   area leaves the palette as Only This Area's does.
+///   reaches the canvas frame), becomes one detail area painted with the paint within
+///   `paintTolerance` of the color (the photo's, as a drawn line's pieces take theirs), else a
+///   new paint added last. A paint left with no area leaves the palette as Only This Area's does.
 /// - **Paint one area.** Refine's Only This Area: the region under the point alone, flooding
 ///   nothing, takes the paint a fill would; no other region's paint changes. It stays a detail
 ///   area or not as it was, its numbers sized for the new paint's digits (an area without room
@@ -121,7 +121,8 @@ public enum TemplateEditor {
     /// any change to what a list of edits makes on a given template (`EditGoldenTests` pins it),
     /// so saved edits record the editor the painter began them with, whose templates they were
     /// judged on (a draft refined on in a later build keeps its first; regeneration lays them
-    /// with the editor of its own build). 1 is the editor from October 26, 2026, which
+    /// with the editor of its own build, but by the rules of the one they record where those
+    /// differ: `openSliverVersion`). 1 is the editor from October 26, 2026, which
     /// keeps writing out of drawn lines and measures a piece short of its number finely; edits
     /// saved before it record none. 2 (October 28, 2026): a fill or an erasure that leaves a
     /// paint with no area drops it from the palette, as Merge and Only This Area do. 3 (November
@@ -143,13 +144,24 @@ public enum TemplateEditor {
     /// what it laid until its list is laid again. 8 (November 27, 2026): a draw may be laid
     /// `asDrawn`, not nudged through the junctions it crosses beside, which every line Refine
     /// draws now is, so a straight line has no jog where it passes a corner; a list saved before
-    /// has no such draw and lays as it did.
-    public static let version = 8
+    /// has no such draw and lays as it did. 9 (December 2, 2026): an open drawn line declines a
+    /// sliver with room only for a detail area's number, as a closed figure's sliver beside ink
+    /// is declined (`EditWork.isSliver`), and a fill takes the paint within `paintTolerance` of
+    /// the photo's color, as a drawn line's pieces do, rather than a just-noticeable difference,
+    /// so a list of fills no longer piles up twins of the paints. A list recorded with an earlier
+    /// editor lays by the rules before (`openSliverVersion`), its new edits too, so a painting
+    /// made before keeps its areas and paints when it is made again.
+    public static let version = 9
+    /// The first editor whose open lines decline a sliver with room only for a detail area's number
+    /// and whose fills take a paint within `paintTolerance`: a list laid with an earlier `editor`
+    /// (`apply(_:to:verify:editor:)`, `EditTrail.editor`) cuts such slivers and fills within a
+    /// just-noticeable difference, as it was made.
+    public static let openSliverVersion = 9
     /// The first editor that lays a draw `asDrawn`: a list holding one is recorded with it at
     /// least, so an older build says it needs an update rather than lay the line nudged.
     public static let asDrawnVersion = 8
 
-    public enum Edit: Sendable, Equatable {
+    public enum Edit: Sendable, Hashable {
         /// A polyline; `closed` joins the last point back to the first. `paints`, the photo's
         /// colors of the pieces it cuts, nil for a draw made before lines took them (no nudge, no
         /// recoloring: such a draw is laid as it always was). `asDrawn`: a draw with paints is
@@ -212,7 +224,7 @@ public enum TemplateEditor {
     /// The photo's color of a piece a drawn line cuts: `at`, a point inside the piece (its number's
     /// spot when it was read), and `color`, OKLab. A paint whose point is in no piece the line cut
     /// (the line laid on another base) changes nothing.
-    public struct Paint: Sendable, Equatable {
+    public struct Paint: Sendable, Hashable {
         public var at: SIMD2<Float>
         public var color: SIMD3<Float>
 
@@ -330,27 +342,29 @@ public enum TemplateEditor {
     /// With `verify` the result is checked with `Template.validate(minLabelRadius:)` before it is
     /// returned, and an edit that would break it is declined; the checks cost about a pass over
     /// the template.
+    /// `editor`: the editor version whose rules lay it, the one a list of edits recorded
+    /// (`openSliverVersion`); this build's by default.
     public static func apply(
-        _ edit: Edit, to template: Template, verify: Bool = true
+        _ edit: Edit, to template: Template, verify: Bool = true, editor: Int = version
     ) throws -> (template: Template, outcome: Outcome) {
-        try apply(edit, to: template, verify: verify, reading: false)
+        try apply(edit, to: template, verify: verify, reading: false, editor: editor)
     }
 
     /// `reading`: the edit is laid only to read its pieces (`painted`), so a split is not yet held
     /// to having different paints on its two sides.
     static func apply(
-        _ edit: Edit, to template: Template, verify: Bool, reading: Bool
+        _ edit: Edit, to template: Template, verify: Bool, reading: Bool, editor: Int = version
     ) throws -> (template: Template, outcome: Outcome) {
         let ink: Bool
         if case .reshape(_, _, _, .ink) = edit { ink = true } else { ink = false }
-        let laid = try lay(edit, on: template, verify: verify, reading: reading, rounded: ink)
+        let laid = try lay(edit, on: template, verify: verify, reading: reading, rounded: ink, editor: editor)
         guard ink, case .reshape(let from, let to, let reach, _) = edit, let declined = laid.outcome.declined,
               declined.reason != .noLineNear, declined.reason != .lineHeldThere
         else { return laid }
         // Bend Line's bow leaves a junction at a slant (`EditWork.falloff`'s pinned shape), which
         // a line meeting it there at a shallow angle may not allow: then the bow that leaves it
         // along the line, as every reshape before editor 6 did.
-        let along = try lay(edit, on: template, verify: verify, reading: reading, rounded: false)
+        let along = try lay(edit, on: template, verify: verify, reading: reading, rounded: false, editor: editor)
         guard along.outcome.declined != nil else { return along }
         // Bend Line never refuses a pull: a bend that can't go all the way (into ink, off the
         // canvas, leaving an area no room for its number) goes as far toward it as it can, found
@@ -362,7 +376,7 @@ public enum TemplateEditor {
             let f = (near + far) / 2
             let tried = try lay(
                 .reshape(from: from, to: from + (to - from) * f, reach: reach, target: .ink), on: template, verify: verify,
-                reading: reading, rounded: false)
+                reading: reading, rounded: false, editor: editor)
             if tried.outcome.changed, tried.outcome.declined == nil {
                 best = tried
                 near = f
@@ -374,14 +388,15 @@ public enum TemplateEditor {
     }
 
     private static func lay(
-        _ edit: Edit, on template: Template, verify: Bool, reading: Bool, rounded: Bool = false
+        _ edit: Edit, on template: Template, verify: Bool, reading: Bool, rounded: Bool = false, editor: Int
     ) throws -> (template: Template, outcome: Outcome) {
         // A line that meets others closer than the lattice can tell apart is made again with ends
         // and crossings snapped to vertices farther off, up to a few hundredths of a unit.
         let radii: [Int64] = [1, 3, 9, 27]
         for (k, radius) in radii.enumerated() {
             do {
-                return try apply(edit, to: template, verify: verify, snapRadius: radius, reading: reading, rounded: rounded)
+                return try apply(
+                    edit, to: template, verify: verify, snapRadius: radius, reading: reading, rounded: rounded, editor: editor)
             } catch EditFailure.collision(let why) {
                 if k == radii.count - 1 {
                     var outcome = unchanged(template)
@@ -402,13 +417,15 @@ public enum TemplateEditor {
     }
 
     private static func apply(
-        _ edit: Edit, to template: Template, verify: Bool, snapRadius: Int64, reading: Bool, rounded: Bool
+        _ edit: Edit, to template: Template, verify: Bool, snapRadius: Int64, reading: Bool, rounded: Bool, editor: Int
     ) throws -> (template: Template, outcome: Outcome) {
         var work = try EditWork(template, snapRadius: snapRadius)
         work.roundedBows = rounded
+        work.editor = editor
         switch edit {
         case .draw(let points, let closed, let paints, let asDrawn):
             work.closedDraw = closed
+            work.openDraw = !closed
             try work.draw(points, closed: closed, nudging: paints != nil && !asDrawn)
             if let paints { try work.paint(Array(paints.prefix(maximumPoints))) }
         case .split(let points, let closed, let paints):
@@ -493,7 +510,7 @@ public enum TemplateEditor {
     /// line laid on `template` as a draw with paints lays it (nudged unless `asDrawn`), and each piece's color read
     /// over its pixels (`LineEdit.photoColor(ofRegion:in:image:)`) at its number. Another edit, or
     /// one that changes nothing, comes back as a draw that lays the same way with no paints.
-    public static func painted(_ edit: Edit, on template: Template, photo: RGBAImage) -> Edit {
+    public static func painted(_ edit: Edit, on template: Template, photo: RGBAImage, editor: Int = version) -> Edit {
         let bare: Edit, wrap: ([Paint]) -> Edit
         switch edit {
         case .draw(let points, let closed, nil, let asDrawn):
@@ -505,7 +522,7 @@ public enum TemplateEditor {
         default:
             return edit
         }
-        guard let (result, outcome) = try? apply(bare, to: template, verify: true, reading: true), outcome.changed,
+        guard let (result, outcome) = try? apply(bare, to: template, verify: true, reading: true, editor: editor), outcome.changed,
               outcome.declined == nil
         else { return bare }
         let paints = outcome.pieces.compactMap { piece -> Paint? in
@@ -526,8 +543,10 @@ public enum TemplateEditor {
     /// Applies edits in order; one that is declined leaves the template as it was for the next.
     /// Each brings its colors through the looks and repaints made before it (`recolored`): the
     /// laying is `EditTrail`'s, edit by edit, with each one's outcome.
-    public static func apply(_ edits: [Edit], to template: Template) throws -> (template: Template, outcomes: [Outcome]) {
-        var trail = EditTrail(base: template)
+    public static func apply(
+        _ edits: [Edit], to template: Template, editor: Int = version
+    ) throws -> (template: Template, outcomes: [Outcome]) {
+        var trail = EditTrail(base: template, editor: editor)
         var outcomes: [Outcome] = []
         for edit in edits {
             let laid = trail.lay(edit)

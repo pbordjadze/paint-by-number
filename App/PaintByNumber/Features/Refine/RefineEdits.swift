@@ -57,10 +57,10 @@ nonisolated enum RefineColors: Sendable, Equatable {
 nonisolated struct RefineHistory: Equatable, Sendable {
     /// What Refine opened with: Cancel puts it back.
     var opening: TemplateRefinements
-    var undo: [TemplateRefinements] = []
-    var redo: [TemplateRefinements] = []
+    var undo = Steps()
+    var redo = Steps()
 
-    /// How many steps back are kept; each state shares its edits with its neighbours.
+    /// How many steps back are kept; each state shares its edits with its neighbours (`Steps`).
     static let limit = 300
 
     init(opening: TemplateRefinements = TemplateRefinements()) {
@@ -79,6 +79,95 @@ nonisolated struct RefineHistory: Equatable, Sendable {
     /// older color over the newer.
     mutating func take(_ state: TemplateRefinements, step: Bool) {
         if step { push(state) } else { redo.removeAll() }
+    }
+
+    /// A stack of refinements, newest last, each kept with its edits in runs of `run` that it
+    /// shares with the state under it wherever they are the same: a step's list is its
+    /// neighbour's but for an edit or two, and a list copied whole for each of 300 steps came to
+    /// 27–55 MB at 2,000 edits (an audit of Refine for painters tracing thousands of lines).
+    nonisolated struct Steps: Equatable, Sendable, ExpressibleByArrayLiteral {
+        nonisolated private struct Entry: Equatable, Sendable {
+            /// The state with no edits: they are `runs`, in order.
+            var rest: TemplateRefinements
+            var runs: [[TemplateEditor.Edit]]
+
+            var state: TemplateRefinements {
+                var state = rest
+                state.edits = runs.count == 1 ? runs[0] : Array(runs.joined())
+                // Laid back as they were, the edits keep the editor the state had.
+                state.editorVersion = rest.editorVersion
+                return state
+            }
+        }
+
+        /// How many edits a run holds.
+        static let run = 64
+
+        private var entries: [Entry] = []
+
+        init(arrayLiteral states: TemplateRefinements...) {
+            for state in states { append(state) }
+        }
+
+        var count: Int { entries.count }
+        var isEmpty: Bool { entries.isEmpty }
+        var first: TemplateRefinements? { entries.first?.state }
+        var last: TemplateRefinements? { entries.last?.state }
+
+        mutating func append(_ state: TemplateRefinements) {
+            var rest = state
+            let version = state.editorVersion
+            rest.edits = []
+            rest.editorVersion = version
+            let edits = state.edits, run = Self.run
+            let below = entries.last?.runs ?? []
+            var runs: [[TemplateEditor.Edit]] = []
+            runs.reserveCapacity((edits.count + run - 1) / run)
+            var start = 0
+            while start < edits.count {
+                let end = min(start + run, edits.count)
+                let k = start / run
+                // The run under it when it is the same edits (shared, not copied).
+                if k < below.count, below[k].count == end - start, below[k].elementsEqual(edits[start..<end]) {
+                    runs.append(below[k])
+                } else {
+                    runs.append(Array(edits[start..<end]))
+                }
+                start = end
+            }
+            entries.append(Entry(rest: rest, runs: runs))
+        }
+
+        mutating func popLast() -> TemplateRefinements? { entries.popLast()?.state }
+        mutating func removeAll() { entries.removeAll() }
+        mutating func removeFirst(_ k: Int) { entries.removeFirst(k) }
+    }
+}
+
+/// When Refine says "too small for a number" (`RefineNote.Kind.tooSmall`): the first time, and
+/// again only after a quiet spell, `quietTime` and more than `quietEdits` edits since the last
+/// shape too small. Every time read as nagging to a painter inking detail, who closes slivers line
+/// after line (a tester's first long refine, November 27); once a session left 196 of 197 such
+/// lines unexplained in a replayed tracing of a whole painting (December 2). Time
+/// alone would say it again to a painter who paused to look and drew one more; edits alone, to
+/// one inking fast.
+nonisolated struct TooSmallNotes: Sendable {
+    static let quietTime: Duration = .seconds(30)
+    static let quietEdits = 3
+
+    /// Edits made so far.
+    private var count = 0
+    /// The last edit that left a shape too small: when, and how many edits were made by then.
+    private var last: (at: ContinuousClock.Instant, count: Int)?
+
+    /// An edit was made at `now`; `tooSmall`, whether it left a shape too small for a number.
+    /// Whether to say so.
+    mutating func made(tooSmall: Bool, at now: ContinuousClock.Instant) -> Bool {
+        count += 1
+        guard tooSmall else { return false }
+        defer { last = (now, count) }
+        guard let last else { return true }
+        return now - last.at >= Self.quietTime && count - last.count > Self.quietEdits
     }
 }
 
@@ -132,6 +221,8 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         /// The painting has as many edits as Refine keeps (`TemplateRefinements.isFull`): this one
         /// was not made, whatever the tool.
         case full
+        /// ✎ Change opened on edits an earlier one left unsaved (iOS ended the app): they are back.
+        case restored
 
         /// What to say of an edit that was declined, and why the editor declined it.
         init(declined edit: TemplateEditor.Edit, because reason: TemplateEditor.Declined.Reason = .other("")) {
@@ -142,7 +233,9 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
             case .merge: self = reason == .mergeStaysInOneArea ? .oneArea : .notMerged
             case .brush: self = .notPainted
             case .reshape(_, _, _, let target):
-                self = reason == .noLineNear ? (target == .edge ? .grabEdge : .grabLine) : .notReshaped
+                // A grab where lines meet is held there, as a grab off any line is: start elsewhere.
+                let grabbedNothing = reason == .noLineNear || reason == .lineHeldThere
+                self = grabbedNothing ? (target == .edge ? .grabEdge : .grabLine) : .notReshaped
             case .moveLabel: self = reason == .noNumberNear ? .grabNumber : .notMoved
             case .erase, .eraseLine: self = .notErased
             case .fill: self = .notFilled
@@ -215,13 +308,16 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
                    comment: "Refine screen toast: a shape the painter closed with a line has no room for a number, so it did not become an area of its own; the line stays")
         case .full:
             RefineGuidePage.named(
-                String(localized: "refine.note.full", defaultValue: "This painting has as many changes as Refine can keep.",
+                String(localized: "refine.note.full", defaultValue: "This painting has as many changes as Refine can keep. Undo a change to make room.",
                        comment: "Refine screen toast: the painting already has the most edits Refine keeps (2,000), so the painter's latest line, fill or color change was not made; nothing changed"),
-                String(localized: "refine.note.full.edit", defaultValue: "This painting has as many changes as Edit can keep.",
+                String(localized: "refine.note.full.edit", defaultValue: "This painting has as many changes as Edit can keep. Undo a change to make room.",
                        comment: "Edit screen toast (SideStore builds' name for Refine): the painting already has the most edits Edit keeps (2,000), so the painter's latest line, fill or color change was not made; nothing changed"))
         case .left(let count):
             String(localized: "refine.note.left", defaultValue: "\(count) edits no longer fit the new drawing and were left out.",
                    comment: "Refine screen toast after the sliders or a text correction made the template again: how many of the painter's edits no longer apply to it; the argument is the count")
+        case .restored:
+            String(localized: "refine.note.restored", defaultValue: "Your unsaved changes are back.",
+                   comment: "Edit screen toast, opening the drawing tools on a painting: the changes made there last time, never saved because the app was closed, have been brought back")
         case .repainted(let count):
             String(localized: "refine.note.repainted", defaultValue: "\(count) color changes moved to the nearest of the new colors.",
                    comment: "Refine and preview toast after the Colors slider changed how many paints the painting has, so its paints were chosen again: how many of the painter's color changes now apply to the new paint nearest the one they changed; the argument is the count")
@@ -233,6 +329,7 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         case .tooSmall: "circle.dotted"
         case .grabNumber, .grabLine, .grabEdge, .tapLine, .pickPaint: "hand.point.up.left"
         case .alike, .repainted: "swatchpalette"
+        case .restored: "clock.arrow.circlepath"
         case .notDrawn, .doublesBack, .notErased, .notFilled, .notSplit, .notDivided, .notMerged, .oneArea, .notPainted, .notReshaped,
              .notMoved, .notRecolored, .left, .full:
             "exclamationmark.circle"

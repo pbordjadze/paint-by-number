@@ -17,32 +17,158 @@ import Foundation
 /// An edit brings its colors through the looks and repaints made before it
 /// (`TemplateEditor.recolored`), so a line drawn under a look takes the look.
 ///
-/// The templates after the last few edits are kept (`snapshotsKept`), so taking back or putting
-/// back an edit costs no editing, and a changed list is laid again only from where it parts from
-/// the one before.
+/// Taking back, putting back and changing the list cost little editing at any length (an audit of
+/// Refine for painters tracing thousands of lines: every fourth Undo laid every edit again, two
+/// minutes at 1,852 edits). The trail keeps templates it laid as stops along the way: the nearest
+/// few as they are (`snapshotsKept`), more of them encoded (`Template.encoded()`, a sixth of the
+/// memory, decoded in a few milliseconds), each one near the template shown and sparser further
+/// off, to the edge of Refine's Undo (`spacing(at:)`), within `keptBytes`; the templates the last
+/// moves left (for Redo, or the Undo of a fill taken out of the middle) and the one Refine opened
+/// on (`markOpening()`, for Cancel) are kept besides. A stop is the template of a prefix of a list,
+/// known by that prefix's fingerprint (`Print`), so it serves any list that begins the same way,
+/// whatever list it was laid for. A list is laid from the stop that shares the most of it; since
+/// each template is a function of the base and the edits before it, a list is the same template,
+/// byte for byte, however much of it came from a stop (`EditTrailTests`).
 public struct EditTrail: Sendable {
     /// The template as the generator made it: the ground of every edit.
     public let base: Template
+    /// The editor version whose rules lay the edits: the one their list recorded (the app's
+    /// `TemplateRefinements.editorVersion`), so a list begun with an earlier editor, and the
+    /// edits added to it, lay as it was made (`TemplateEditor.openSliverVersion`).
+    public let editor: Int
     /// The edits laid so far, in order, as the list that was asked for gives them.
     public private(set) var edits: [TemplateEditor.Edit] = []
     /// `base` with `edits` laid.
     public private(set) var template: Template
     /// Whether each of `edits` changed the template it was laid on.
     private var made: [Bool] = []
-    /// The template after the first `count` edits (`count` below `edits.count`, above 0), for the
-    /// last few counts.
-    private var earlier: [Int: Template] = [:]
+    /// The fingerprint of each prefix of `edits`, the empty one first: `edits.count + 1` of them.
+    private var prints: [Print] = [Print()]
+    /// The templates kept besides the base and the newest.
+    private var stops: [Stop] = []
+    /// How many templates moves have left behind (`Stop.departed`).
+    private var departures = 0
+    /// The bytes the encoded stops may hold: `keptBytes` (a test's smaller one shows the thinning).
+    var budget = Self.keptBytes
 
-    /// How many templates before the newest are kept: a full canvas's template is 10–20 MB, most
-    /// of it the region map (Instruments, painting-company row 263: the create flow peaked at
-    /// 1.3 GB), and an undo further back lays its few edits again.
+    /// How many kept templates stay decoded: a full canvas's template is 10–20 MB, most of it the
+    /// region map (Instruments, painting-company row 263: the create flow peaked at 1.3 GB). The
+    /// rest are encoded: about 2.4 MB at the largest canvas (2100 × 1400), 0.2 MB at a small one.
     public static let snapshotsKept = 3
 
-    /// The templates kept besides the base and the newest (the tests' check of the bound).
-    var snapshotCount: Int { earlier.count }
+    /// The most the encoded stops hold, in bytes: 128 MB, about 53 templates of the largest canvas
+    /// (where the decoded ones, the base and the newest come to about 70 MB more). Over it, the
+    /// stops farthest from the template shown go first; the opening and the last moves' stay.
+    public static let keptBytes = 128 << 20
 
-    public init(base: Template) {
+    /// How many of the templates the last moves left behind stay kept whatever their distance:
+    /// the one an Undo or a change in the middle left (for Redo, or its Undo) and the one before.
+    static let departuresKept = 2
+
+    /// Every how many edits a stop is kept `distance` edits from the template shown (steps along
+    /// the lists: back to where they part, then on): each one near it, sparser further off, none
+    /// past Refine's 300 steps of Undo but those `markOpening()` and the last moves keep. An undo
+    /// to a template not kept lays at most one less than this, and keeps the templates on the way.
+    static func spacing(at distance: Int) -> Int? {
+        switch distance {
+        case ...8: 1
+        case ...24: 2
+        case ...56: 4
+        case ...120: 8
+        case ...376: 16
+        default: nil
+        }
+    }
+
+    /// A list's prefix told by its edits alone: two 64-bit hashes chained edit by edit, so equal
+    /// prefixes have equal prints, and different ones (but by a chance of about 2^-128) different
+    /// ones. Seeded anew in each process: prints are never stored.
+    struct Print: Hashable, Sendable {
+        var a = 0, b = 0
+
+        func then(_ edit: TemplateEditor.Edit) -> Print {
+            var h = Hasher(), g = Hasher()
+            h.combine(UInt8(1)); h.combine(a); h.combine(b); h.combine(edit)
+            g.combine(UInt8(2)); g.combine(a); g.combine(b); g.combine(edit)
+            return Print(a: h.finalize(), b: g.finalize())
+        }
+
+        /// The first `from + 1` of `prints` carried on through the rest of `edits`.
+        static func extended(_ prints: [Print], by edits: [TemplateEditor.Edit], from: Int) -> [Print] {
+            var out = Array(prints.prefix(from + 1))
+            out.reserveCapacity(edits.count + 1)
+            for k in from..<edits.count { out.append(out[k].then(edits[k])) }
+            return out
+        }
+
+        /// How many edits two lists share from the start, by their prints (`a` of `an` edits, `b`
+        /// of `bn`): a prefix shared is shared in all its own prefixes, so it is found by halves.
+        static func common(_ a: [Print], _ an: Int, _ b: [Print], _ bn: Int) -> Int {
+            var low = 0, high = min(an, bn)
+            if a[high] == b[high] { return high }
+            while high - low > 1 {
+                let middle = (low + high) / 2
+                if a[middle] == b[middle] { low = middle } else { high = middle }
+            }
+            return low
+        }
+    }
+
+    /// A kept template: the one the first `count` edits of a list make.
+    private struct Stop: Sendable {
+        let count: Int
+        /// The prints of the list it was laid from (at least `count + 1`).
+        let prints: [Print]
+        /// Whether each edit of that list changed the template (at least `count`).
+        let made: [Bool]
+        /// The template, decoded, or `data`, its encoding.
+        var raw: Template?
+        var data: Data?
+        /// When a move left it behind as the newest (`departures`).
+        var departed: Int?
+        /// The template Refine opened on (`markOpening()`).
+        var marked = false
+
+        var key: Print { prints[count] }
+
+        /// Its template, or nil if its encoding can't be read (it never fails to: then the list
+        /// is laid from further back).
+        func template() -> Template? {
+            if let raw { return raw }
+            return data.flatMap { try? Template(encoded: $0) }
+        }
+    }
+
+    /// What the trail holds besides its base and newest template (a stop sharing their memory
+    /// is not counted), for a bench to report.
+    public struct Holding: Sendable, Equatable {
+        /// Templates kept decoded, and encoded, and the encoded ones' bytes.
+        public var decoded = 0, encoded = 0, encodedBytes = 0
+    }
+
+    public var holding: Holding {
+        var h = Holding()
+        for stop in stops {
+            if stop.raw != nil {
+                // The opening marked where the trail stands is the newest's own memory.
+                if stop.key != prints[edits.count] { h.decoded += 1 }
+            } else if let data = stop.data {
+                h.encoded += 1
+                h.encodedBytes += data.count
+            }
+        }
+        return h
+    }
+
+    /// The templates kept decoded besides the base and the newest (the tests' check of the bound).
+    var snapshotCount: Int { holding.decoded }
+
+    /// The edit counts of the templates kept, encoded or not (the tests' view of the stops).
+    var stopCounts: [Int] { stops.map(\.count).sorted() }
+
+    public init(base: Template, editor: Int = TemplateEditor.version) {
         self.base = base
+        self.editor = editor
         template = base
     }
 
@@ -54,28 +180,52 @@ public struct EditTrail: Sendable {
         /// Whether each edit changed the template it was laid on.
         public let made: [Bool]
         public let template: Template
+        /// The editor version whose rules laid it (`EditTrail.editor`).
+        public let editor: Int
 
-        public init(base: Template, edits: [TemplateEditor.Edit], made: [Bool], template: Template) {
+        public init(
+            base: Template, edits: [TemplateEditor.Edit], made: [Bool], template: Template,
+            editor: Int = TemplateEditor.version
+        ) {
             self.base = base
             self.edits = edits
             self.made = made
             self.template = template
+            self.editor = editor
         }
     }
 
     /// The trail as it stands.
-    public var kept: Kept { Kept(base: base, edits: edits, made: made, template: template) }
+    public var kept: Kept { Kept(base: base, edits: edits, made: made, template: template, editor: editor) }
 
     /// The trail `kept` was, taken up again with nothing laid: when it was laid on `base` (equal
     /// to it, as the same photo, settings and inputs make it) and its edits are `edits`. Nil
     /// otherwise (the base was made differently, the edits changed), when the edits are laid
     /// again (`move(to:)`). Its templates before the newest are not kept.
-    public init?(base: Template, edits: [TemplateEditor.Edit], resuming kept: Kept) {
-        guard kept.made.count == kept.edits.count, kept.edits == edits, kept.base == base else { return nil }
+    public init?(base: Template, edits: [TemplateEditor.Edit], resuming kept: Kept, editor: Int = TemplateEditor.version) {
+        guard kept.edits == edits, let resumed = EditTrail(base: base, resuming: kept, editor: editor) else { return nil }
+        self = resumed
+    }
+
+    /// The trail `kept` was, whatever list is wanted now: from it another list is laid only from
+    /// where the two part (`move(to:)`). Nil when it was laid on another base than `base`, or by
+    /// another editor version's rules than `editor`.
+    public init?(base: Template, resuming kept: Kept, editor: Int = TemplateEditor.version) {
+        guard kept.made.count == kept.edits.count, kept.editor == editor, kept.base == base else { return nil }
         self.base = base
-        self.edits = edits
+        self.editor = editor
+        edits = kept.edits
         made = kept.made
         template = kept.template
+        prints = Print.extended([Print()], by: kept.edits, from: 0)
+    }
+
+    /// Keeps the template as it stands until the next mark, whatever comes after: what Refine's
+    /// Cancel goes back to.
+    public mutating func markOpening() {
+        for k in stops.indices { stops[k].marked = false }
+        stops.append(Stop(count: edits.count, prints: prints, made: made, raw: template, marked: true))
+        settle()
     }
 
     /// What laying the edits reported, as far as the trail knows it: those made and those left
@@ -141,65 +291,176 @@ public struct EditTrail: Sendable {
     /// `add(_:)`, with what the editor reported of the edit (`Laid`).
     @discardableResult
     public mutating func lay(_ edit: TemplateEditor.Edit) -> Laid {
-        let (next, laid) = Self.lay(edit, on: template, after: recolors(before: edits.count))
+        let (next, laid) = Self.lay(edit, on: template, after: recolors(before: edits.count), editor: editor, tellingGrazes: true)
         guard laid.verdict.isMade else { return laid }
-        if !edits.isEmpty { earlier[edits.count] = template }
+        if !edits.isEmpty { stops.append(Stop(count: edits.count, prints: prints, made: made, raw: template)) }
+        prints.append(prints[edits.count].then(edit))
         edits.append(edit)
         made.append(true)
         template = next
-        Self.prune(&earlier)
+        settle()
         return laid
     }
 
-    /// Makes the edits laid `target`. What it shares with the edits now laid, from the start, is
-    /// kept; the template after the longest such stretch comes from a kept one (or the base) and
-    /// the rest is laid on it. `edits` is `target` afterwards, whatever the editor made of each. A
-    /// cancelled call leaves the trail as it was.
+    /// Makes the edits laid `target`. The template of the longest stretch it shares from the start
+    /// with the edits laid now, or with a list a kept template was laid from, is taken as it is
+    /// (from the base when none is shared), and the rest is laid on it. `edits` is `target`
+    /// afterwards, whatever the editor made of each. A cancelled call leaves the trail as it was.
+    /// Without `tellingGrazes` the counts of `Replay.tooSmall` include the lines laid as drawn
+    /// that only grazed a corner (`Verdict.made`), which saves laying each of those twice.
     @discardableResult
-    public mutating func move(to target: [TemplateEditor.Edit], cancel: CancellationCheck = .none) throws -> Replay {
+    public mutating func move(
+        to target: [TemplateEditor.Edit], cancel: CancellationCheck = .none, tellingGrazes: Bool = true
+    ) throws -> Replay {
         var common = 0
         while common < edits.count, common < target.count, edits[common] == target[common] { common += 1 }
-        var (position, current) = known(atMost: common)
-        var kept = earlier.filter { $0.key <= common && $0.key < target.count }
+        if common == edits.count, common == target.count { return Replay() }
+        let targetPrints = Print.extended(prints, by: target, from: common)
+
+        // Where to lay from: the most edits of `target` a template at hand has laid.
+        var stops = self.stops
+        let current = Stop(count: edits.count, prints: prints, made: made, raw: template)
+        var starts = stops.filter { $0.count <= target.count && $0.key == targetPrints[$0.count] }
+        if common == edits.count { starts.append(current) }
+        starts.sort { $0.count > $1.count }
+        var position = 0, laidOn = base, made: [Bool] = []
+        for start in starts {
+            guard let kept = start.template() else { continue }
+            position = start.count
+            laidOn = kept
+            made = Array(start.made.prefix(start.count))
+            break
+        }
+
+        // The template laid now stays, as the newest the move left when the list goes elsewhere.
+        var left = current
+        if common < edits.count { left.departed = departures + 1 }
+        stops.append(left)
+
+        var recolors = target.indices.prefix(position).filter { made[$0] && TemplateEditor.isRecolor(target[$0]) }.map { target[$0] }
         var replay = Replay()
-        var made = Array(self.made.prefix(position))
+        let from = position
         while position < target.count {
             try cancel.throwIfCancelled()
-            if position > 0 { kept[position] = current }
-            let recolors = target.indices.prefix(position)
-                .filter { made[$0] && TemplateEditor.isRecolor(target[$0]) }.map { target[$0] }
-            var (next, laid) = Self.lay(target[position], on: current, after: recolors)
+            // The templates on the way are kept as the stops near the end are (`settle`).
+            if position > from {
+                let distance = target.count - position
+                if distance <= Self.snapshotsKept {
+                    stops.append(Stop(count: position, prints: targetPrints, made: made, raw: laidOn))
+                } else if let every = Self.spacing(at: distance), position % every == 0 {
+                    stops.append(Stop(count: position, prints: targetPrints, made: made, data: laidOn.encoded()))
+                }
+            }
+            let edit = target[position]
+            var (next, laid) = Self.lay(edit, on: laidOn, after: recolors, editor: editor, tellingGrazes: tellingGrazes)
             // An eraser's rub laid again finding no line under it, on a base made again, takes
             // the line it was made on, a little way off now (`TemplateEditor.reanchored`). The
             // list keeps the edit as made, so the base it was made on lays it as it was.
-            if laid.verdict == .nothing, let moved = TemplateEditor.reanchored(target[position], on: current) {
-                (next, laid) = Self.lay(moved, on: current, after: recolors)
+            if laid.verdict == .nothing, let moved = TemplateEditor.reanchored(edit, on: laidOn) {
+                (next, laid) = Self.lay(moved, on: laidOn, after: recolors, editor: editor, tellingGrazes: tellingGrazes)
             }
             made.append(laid.verdict.isMade)
             switch laid.verdict {
             case .made(let tooSmall):
                 replay.made += 1
                 if tooSmall { replay.tooSmall += 1 }
+                if TemplateEditor.isRecolor(edit) { recolors.append(edit) }
             case .nothing, .declined:
                 replay.left += 1
             }
-            current = next
+            laidOn = next
             position += 1
-            Self.prune(&kept)
         }
+        if common < edits.count { departures += 1 }
         edits = target
         self.made = made
-        template = current
-        earlier = kept
+        prints = targetPrints
+        template = laidOn
+        self.stops = stops
+        settle()
         return replay
     }
 
-    /// The template after the most edits that `count` allows, and how many that is: the newest
-    /// when all of `count` are laid, else the nearest kept one below it, else the base.
-    private func known(atMost count: Int) -> (count: Int, template: Template) {
-        if count >= edits.count { return (edits.count, template) }
-        if let nearest = earlier.keys.filter({ $0 <= count }).max(), let kept = earlier[nearest] { return (nearest, kept) }
-        return (0, base)
+    /// Keeps the stops worth keeping (`spacing(at:)`, the opening, the last moves' templates), the
+    /// nearest few decoded and the rest encoded, within `keptBytes`.
+    private mutating func settle() {
+        let n = edits.count
+        let shown = prints[n]
+        let recent = departures - Self.departuresKept
+        var kept: [Stop] = []
+        var distance: [Int] = []
+        // Whether a stop is on the way back from the template shown (a prefix of its list).
+        var behind: [Bool] = []
+        var index: [Print: Int] = [:]
+        for stop in stops {
+            let pinned = stop.marked || (stop.departed ?? Int.min) > recent
+            if let k = index[stop.key] {
+                // The same template twice: one stop, with what each was kept for.
+                kept[k].marked = kept[k].marked || stop.marked
+                if let departed = stop.departed { kept[k].departed = max(kept[k].departed ?? departed, departed) }
+                if kept[k].raw == nil { kept[k].raw = stop.raw }
+                if kept[k].data == nil { kept[k].data = stop.data }
+                continue
+            }
+            // The newest is the trail's own.
+            if stop.key == shown, !stop.marked { continue }
+            let common = Print.common(stop.prints, stop.count, prints, n)
+            let d = stop.count + n - 2 * common
+            guard pinned || Self.spacing(at: d).map({ stop.count % $0 == 0 }) == true else { continue }
+            index[stop.key] = kept.count
+            kept.append(stop)
+            distance.append(d)
+            behind.append(common == stop.count)
+        }
+        // The nearest few stay decoded; the rest are encoded.
+        let order = kept.indices.sorted { distance[$0] < distance[$1] }
+        var decoded = 0
+        for k in order where kept[k].raw != nil {
+            // The opening marked where the trail stands is the newest itself, its memory shared,
+            // until the trail moves on.
+            if distance[k] == 0 { continue }
+            if decoded < Self.snapshotsKept {
+                decoded += 1
+                continue
+            }
+            if kept[k].data == nil { kept[k].data = kept[k].raw?.encoded() }
+            kept[k].raw = nil
+        }
+        // Within the budget, the stops thin where they are densest for their distance (the gap a
+        // stop's leaving opens between its neighbours on its side, over the square root of its
+        // distance), so the gaps grow slowly with the distance and the farthest still reach back:
+        // on a large template, dropping the farthest first left an Undo of 300 laying 1,700 edits
+        // from the base (81 s at 2,000 edits), and thinning by the gap over the distance left
+        // gaps of a third of it, an Undo in a row laying 127 where this lays 63 (the tests' 12
+        // templates over 400 edits). The way back (Undo's) keeps its farthest and thins after
+        // the rest (Redo's, the lists left); the opening and the last moves' stay.
+        var bytes = kept.reduce(0) { $0 + ($1.raw == nil ? $1.data?.count ?? 0 : 0) }
+        var lines = [order.filter { behind[$0] }, order.filter { !behind[$0] }]
+        while bytes > budget {
+            var best: (cost: Double, side: Int, at: Int)?
+            for side in lines.indices {
+                let line = lines[side]
+                for (i, k) in line.enumerated() {
+                    let stop = kept[k]
+                    guard stop.raw == nil, !stop.marked, (stop.departed ?? Int.min) <= recent else { continue }
+                    let d = distance[k]
+                    let before = i > 0 ? distance[line[i - 1]] : 0
+                    let cost: Double
+                    if i + 1 < line.count {
+                        cost = Double(distance[line[i + 1]] - before) / Double(max(d, 1)).squareRoot() * (side == 0 ? 2 : 1)
+                    } else {
+                        // The farthest back goes last: its leaving shortens the reach.
+                        cost = side == 0 ? .greatestFiniteMagnitude : 2 * Double(d - before) / Double(max(d, 1)).squareRoot()
+                    }
+                    if best.map({ cost < $0.cost }) ?? true { best = (cost, side, i) }
+                }
+            }
+            guard let best else { break }
+            bytes -= kept[lines[best.side][best.at]].data?.count ?? 0
+            lines[best.side].remove(at: best.at)
+        }
+        let staying = Set(lines.joined())
+        stops = kept.indices.filter { staying.contains($0) }.map { kept[$0] }
     }
 
     /// The looks and repaints among the first `count` edits that changed the template.
@@ -208,20 +469,23 @@ public struct EditTrail: Sendable {
     }
 
     /// The one laying of an edit of a list: its colors brought through `recolors`, the looks and
-    /// repaints made before it, and laid by the editor on `template`.
+    /// repaints made before it, and laid by the editor on `template`. `tellingGrazes`: a line
+    /// laid as drawn whose closed shapes all had no room for a number is laid nudged too, to tell
+    /// a graze of a corner from a shape too small (`Verdict.made`); without it, it is too small.
     private static func lay(
-        _ edit: TemplateEditor.Edit, on template: Template, after recolors: [TemplateEditor.Edit]
+        _ edit: TemplateEditor.Edit, on template: Template, after recolors: [TemplateEditor.Edit], editor: Int, tellingGrazes: Bool
     ) -> (Template, Laid) {
         do {
-            let (next, outcome) = try TemplateEditor.apply(TemplateEditor.recolored(edit, by: recolors), to: template)
+            let (next, outcome) = try TemplateEditor.apply(TemplateEditor.recolored(edit, by: recolors), to: template, editor: editor)
             if let declined = outcome.declined { return (template, Laid(verdict: .declined(declined.reason), outcome: outcome)) }
             guard outcome.changed else { return (template, Laid(verdict: .nothing, outcome: outcome)) }
             var tooSmall = !outcome.tooSmall.isEmpty && outcome.regionsSplit == 0
             // A line laid as drawn that only grazed a corner closed a sliver there, which the
             // nudge it no longer takes would have spared: no shape the painter meant.
-            if tooSmall, case .draw(let points, let closed, let paints?, true) = edit,
+            if tooSmall, tellingGrazes, case .draw(let points, let closed, let paints?, true) = edit,
                let (_, nudged) = try? TemplateEditor.apply(
-                   TemplateEditor.recolored(.draw(points: points, closed: closed, paints: paints), by: recolors), to: template),
+                   TemplateEditor.recolored(.draw(points: points, closed: closed, paints: paints), by: recolors), to: template,
+                   editor: editor),
                nudged.declined == nil, nudged.tooSmall.isEmpty {
                 tooSmall = false
             }
@@ -234,11 +498,5 @@ public struct EditTrail: Sendable {
             outcome.declined = TemplateEditor.Declined(reason: reason)
             return (template, Laid(verdict: .declined(reason), outcome: outcome, failure: error as? TemplateEditor.Failure))
         }
-    }
-
-    /// Keeps the newest `snapshotsKept`.
-    private static func prune(_ snapshots: inout [Int: Template]) {
-        guard snapshots.count > snapshotsKept else { return }
-        for count in snapshots.keys.sorted().dropLast(snapshotsKept) { snapshots[count] = nil }
     }
 }

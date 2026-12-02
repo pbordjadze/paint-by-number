@@ -200,9 +200,12 @@ extension EditWork {
 
     /// Gives the pixels of `regions` to `keep`.
     mutating func relabelPixels(of regions: Set<Int>, to keep: Int) {
-        let set = Set(regions.map { UInt32($0) })
-        for i in t.regionMap.storage.indices where set.contains(t.regionMap.storage[i]) {
-            t.regionMap.storage[i] = UInt32(keep)
+        // A flag per region, not a set: this runs over every pixel of the canvas.
+        var given = [Bool](repeating: false, count: (regions.max() ?? -1) + 1)
+        for r in regions { given[r] = true }
+        for i in t.regionMap.storage.indices {
+            let r = Int(t.regionMap.storage[i])
+            if r < given.count, given[r] { t.regionMap.storage[i] = UInt32(keep) }
         }
     }
 
@@ -214,7 +217,8 @@ extension EditWork {
     mutating func claimPixelsUnderStrokes() {
         let w = t.width, h = t.height
         var outlines: [Int: [[LatticePoint]]] = [:]
-        var counts: [UInt32: Int]?
+        // Pixels per region, by index (a dictionary hashed every pixel of the canvas).
+        var counts: [Int]?
         for i in strokes.indices where strokes[i].alive && (i >= originalStrokeCount || movedStrokes.contains(i) || regionTouched[strokes[i].region]) {
             let region = strokes[i].region
             for p in strokes[i].points {
@@ -229,8 +233,8 @@ extension EditWork {
                 if touches { continue }
                 if outlines[region] == nil { outlines[region] = polygons(of: region) }
                 if counts == nil {
-                    var c: [UInt32: Int] = [:]
-                    for v in t.regionMap.storage { c[v, default: 0] += 1 }
+                    var c = [Int](repeating: 0, count: max(regionAlive.count, Int(t.regionMap.storage.max() ?? 0) + 1))
+                    for v in t.regionMap.storage { c[Int(v)] += 1 }
                     counts = c
                 }
                 // Nearest first: the pixels around the point, by the distance of their centres.
@@ -248,7 +252,7 @@ extension EditWork {
                 // Not a pixel another stroke of its region leans on.
                 func spare(_ c: (d: Float, x: Int, y: Int)) -> Bool {
                     let donor = t.regionMap[c.x, c.y]
-                    guard (counts?[donor] ?? 0) > 1 else { return false }
+                    guard (counts?[Int(donor)] ?? 0) > 1 else { return false }
                     for other in strokes where other.alive && other.region == Int(donor) {
                         for q in other.points {
                             let qx = Int(q.x.rounded(.down)), qy = Int(q.y.rounded(.down))
@@ -268,8 +272,8 @@ extension EditWork {
                 let pick = candidates.first { c in spare(c) && Lattice.contains(outlines[region]!, centre(c)) == .inside }
                     ?? candidates.first(where: spare)
                 guard let pick else { continue }
-                counts?[t.regionMap[pick.x, pick.y], default: 0] -= 1
-                counts?[UInt32(region), default: 0] += 1
+                counts?[Int(t.regionMap[pick.x, pick.y])] -= 1
+                counts?[region] += 1
                 t.regionMap[pick.x, pick.y] = UInt32(region)
             }
         }

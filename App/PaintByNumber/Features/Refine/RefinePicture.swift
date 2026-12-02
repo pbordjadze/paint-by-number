@@ -56,6 +56,9 @@ struct RefinePictureLayers: View {
             if let mark = refine.dropCell.map(RefineHoverMark.Mark.cell) ?? (refine.hold == nil && refine.trace == nil ? refine.hovering : nil) {
                 RefineHoverMark(mark: mark, base: refine.base, rect: refine.picture)
             }
+            ForEach(refine.pouring, id: \.self) { cell in
+                RefineHoverMark(mark: .cell(cell), base: refine.base, rect: refine.picture)
+            }
         }
         // Drawing past the picture's edge stays on the picture.
         .mask {

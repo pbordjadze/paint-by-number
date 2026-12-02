@@ -567,7 +567,7 @@ nonisolated struct RefineGuidePage {
                 text: String(localized: "refine.guide.editPaint.text", defaultValue: """
                     Edit Paint changes a paint, so every cell with its number changes together. Tap a cell or a swatch to pick a paint. Every cell with that paint glows. Then tap the color circle beside the paint’s number to choose its new color.
 
-                    The Similar colors too switch is on to start with. It moves the paints near this one along with it: paints of about the same hue, or for a gray, the grays close to it. Turn it off to change one paint alone.
+                    The Similar Colors Too switch is on to start with. It moves the paints near this one along with it: paints of about the same hue, or for a gray, the grays close to it. Turn it off to change one paint alone.
 
                     Drag one swatch onto another to make them one paint, in the color of the one you drop it on. A note at the top says “Colors that came out alike share a number now.”
 
@@ -576,7 +576,7 @@ nonisolated struct RefineGuidePage {
                     Photo’s Colors, which appears once a paint has changed, undoes every change made here.
 
                     ## On the practice picture
-                    Pick the near hill and turn it an autumn orange; with Similar colors too on, watch the tree’s greens follow it. Then drag the window’s swatch onto the moon’s.
+                    Pick the near hill and turn it an autumn orange; with Similar Colors Too on, watch the tree’s greens follow it. Then drag the window’s swatch onto the moon’s.
                     """,
                              comment: "Tool Guide, Edit Paint: the page's words. A paragraph per blank line; a line starting \"## \" is a heading in the reader's words, one starting \"- \" a list item; [name](guide:id) links another page (keep the guide:id). Quoted notes are Refine's own messages and the named controls its own labels: keep them as the app shows them"),
                 practice: RefinePracticeSetup(scene: .painted, tool: .editPaint))

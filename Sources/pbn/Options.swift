@@ -33,6 +33,10 @@ struct Options {
     var template: String?
     /// `pbn refine` from Refine's Start From Blank: the photo as one area (`TemplateEditor.blank`).
     var blank = false
+    /// `pbn edit` and `pbn refine`: the editor version whose rules lay the edits
+    /// (`TemplateEditor.openSliverVersion`), as a painting's `refinements.json` records it; nil is
+    /// the file's own `editorVersion` (`pbn edit`), else this build's.
+    var editor: Int?
     /// `pbn refine` writes each gesture's pictures; `--no-steps` only before and after.
     var steps = true
     /// How much of `--edges` goes under `--lines` when both are given (`EdgeMap.contourWeight`).
@@ -66,7 +70,7 @@ enum Fields {
     static var tuning: [String: WritableKeyPath<PipelineTuning, Float>] {
         ["smoothing": \.smoothing, "textureFlattening": \.textureFlattening, "minimumCellSize": \.minimumCellSize,
          "subjectEmphasis": \.subjectEmphasis, "accentColors": \.accentColors, "colorfulness": \.colorfulness,
-         "subjectCellSize": \.subjectCellSize, "faceCellSize": \.faceCellSize]
+         "subjectCellSize": \.subjectCellSize, "faceCellSize": \.faceCellSize, "paintSpacing": \.paintSpacing]
     }
 }
 
@@ -170,6 +174,7 @@ func parse(_ args: ArraySlice<String>) -> Options {
         case "--template": o.template = value(a, &it)
         case "--blank": o.blank = true
         case "--no-steps": o.steps = false
+        case "--editor": o.editor = number(a, &it)
         case "--contour-weight": o.contourWeight = number(a, &it)
         case "--palette": o.drawing.palette = choice(a, value(a, &it))
         case "--paints": o.drawing.paints = number(a, &it)

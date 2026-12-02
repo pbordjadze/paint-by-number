@@ -243,9 +243,15 @@ struct RefineView: View {
                 .toolbar { toolbar }
                 .toolbarVisibility(refine.fullScreen || usesSide ? .hidden : .visible, for: .navigationBar)
                 .statusBarHidden(refine.fullScreen)
-                .persistentSystemOverlays(refine.fullScreen ? .hidden : .automatic))
+                .persistentSystemOverlays(refine.fullScreen ? .hidden : .automatic)
+                // The picture to its edges: a stroke there draws, never pulls the system's in.
+                .defersSystemGestures(on: refine.fullScreen ? .all : []))
         }
         .fullScreenCover(item: $refine.guide) { topic in RefineGuideView(opening: topic) }
+        // Back from the Tool Guide or Try Painting, the canvas takes the keys again.
+        .onChange(of: refine.isCovered) { _, covered in
+            if !covered { refine.keysRequest += 1 }
+        }
         .onChange(of: refine.base?.id) { refine.landedColors() }
         // The tools along the bottom are measured afresh when they come back from the side, and
         // a Layers panel opened beside the picture hangs from the bar's button once upright.
@@ -284,7 +290,7 @@ struct RefineView: View {
                     // They give way to a note at once and come back once it has slid away: back
                     // at once, the badge lay under the leaving note (the Mac's Refine round 2).
                     .animation(
-                        model.note == nil && !reduceMotion ? .easeIn(duration: 0.2).delay(Self.afterNote) : nil,
+                        model.note == nil ? .easeIn(duration: 0.2).delay(Self.afterNote) : nil,
                         value: model.note)
             }
         }
@@ -297,7 +303,7 @@ struct RefineView: View {
                     DraftSaveToast(photoID: model.photoID)
                 }
                 .padding(.top, 12)
-                .animation(reduceMotion ? nil : .snappy, value: model.note)
+                .animation(reduceMotion ? Self.noteFade : .snappy, value: model.note)
             }
         }
         .overlay(alignment: .topTrailing) {
@@ -365,13 +371,14 @@ struct RefineView: View {
         }
         .overlay(alignment: .top) { RefineNoteToast(note: model.note).padding(.top, 12) }
         .animation(.easeInOut(duration: 0.2), value: model.phase)
-        .animation(reduceMotion ? nil : .snappy, value: model.note)
+        .animation(reduceMotion ? Self.noteFade : .snappy, value: model.note)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { refine.canvasSize = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(Self.canvasLabel))
         .accessibilityValue(Self.changes(model.shownChangeCount))
         .accessibilityActions {
-            if model.canRedo { Button("Redo", action: { Breadcrumbs.trace("refine redo: button"); refine.redo() }) }
+            if refine.canUndo { Button("Undo", action: { Breadcrumbs.trace("refine undo: button"); refine.undo() }) }
+            if refine.canRedo { Button("Redo", action: { Breadcrumbs.trace("refine redo: button"); refine.redo() }) }
             if !isPractice {
                 Button(action: refine.toggleFullScreen) { refine.fullScreen ? Text("Exit Full Screen") : Text("Full Screen") }
             }
@@ -416,6 +423,18 @@ struct RefineView: View {
                 ProgressView(value: model.progress)
                     .frame(width: 64)
                 Text("Updating…")
+            }
+            .font(.footnote.weight(.medium))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .glassEffect(.regular, in: .capsule)
+            .transition(.opacity)
+        } else if case .failed(let message) = model.phase {
+            // A remake that failed (the sliders' or a text correction's) says so, as the preview does.
+            HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+                Text(message).lineLimit(2)
             }
             .font(.footnote.weight(.medium))
             .padding(.horizontal, 14)
@@ -526,13 +545,13 @@ struct RefineView: View {
 
     private var undoButton: some View {
         Button("Undo", systemImage: "arrow.uturn.backward", action: { Breadcrumbs.trace("refine undo: button"); refine.undo() })
-            .disabled(!model.canUndo)
+            .disabled(!refine.canUndo)
             .accessibilityIdentifier("refine-undo")
     }
 
     private var redoButton: some View {
         Button("Redo", systemImage: "arrow.uturn.forward", action: { Breadcrumbs.trace("refine redo: button"); refine.redo() })
-            .disabled(!model.canRedo)
+            .disabled(!refine.canRedo)
             .accessibilityIdentifier("refine-redo")
     }
 
@@ -685,17 +704,14 @@ extension RefineView {
             if refine.barCard == nil {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
-                        RefineStartChooser(refine: refine)
-                        if badge { RefineTinyBadge(refine: refine) }
+                        RefineStartChooser(refine: refine, atTop: false)
+                        if badge { RefineTinyBadge(refine: refine, atTop: false) }
                     }
                     VStack(spacing: 8) {
-                        RefineStartChooser(refine: refine)
-                        if badge { RefineTinyBadge(refine: refine) }
+                        RefineStartChooser(refine: refine, atTop: false)
+                        if badge { RefineTinyBadge(refine: refine, atTop: false) }
                     }
                 }
-                .animation(
-                    model.note == nil && !reduceMotion ? .easeIn(duration: 0.2).delay(Self.afterNote) : nil,
-                    value: model.note)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                     if badge { sideBadgeRoom = height + 12 }
                 }
@@ -941,6 +957,10 @@ extension RefineView {
             RefineKey(input: "z", modifiers: .command, title: String(localized: "Undo"), action: .undo),
             RefineKey(input: "z", modifiers: [.command, .shift], title: String(localized: "Redo"), action: .redo),
         ]
+        // Escape, Cancel's key, leaves the full screen, where Cancel isn't.
+        if refine.fullScreen {
+            keys.append(RefineKey(input: UIKeyCommand.inputEscape, modifiers: [], title: String(localized: "Exit Full Screen"), action: .fullScreen))
+        }
         return keys
     }
 
@@ -952,10 +972,14 @@ extension RefineView {
         case .larger: resize(by: 2)
         case .fit: refine.fit()
         case .fullScreen: refine.toggleFullScreen()
+        // ⌘Z held repeats: one step may wait behind the one being taken (quick presses each
+        // count), and more are dropped, so a held key never queues past what it has shown.
         case .undo:
+            guard model.historySteps < 2 else { return }
             Breadcrumbs.trace("refine undo: key")
             refine.undo()
         case .redo:
+            guard model.historySteps < 2 else { return }
             Breadcrumbs.trace("refine redo: key")
             refine.redo()
         }
@@ -1050,6 +1074,10 @@ extension RefineView {
     /// own slide out (`.snappy`'s half second).
     static let afterNote: Double = 0.5
 
+    /// A note's coming and going under Reduce Motion: a short fade (the toast's transition is
+    /// then an opacity alone), not a cut.
+    static let noteFade = Animation.easeInOut(duration: 0.2)
+
     /// Where Start From and the badge lie: at the canvas's top trailing corner, or, where that
     /// would put them over the picture (it grows to the canvas's top when Select, the paint tools or
     /// a card shrink it), just inside the picture's own corner, never hanging past its edge (QA,
@@ -1092,12 +1120,22 @@ extension RefineView {
         HStack(spacing: 10) {
             GlassEffectContainer(spacing: 8) {
                 HStack(spacing: 8) {
-                    Button("Undo", systemImage: "arrow.uturn.backward", action: { Breadcrumbs.trace("refine undo: button"); refine.undo() })
-                        .disabled(!model.canUndo)
+                    // ⌘Z held repeats: as the canvas's keys (`pressed`), one step may wait behind
+                    // the one being taken, and more are dropped.
+                    Button("Undo", systemImage: "arrow.uturn.backward", action: {
+                        guard model.historySteps < 2 else { return }
+                        Breadcrumbs.trace("refine undo: button")
+                        refine.undo()
+                    })
+                        .disabled(!refine.canUndo)
                         .keyboardShortcut("z")
                         .accessibilityIdentifier("refine-undo")
-                    Button("Redo", systemImage: "arrow.uturn.forward", action: { Breadcrumbs.trace("refine redo: button"); refine.redo() })
-                        .disabled(!model.canRedo)
+                    Button("Redo", systemImage: "arrow.uturn.forward", action: {
+                        guard model.historySteps < 2 else { return }
+                        Breadcrumbs.trace("refine redo: button")
+                        refine.redo()
+                    })
+                        .disabled(!refine.canRedo)
                         .keyboardShortcut("z", modifiers: [.command, .shift])
                         .accessibilityIdentifier("refine-redo")
                     layersButton
@@ -1109,7 +1147,7 @@ extension RefineView {
             Spacer(minLength: 0)
             Button("Reset", systemImage: "arrow.counterclockwise", action: resetPractice)
                 .buttonStyle(.glass)
-                .disabled(!model.canUndo && model.refinements.edits.isEmpty)
+                .disabled(!model.canUndo && model.refinements.edits.isEmpty && refine.submitted.isEmpty)
                 .accessibilityHint(Text(String(
                     localized: "refine.practice.reset.hint", defaultValue: "Puts the practice picture back as it was.",
                     comment: "Tool Guide: VoiceOver hint of Reset above a tool's practice canvas, which undoes everything tried on it")))

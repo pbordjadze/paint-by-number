@@ -180,10 +180,11 @@ final class CreateModel {
     private(set) var settledEdits = 0
     /// What Refine tells the painter: an edit that could not be made, edits that no longer fit.
     private(set) var note: RefineNote?
-    /// "Too small for a number" was said once already: a painter inking detail closes slivers
-    /// line after line, and the note every time read as nagging (a tester's first long refine,
-    /// November 27). The line stays either way; the note only explains it.
-    @ObservationIgnored private var toldTooSmall = false
+    /// When "Too small for a number" is said again (`TooSmallNotes`): a painter inking detail
+    /// closes slivers line after line. The line stays either way; the note only explains it.
+    @ObservationIgnored private var tooSmallNotes = TooSmallNotes()
+    /// The edits ✎ Change brought back were said to be back (`beginRefining`).
+    @ObservationIgnored private var toldRestored = false
     /// The last line that closed off an area of its own, for Refine's sparkles.
     private(set) var closedShape: ClosedShape?
 
@@ -460,9 +461,12 @@ final class CreateModel {
     /// subject's body in fewer, larger cells, the face kept (`PipelineTuning.subjectCellSize`),
     /// a large face in broad tones, its eyes kept (`faceCellSize`; Auto's drafts have no eyes,
     /// so it scores a face's cells as importance sizes them, a few too many), and Auto scoring the finished painting (`AutoTaste.finished`), so its time band doesn't
-    /// buy the detail back; the release's are the defaults. The tuning is recorded with the
-    /// painting like the mix; the taste is in no painting (decisions are never stored).
-    nonisolated static let newTuning = PipelineTuning(subjectCellSize: 2.5, faceCellSize: 3)
+    /// buy the detail back; the release's are the defaults. Its paints are at least one and a
+    /// half just-noticeable differences apart (`paintSpacing`): a high Colors setting made
+    /// paints a painter couldn't tell apart, side by side in the tray. The tuning is recorded
+    /// with the painting like the mix, so a painting made before keeps its paints when remade;
+    /// the taste is in no painting (decisions are never stored).
+    nonisolated static let newTuning = PipelineTuning(subjectCellSize: 2.5, faceCellSize: 3, paintSpacing: 1.5)
     nonisolated static let newTaste = AutoTaste.finished
 
     /// The mix and tuning of the settings: a new photo's (`newPaintMix`, `newTuning`), or the
@@ -721,16 +725,40 @@ final class CreateModel {
 
     /// A painting's ✎ Change (painting-company row 239): its photo, settings and refinements,
     /// ready for the drawing tools (`PaintingChangeView`). With no edits its template is its
-    /// base, kept as the trail, so nothing is made again; with edits the base is made again
+    /// base, kept as the trail, so nothing is made again; with edits and `trail`, the base and
+    /// what laying them did that its last Done kept (`ArtworkStore.KeptTrail`), the same, the
+    /// template standing as the edits laid on it; with edits and no trail (a painting changed
+    /// before trails were kept, or one whose trail no longer fits it) the base is made again
     /// from the photo with its pinned paints and the edits laid. Nothing is suggested and no
     /// draft is kept: Done gives the painting its new template (`Library.adopt`).
-    func load(artwork: Artwork, photo: Data, template: Template, refinements: TemplateRefinements) {
+    /// `saved` is the painting's own refinements when `refinements` are others (edits a ✎ Change
+    /// left unsaved): the unsaved edits are laid on the painting's own trail when they were made
+    /// on the same generator inputs, not on a base made again from `source.jpg`, which can come
+    /// out another (347 areas, then 344).
+    func load(
+        artwork: Artwork, photo: Data, template: Template, refinements: TemplateRefinements, saved painting: TemplateRefinements? = nil,
+        trail: ArtworkStore.KeptTrail? = nil
+    ) {
         changedPaintNames = SharedPainting.Nicknames(seed: artwork.nicknameSeed, version: artwork.nicknameVersion)
         let blank = refinements.start == .blank
         let saved = CreateDraft(
             photoID: UUID(), title: artwork.title, defaultTitle: artwork.title, settings: artwork.settings, lines: 0.5,
             sampleName: artwork.sampleName, refinements: refinements, scratch: blank ? true : nil)
-        let kept = refinements.edits.isEmpty ? EditTrail.Kept(base: template, edits: [], made: [], template: template) : nil
+        let own = painting ?? refinements
+        // The painting's template is its base with its own edits laid: with none, it is the base;
+        // with some, the base its last Done kept beside it (`ArtworkStore.KeptTrail`), so neither
+        // the base nor the edits are made again.
+        let kept: EditTrail.Kept?
+        if own.generatorInputs != refinements.generatorInputs {
+            kept = nil
+        } else if own.edits.isEmpty {
+            kept = EditTrail.Kept(base: template, edits: [], made: [], template: template, editor: own.editorVersion)
+        } else if let trail, trail.made.count == own.edits.count, trail.editor == own.editorVersion,
+                  trail.base.width == template.width, trail.base.height == template.height {
+            kept = EditTrail.Kept(base: trail.base, edits: own.edits, made: trail.made, template: template, editor: trail.editor)
+        } else {
+            kept = nil
+        }
         begin(defaultTitle: artwork.title, sampleName: artwork.sampleName, resuming: saved, kept: kept,
               drawing: artwork.settings.drawing != nil, cleaned: true, scratch: blank, suggests: false,
               lineArt: artwork.settings.lineArt) {
@@ -1067,6 +1095,17 @@ final class CreateModel {
         }
     }
 
+    /// Waits until the changes sent to Refine (`enqueue`) have had their turn, those sent
+    /// meanwhile too: `refinements` then hold every edit the painter made (✎ Change's Done
+    /// compares and keeps them as Refine's cover goes, while the last stroke may still be laid).
+    /// Returns at once with nothing queued.
+    func editsLaid() async {
+        while let queue = refineQueue {
+            await queue.value
+            if queue == refineQueue { return }
+        }
+    }
+
     /// The full-resolution template for the current settings, generating it if needed.
     func makeDraft() async throws -> ArtworkDraft {
         // Starting the painting leaves no Refine to open over it, and no start to wait for.
@@ -1074,9 +1113,12 @@ final class CreateModel {
         startAsked = false
         // Settings still being chosen are chosen first, and the edits sent are laid.
         _ = await loadTask?.value
-        _ = await refineQueue?.value
+        await editsLaid()
         guard let source else { throw CreateError.unreadable }
         let settings = self.settings
+        // The full resolution of these very settings under way (a text correction's, in ✎
+        // Change) finishes rather than starting over.
+        if !isFinal, isMakingFull, refining == settings { _ = await fullTask?.value }
         if !isFinal {
             fullTask?.cancel()
             stopDrafts()
@@ -1088,7 +1130,8 @@ final class CreateModel {
         return ArtworkDraft(
             id: paintingID, title: resolvedTitle, template: preview.template, settings: settings, settingsOrigin: settingsOrigin,
             paintingLength: decision?.preference, photo: source.preview, sampleName: source.sampleName,
-            refinements: refinements, isNamed: isNamed)
+            refinements: refinements, isNamed: isNamed,
+            trail: keptTrail.flatMap { $0.template == preview.template ? $0 : nil })
     }
 
     /// What the making-of show of `draft` (the painting Start saved, as `artworkID`) is made from:
@@ -1527,7 +1570,17 @@ final class CreateModel {
         enqueue { [self] in
             history.opening = refinements
             openingHistory = history
+            // Cancel goes back to the template on screen without laying anything again, however
+            // many edits come after it (`EditTrail.markOpening`: it shares the template's
+            // memory until the trail moves on).
+            if trail?.edits == refinements.edits { trail?.markOpening() }
             dismissNote()
+            // ✎ Change opened on edits iOS ended the app on: said once, so they don't come back
+            // unannounced.
+            if opensOnUnsavedEdits, !toldRestored {
+                toldRestored = true
+                say(.restored)
+            }
         }
     }
 
@@ -1586,7 +1639,7 @@ final class CreateModel {
         history = RefineHistory()
         openingHistory = RefineHistory()
         historySteps = 0
-        toldTooSmall = false
+        tooSmallNotes = TooSmallNotes()
         sentEdits = 0
         handledEdits = 0
         leftOutEdits = 0
@@ -1686,8 +1739,8 @@ final class CreateModel {
             // The template on screen is being made again: it has the edit laid with the others. A
             // split can't be made without its paints, so it takes them from the template on screen.
             var kept = edit
-            if case .split = edit, let shown = trail?.template, let photo = source?.image {
-                kept = await Self.painting(edit, on: shown, photo: photo)
+            if case .split = edit, let shown = trail, let photo = source?.image {
+                kept = await Self.painting(edit, on: shown.template, photo: photo, editor: shown.editor)
             }
             // A rub with no line under it on screen is nothing, as it is laid there: kept, it would
             // take the line nearest it on the new template (`TemplateEditor.reanchored`).
@@ -1776,10 +1829,7 @@ final class CreateModel {
                         \(now.regions.count) and \(now.palette.count) after
                         """)
                 }
-                if tooSmall, !toldTooSmall {
-                    toldTooSmall = true
-                    say(.tooSmall)
-                }
+                if tooSmallNotes.made(tooSmall: tooSmall, at: .now) { say(.tooSmall) }
                 if TemplateEditor.isRecolor(laid.edit), laid.trail.template.palette.count < current.template.palette.count {
                     say(.alike)
                 }
@@ -1911,7 +1961,7 @@ final class CreateModel {
                     // the importance map; the candidate's count bounds how close.
                     template.palette = mix.mixed(
                         template.palette, shares: mix == .kit ? [] : LivelyPaint.shares(of: template), space: template.colorSpace,
-                        minDistance: GenerationSettings(colorCount: template.palette.count).minPaletteDistance)
+                        minDistance: GenerationSettings(colorCount: template.palette.count, tuning: tuning).minPaletteDistance)
                 }
                 guard let preview = try? Self.makePreview(
                     template, settings: nil, refinements: TemplateRefinements(), isDraft: true, style: .painting)
@@ -1980,8 +2030,9 @@ final class CreateModel {
         try composed(base, settings: settings, refinements: refinements, isDraft: false, style: style, kept: kept)
     }
 
-    /// `kept`, a resumed draft's trail, stands for the laying when it was laid on this base and
-    /// laid these edits. The edits are carried onto the base first (`TemplateRefinements.rebased`),
+    /// `kept`, a resumed draft's trail or the one a painting's ✎ Change saved, stands for the
+    /// laying of the edits it laid when it was laid on this base; edits after them are laid on it,
+    /// from where the lists part. The edits are carried onto the base first (`TemplateRefinements.rebased`),
     /// and the preview records them so.
     nonisolated private static func composed(
         _ base: Template, settings: GenerationSettings, refinements: TemplateRefinements, isDraft: Bool, style: PreviewStyle,
@@ -1991,12 +2042,17 @@ final class CreateModel {
         guard !isDraft else {
             return Shown(preview: try makePreview(base, settings: settings, refinements: refinements, isDraft: true, style: style))
         }
-        if let kept, let resumed = EditTrail(base: base, edits: refinements.edits, resuming: kept) {
+        if let kept, var resumed = EditTrail(base: base, resuming: kept, editor: refinements.editorVersion) {
+            // Edits the kept trail didn't lay (✎ Change's left unsaved, beyond its painting's) are
+            // laid on it from where the lists part; what it reports is the whole list's.
+            try resumed.move(to: refinements.edits, cancel: .task, tellingGrazes: false)
+            try Task.checkCancellation()
             let preview = try makePreview(resumed.template, settings: settings, refinements: refinements, isDraft: false, style: style)
             return Shown(preview: preview, trail: resumed, replay: resumed.replayed)
         }
-        var trail = EditTrail(base: base)
-        let replay = try trail.move(to: refinements.edits, cancel: .task)
+        // By the rules of the editor the edits recorded: a painting refined before lays as it was.
+        var trail = EditTrail(base: base, editor: refinements.editorVersion)
+        let replay = try trail.move(to: refinements.edits, cancel: .task, tellingGrazes: false)
         try Task.checkCancellation()
         let preview = try makePreview(trail.template, settings: settings, refinements: refinements, isDraft: false, style: style)
         return Shown(preview: preview, trail: trail, replay: replay)
@@ -2009,7 +2065,7 @@ final class CreateModel {
         _ trail: EditTrail, to refinements: TemplateRefinements, settings: GenerationSettings, style: PreviewStyle
     ) async throws -> Shown {
         var trail = trail
-        let replay = try trail.move(to: refinements.edits, cancel: .task)
+        let replay = try trail.move(to: refinements.edits, cancel: .task, tellingGrazes: false)
         try Task.checkCancellation()
         let preview = try makePreview(trail.template, settings: settings, refinements: refinements, isDraft: false, style: style)
         return Shown(preview: preview, trail: trail, replay: replay)
@@ -2041,10 +2097,13 @@ final class CreateModel {
         }
     }
 
-    /// `edit` with the colors of `photo` for the pieces it cuts on `template` (`TemplateEditor.painted`).
+    /// `edit` with the colors of `photo` for the pieces it cuts on `template` (`TemplateEditor.painted`),
+    /// read by the rules of `editor`, the trail's.
     @concurrent
-    private static func painting(_ edit: TemplateEditor.Edit, on template: Template, photo: RGBAImage) async -> TemplateEditor.Edit {
-        TemplateEditor.painted(edit, on: template, photo: photo)
+    private static func painting(
+        _ edit: TemplateEditor.Edit, on template: Template, photo: RGBAImage, editor: Int
+    ) async -> TemplateEditor.Edit {
+        TemplateEditor.painted(edit, on: template, photo: photo, editor: editor)
     }
 
     /// `edit` laid on `trail` after `edits` (the trail's own, or those of them a repaint or a look
@@ -2056,8 +2115,8 @@ final class CreateModel {
         settings: GenerationSettings, refinements: TemplateRefinements, style: PreviewStyle
     ) async throws -> Laid {
         var trail = trail
-        try trail.move(to: edits, cancel: .task)
-        let edit = photo.map { TemplateEditor.painted(edit, on: trail.template, photo: $0) } ?? edit
+        try trail.move(to: edits, cancel: .task, tellingGrazes: false)
+        let edit = photo.map { TemplateEditor.painted(edit, on: trail.template, photo: $0, editor: trail.editor) } ?? edit
         let verdict = trail.add(edit)
         guard verdict.isMade else { return Laid(edit: edit, trail: trail, verdict: verdict, preview: nil) }
         try Task.checkCancellation()

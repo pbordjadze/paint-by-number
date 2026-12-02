@@ -30,11 +30,25 @@ struct RefineGesturesTests {
         #expect(!LineLayer.isDrawn(LineLayer.color.rawValue) && !LineLayer.isDrawn(4) && !LineLayer.isDrawn(255))
     }
 
-    /// Samples closer than a point on screen to the last kept add nothing; the last is kept.
+    /// Samples closer than a point on screen to the last kept add nothing, the lift's too.
     @Test func aTraceKeepsSamplesAPointApart() {
         let samples = (0...10).map { SIMD2(Float($0) * 0.0005, 0.5) }  // 0.48 points apart
         let kept = RefineGestures.trace(samples, on: Self.screen)
-        #expect(kept == [0, 3, 6, 9, 10].map { samples[$0] }, "every third is a point on, and the last")
+        #expect(kept == [0, 3, 6, 9].map { samples[$0] }, "every third is a point on; the lift, half a point on, adds nothing")
+        let lifted = RefineGestures.trace(samples + [SIMD2(0.0065, 0.5)], on: Self.screen)
+        #expect(lifted.last == SIMD2(0.0065, 0.5), "a lift a point on is kept")
+    }
+
+    /// A line whose lift slips back under a point makes no hook at its end: the line laid ends
+    /// where its last sample a point on was, and the editor takes it.
+    @Test func aLiftThatSlipsBackMakesNoHook() throws {
+        var samples = (0...20).map { Self.p(30 + Float($0) * 2, 40) }
+        samples.append(Self.p(30 + 40 - 0.15, 40.05))  // under a point back from the end
+        let kept = RefineGestures.trace(samples, on: Self.screen)
+        #expect(kept.last == samples[20])
+        let edit = try #require(RefineGestures.pen(kept, on: Self.screen, snapping: nil))
+        let laid = try TemplateEditor.apply(edit, to: Self.scene)
+        #expect(laid.outcome.declined == nil)
     }
 
     /// A pen line whose end comes within a fingertip of a line ends on it; one shorter than a

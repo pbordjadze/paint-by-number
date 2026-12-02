@@ -34,7 +34,8 @@ before planning app work).
     estimate), `LineArtSettings` (`init(style:)` carries each style's own defaults; `normalized`
     keeps detail ≤ outline, and the generator reads normalized values) and `PipelineTuning`
     (`pbn --tuning` factors on `SegmentationParameters`' knobs: exactly 1 leaves every knob bit
-    for bit; new paintings set `subjectCellSize` and `faceCellSize` from 1.3 (`CreateModel.newTuning`), and a
+    for bit; new paintings set `subjectCellSize` and `faceCellSize` from 1.3 (`CreateModel.newTuning`), and
+    `paintSpacing` 1.5, paints never nearer than 0.03 (but for a face's own, `FacePaints`, kept a jnd apart), so high Colors makes no twins (`tools/paint_spacing.py`); a
     painting's recorded tuning regenerates as it was made).
   - `Segmentation/`: photo → region label map + palette (`Segmenter.segment`; stages in its doc
     comment). `SegmentationParameters` holds the knobs derived from the settings and canvas size;

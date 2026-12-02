@@ -205,7 +205,8 @@ nonisolated enum ArtworkFactory {
     /// `base` with the painter's edits laid, carried onto it first (`TemplateRefinements.rebased`:
     /// where they were made on a canvas of another size, a repaint to the nearest paint chosen anew).
     private static func laying(_ refinements: TemplateRefinements, on base: Template, settings: GenerationSettings) throws -> Template {
-        try laying(refinements.rebased(onto: base, colorCount: settings.colorCount).refinements.edits, on: base)
+        let carried = refinements.rebased(onto: base, colorCount: settings.colorCount).refinements
+        return try laying(carried.edits, on: base, editor: carried.editorVersion)
     }
 
     private static func importance(of image: CGImage?) async -> PaintCore.Grid<Float>? {
@@ -224,11 +225,14 @@ nonisolated enum ArtworkFactory {
 
     /// `base` with the painter's edits laid on it, in order, exactly as the create flow shows
     /// them (`EditTrail`): the same base and edits give the same template. An edit that doesn't
-    /// fit the base is left out (and logged), as it is on screen.
-    static func laying(_ edits: [TemplateEditor.Edit], on base: Template) throws -> Template {
+    /// fit the base is left out (and logged), as it is on screen. `editor`: the editor version
+    /// the list recorded (`TemplateRefinements.editorVersion`), whose rules lay it.
+    static func laying(
+        _ edits: [TemplateEditor.Edit], on base: Template, editor: Int = TemplateEditor.version
+    ) throws -> Template {
         guard !edits.isEmpty else { return base }
-        var trail = EditTrail(base: base)
-        let replay = try trail.move(to: edits, cancel: .task)
+        var trail = EditTrail(base: base, editor: editor)
+        let replay = try trail.move(to: edits, cancel: .task, tellingGrazes: false)
         if replay.left > 0 { Log.library.info("\(replay.left) of the painting's edits no longer fit it") }
         return trail.template
     }

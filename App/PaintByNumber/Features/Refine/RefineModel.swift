@@ -260,10 +260,10 @@ final class RefineModel {
     /// The Tool Guide or Try Painting covers the screen.
     var isCovered: Bool { guide != nil || trial != nil }
 
-    /// Start From is asked until the first edit, on a template with a photo to generate from,
-    /// and out of the way while a note shows.
+    /// Start From is asked until the first edit, on a template with a photo to generate from
+    /// (out of the way while a note shows at the top: `RefineStartChooser.atTop`).
     var showsStartFrom: Bool {
-        model.refinements.edits.isEmpty && submitted.isEmpty && model.hasLineArtInput && !model.isScratch && model.note == nil
+        model.refinements.edits.isEmpty && submitted.isEmpty && model.hasLineArtInput && !model.isScratch
     }
 
     // MARK: What shows until an edit lands
@@ -331,6 +331,18 @@ final class RefineModel {
             guard item.showsSwatch, case .fill(let at, let color) = item.edit else { return nil }
             return RefineFillLayer.Swatch(point: at / size, color: color)
         }
+    }
+
+    /// The cells a Bucket tap or a dropped swatch is pouring into, until the template has them:
+    /// outlined as a dragged swatch's cell is (`RefineHoverMark`), so a tap shows at once.
+    var pouring: [Int] {
+        guard let template = base?.template else { return [] }
+        var cells: [Int] = []
+        for item in submitted {
+            guard case .paintArea(let at, _) = item.edit, let cell = template.region(at: at), !cells.contains(cell) else { continue }
+            cells.append(cell)
+        }
+        return cells
     }
 
     /// The brush's strokes sent that the template on screen doesn't show yet, and the one under
@@ -431,8 +443,16 @@ final class RefineModel {
             trace = current
             if tool == .merge { light(current) }
         case .ended:
-            guard var current = trace else { return }
-            current.append(point)
+            guard var current = trace, let first = current.first else { return }
+            // The lift as the samples before it: closer than a point, it bent a tiny hook into
+            // the line's end, which then doubled back.
+            if let last = current.last, screen.onScreenLength(point - last) >= 1 { current.append(point) }
+            // A Line Eraser's tap that slid a little (a Pencil's does) is still a tap, not a rub.
+            if tool == .smartEraser, current.allSatisfy({ screen.onScreenLength($0 - first) < Self.lineEraserTapSlop }) {
+                endStroke()
+                eraseLine(at: first)
+                return
+            }
             let edit = tool.erases ? eraserEdit(current)
                 : tool == .cellEdge ? RefineGestures.cellEdge(current, on: screen, snapping: snapLines)
                 : tool == .merge ? RefineGestures.merge(current, on: screen)
@@ -461,8 +481,14 @@ final class RefineModel {
         }
     }
 
+    /// How far, in points on screen, a Line Eraser's touch may slide and still take the line
+    /// under it as a tap does: past a pan's own start (about 10 points), or a slide that began
+    /// the brush could never count as a tap.
+    static let lineEraserTapSlop: CGFloat = 12
+
     func endStroke() {
         trace = nil
+        marking = nil
         snapLines = nil
         mergeAreas = []
         mergeWanted = nil
@@ -627,7 +653,8 @@ final class RefineModel {
             // Another template may number its areas anew: the mark goes with the one it was on.
             if renumbered { tinyMarked = nil }
             tiny = RefineTinyAreas.find(in: preview.template)
-            if tinyShown >= tiny.count { tinyShown = -1 }
+            // The next tiny number is counted from the first again on another template.
+            if renumbered || tinyShown >= tiny.count { tinyShown = -1 }
             let landed = RefinePalette.landing(
                 currentPaint, from: before, to: preview.template.palette, repainted: repainted,
                 lastEdit: preview.refinements.edits.last)
@@ -792,6 +819,7 @@ final class RefineModel {
 
     func undo() {
         trace = nil
+        marking = nil
         // Undo while a curve waits to be bent takes the curve back, not the change before.
         if curve != nil {
             curve = nil
@@ -805,6 +833,14 @@ final class RefineModel {
         model.redo()
     }
 
+    /// Whether Undo has something to take back: a change made, a curve waiting to be bent, or an
+    /// edit sent that hasn't landed yet (it lands first, then Undo takes it back, in their turn).
+    var canUndo: Bool { model.canUndo || curve != nil || !submitted.isEmpty }
+
+    /// Whether Redo has something to put back: never while an edit is on its way, which clears the
+    /// redo steps as it lands.
+    var canRedo: Bool { model.canRedo && submitted.isEmpty }
+
     /// A step of held fingers' undo or redo, once the last has landed and shows (a step that makes
     /// the template again, a text correction's, shows only once it's made); false when there's
     /// none left to take.
@@ -812,10 +848,10 @@ final class RefineModel {
         guard model.historySteps == 0, base?.id == model.preview?.id, model.preview?.refinements == model.refinements
         else { return true }
         if redo {
-            guard model.canRedo else { return false }
+            guard canRedo else { return false }
             self.redo()
         } else {
-            guard model.canUndo || curve != nil else { return false }
+            guard canUndo else { return false }
             undo()
         }
         return true
@@ -896,10 +932,11 @@ final class RefineModel {
     /// or an eraser's pen, the tool before, or the tools and the palette beside the Pencil
     /// (`location`, where it hovers; else the picture's middle).
     func pencil(_ action: RefinePencilAction, at location: CGPoint?) {
-        guard model.hasLineArtInput else { return }
+        // A squeeze mid-stroke would drop the stroke under way (`pick` ends it).
+        guard model.hasLineArtInput, trace == nil, marking == nil else { return }
         switch action {
         case .switchEraser:
-            if let partner = tool.pencilPartner { pick(partner) }
+            if let partner = tool.pencilSwitch(after: previousTool) { pick(partner) }
         case .switchPrevious:
             if let previousTool { pick(previousTool) }
         case .showPalette:

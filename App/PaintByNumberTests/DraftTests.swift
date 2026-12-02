@@ -55,21 +55,44 @@ struct DraftTests {
         let base = Fixtures.stripes()
         let kept = EditTrail.Kept(base: base, edits: saved.refinements.edits, made: [true, false, true], template: base)
         try store.write(saved, photo: try photo(), kept: kept)
-        #expect(store.kept(edits: saved.refinements.edits) == kept)
-        #expect(store.kept(edits: Array(saved.refinements.edits.dropLast())) == nil)
+        #expect(store.kept(refinements: saved.refinements) == kept)
+        var fewer = saved.refinements
+        fewer.edits.removeLast()
+        #expect(store.kept(refinements: fewer) == nil)
 
         var other = saved
         other.refinements.edits.removeLast()
         try store.write(other, photo: nil, kept: kept)
-        #expect(store.kept(edits: other.refinements.edits) == nil)
+        #expect(store.kept(refinements: other.refinements) == nil)
         for file in DraftStore.KeptFile.allCases {
             #expect(!FileManager.default.fileExists(atPath: store.url(file).path), "\(file.rawValue)")
         }
 
         try store.write(saved, photo: nil, kept: kept)
         try Data("not a template".utf8).write(to: store.url(DraftStore.KeptFile.laid))
-        #expect(store.kept(edits: saved.refinements.edits) == nil)
+        #expect(store.kept(refinements: saved.refinements) == nil)
         #expect(try store.read() == saved)
+    }
+
+    /// A draft begun with an earlier editor keeps the trail its editor's rules laid, and is taken
+    /// up again with it, nothing laid; a trail laid by another editor's rules is not kept.
+    @Test func aDraftOfAnEarlierEditorIsTakenUpAgainAsItWas() throws {
+        let store = store
+        var saved = draft()
+        saved.refinements.editorVersion = TemplateEditor.version - 1
+        let base = Fixtures.stripes()
+        let older = EditTrail.Kept(
+            base: base, edits: saved.refinements.edits, made: [true, false, true], template: base,
+            editor: saved.refinements.editorVersion)
+        try store.write(saved, photo: try photo(), kept: older)
+        let read = try #require(store.kept(refinements: saved.refinements))
+        #expect(read == older && read.editor == saved.refinements.editorVersion)
+        let resumed = EditTrail(base: base, edits: saved.refinements.edits, resuming: read, editor: saved.refinements.editorVersion)
+        #expect(resumed?.template == base)
+
+        let current = EditTrail.Kept(base: base, edits: saved.refinements.edits, made: [true, false, true], template: base)
+        try store.write(saved, photo: nil, kept: current)
+        #expect(store.kept(refinements: saved.refinements) == nil)
     }
 
     @Test func roundTripsItsSettingsRefinementsAndPhoto() throws {
@@ -557,7 +580,7 @@ struct DraftTests {
         try store.write(saved, photo: try #require(model.source?.preview), kept: marked)
         let read = try #require(try store.read())
         let resumed = CreateModel()
-        resumed.load(draft: read, photo: try store.photoData(), kept: store.kept(edits: read.refinements.edits))
+        resumed.load(draft: read, photo: try store.photoData(), kept: store.kept(refinements: read.refinements))
         try await waitUntil { resumed.isFinal }
         #expect(resumed.preview?.template == kept.base, "The kept trail wasn't taken up")
         // Back from another slider position, the draft's settings lay its edits on the kept base,

@@ -47,6 +47,30 @@ struct RefineEditsTests {
         #expect(RefineHistory(opening: refinements).opening == refinements)
     }
 
+    /// The steps keep their edits in runs shared with the step under them, and give back each
+    /// state exactly as it was: edits added, taken out of the middle and changed, and the rest
+    /// of the refinements, the editor's version too.
+    @Test func theHistoryGivesBackEachStateAsItWas() {
+        var steps = RefineHistory.Steps()
+        var states: [TemplateRefinements] = []
+        var refinements = TemplateRefinements()
+        refinements.editorVersion = 3
+        for k in 0..<(3 * RefineHistory.Steps.run + 7) {
+            refinements.edits.append(.eraseLine(at: SIMD2(Float(k), 1), reach: 8))
+            if k == 70 { refinements.edits.remove(at: 5) }
+            if k == 140 { refinements.hiddenText.append([SIMD2(0.1, 0.2)]) }
+            if k % 50 == 0 { refinements.edits[k / 3] = .fill(at: SIMD2(Float(k), 2), color: SIMD3(0.5, 0, 0)) }
+            states.append(refinements)
+            steps.append(refinements)
+        }
+        #expect(steps.count == states.count && steps.first == states.first && steps.last == states.last)
+        while let state = steps.popLast() {
+            let expected = states.removeLast()
+            #expect(state == expected)
+        }
+        #expect(states.isEmpty && steps.isEmpty)
+    }
+
     /// A change in the place of the last (the color picker still moving) is part of the last
     /// step, and, like a step of its own, leaves nothing to redo: Redo would bring back an older
     /// color over the newer.
@@ -71,7 +95,7 @@ struct RefineEditsTests {
         #expect(!refinements.isFull)
         refinements.edits.append(.eraseLine(at: .zero))
         #expect(refinements.isFull)
-        #expect(RefineNote(kind: .full).text == "This painting has as many changes as Edit can keep.")
+        #expect(RefineNote(kind: .full).text == "This painting has as many changes as Edit can keep. Undo a change to make room.")
     }
 
     /// Each kind of declined edit has its own words, and a count of edits left out reads right in
@@ -92,6 +116,8 @@ struct RefineEditsTests {
         #expect(RefineNote.Kind(declined: .draw(points: []), because: .lineDoublesBack) == .doublesBack)
         #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one), because: .noLineNear) == .grabLine)
         #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one, target: .edge), because: .noLineNear) == .grabEdge)
+        #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one), because: .lineHeldThere) == .grabLine)
+        #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one, target: .edge), because: .lineHeldThere) == .grabEdge)
         #expect(RefineNote.Kind(declined: .moveLabel(from: .zero, to: .one), because: .noNumberNear) == .grabNumber)
         #expect(RefineNote.Kind(declined: .paintArea(at: .zero, color: .zero)) == .notRecolored)
         let kinds: [RefineNote.Kind] = [.notDrawn, .notErased, .notFilled, .notSplit, .notDivided, .notMerged, .notPainted,
@@ -107,5 +133,41 @@ struct RefineEditsTests {
         #expect(RefineNote(kind: .left(1)).text.hasPrefix("1 edit no longer fits"))
         #expect(RefineNote(kind: .left(3)).text.hasPrefix("3 edits no longer fit"))
         #expect(RefineNote(kind: .tooSmall) != RefineNote(kind: .tooSmall), "Two notes are one note")
+    }
+
+    /// "Too small for a number" is said the first time, not again while shapes too small keep
+    /// coming, and again after a quiet spell: both its time and more than its edits without one.
+    @Test func tooSmallIsSaidAgainAfterAQuietSpell() {
+        var notes = TooSmallNotes()
+        // `#expect` can't take a mutating call: each answer is taken first.
+        func said(_ tooSmall: Bool, at now: ContinuousClock.Instant) -> Bool {
+            notes.made(tooSmall: tooSmall, at: now)
+        }
+        let start = ContinuousClock.now
+        var answer = said(false, at: start)
+        #expect(!answer)
+        answer = said(true, at: start)
+        #expect(answer)
+        answer = said(true, at: start + .seconds(2))
+        #expect(!answer, "Said again at once")
+        // Long after, but the very next edit: a painter who paused to look.
+        answer = said(true, at: start + .seconds(60))
+        #expect(!answer, "Said again after one edit")
+        // Many edits quickly: a painter inking fast.
+        var now = start + .seconds(60)
+        for _ in 0..<TooSmallNotes.quietEdits + 2 {
+            now += .seconds(1)
+            answer = said(false, at: now)
+            #expect(!answer)
+        }
+        answer = said(true, at: now)
+        #expect(!answer, "Said again within its quiet time")
+        // A quiet spell: more than `quietEdits` edits and `quietTime` with no shape too small.
+        for k in 1...TooSmallNotes.quietEdits + 1 {
+            answer = said(false, at: now + .seconds(Double(k)))
+            #expect(!answer)
+        }
+        answer = said(true, at: now + TooSmallNotes.quietTime + .seconds(5))
+        #expect(answer)
     }
 }

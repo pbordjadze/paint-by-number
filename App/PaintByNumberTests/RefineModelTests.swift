@@ -32,4 +32,15 @@ struct RefineModelTests {
         #expect(refine.curve == nil)
         #expect(refine.trace == nil)
     }
+
+    /// A tool picked or an Undo in the middle of Writing's drag leaves no dashed box behind.
+    @Test func aWritingDragLeavesNoBoxBehind() {
+        let refine = RefineModel(model: CreateModel(), practice: nil)
+        refine.marking = (SIMD2<Float>(0.1, 0.1), SIMD2<Float>(0.4, 0.2))
+        refine.pick(.eraser)
+        #expect(refine.marking == nil)
+        refine.marking = (SIMD2<Float>(0.1, 0.1), SIMD2<Float>(0.4, 0.2))
+        refine.undo()
+        #expect(refine.marking == nil)
+    }
 }
