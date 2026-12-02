@@ -768,6 +768,9 @@ struct ArtworkPaintingView: View {
             closeChange(ended)
             return
         }
+        // On disk at once, as before the wait below: no background hold covers that wait, and
+        // the one-second keep was just called off. Written again once the last edit has landed.
+        if ended.restored || model.refinements != opened { library.keepChange(model.refinements, for: artworkID) }
         // Done: the screen takes no touches until the painting has the change (or it failed).
         changing = Task {
             defer {
