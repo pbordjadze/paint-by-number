@@ -232,7 +232,7 @@ nonisolated enum ArtworkFactory {
     ) throws -> Template {
         guard !edits.isEmpty else { return base }
         var trail = EditTrail(base: base, editor: editor)
-        let replay = try trail.move(to: edits, cancel: .task)
+        let replay = try trail.move(to: edits, cancel: .task, tellingGrazes: false)
         if replay.left > 0 { Log.library.info("\(replay.left) of the painting's edits no longer fit it") }
         return trail.template
     }

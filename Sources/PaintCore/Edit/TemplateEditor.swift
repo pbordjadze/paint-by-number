@@ -161,7 +161,7 @@ public enum TemplateEditor {
     /// least, so an older build says it needs an update rather than lay the line nudged.
     public static let asDrawnVersion = 8
 
-    public enum Edit: Sendable, Equatable {
+    public enum Edit: Sendable, Hashable {
         /// A polyline; `closed` joins the last point back to the first. `paints`, the photo's
         /// colors of the pieces it cuts, nil for a draw made before lines took them (no nudge, no
         /// recoloring: such a draw is laid as it always was). `asDrawn`: a draw with paints is
@@ -224,7 +224,7 @@ public enum TemplateEditor {
     /// The photo's color of a piece a drawn line cuts: `at`, a point inside the piece (its number's
     /// spot when it was read), and `color`, OKLab. A paint whose point is in no piece the line cut
     /// (the line laid on another base) changes nothing.
-    public struct Paint: Sendable, Equatable {
+    public struct Paint: Sendable, Hashable {
         public var at: SIMD2<Float>
         public var color: SIMD3<Float>
 

@@ -740,7 +740,7 @@ struct ArtworkPaintingView: View {
                 // the template they were made on.
                 model.load(
                     artwork: artwork, photo: inputs.photo, template: template, refinements: inputs.unsaved ?? inputs.refinements,
-                    saved: inputs.refinements)
+                    saved: inputs.refinements, trail: inputs.trail)
                 model.opensOnUnsavedEdits = inputs.unsaved != nil
                 Breadcrumbs.trace("change opened \(id.uuidString), unsaved edits back: \(inputs.unsaved?.edits.count ?? 0)")
                 let opened = PaintingChange(model: model, restored: inputs.unsaved != nil)

@@ -822,8 +822,12 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   painting moves them there (the last 12 let go; `ArtworkStore.Vault`); an unreadable `change.json`
   opens on the newest readable save. Cut for 1.1, on purpose: the iPad drawer
   with the palette staying (the tools are full screen), one undo across paint and edits, the
-  preview's sliders on this path, and a refined painting's kept base (its first ✎ makes the
-  base again). Demos opening on a preview, drafts and drawings resumed keep the preview.
+  preview's sliders on this path. A refined painting keeps the trail its edits were laid on
+  beside its template (`ArtworkStore.KeptTrail`: `trail-base.pbnt`, `trail.json`, written by
+  Start and by Done, left behind by any other new template, checked against the template's
+  digest, the editor and the editor version its refinements record), so its ✎ Change opens on its own base with nothing made or laid
+  again; without one (a painting refined before, or a trail that no longer fits) the base is
+  made again and the edits laid. Demos opening on a preview, drafts and drawings resumed keep the preview.
   `PaintNowTests`. From 1.5 (painting-company row 361) Tonight's
   Picture is made before it is picked (`TonightAhead`): 3 s after the app settles with no painting open
   (`TonightAhead.Preparing` on `AppShellView`; never in demo or test launches), at background priority,
@@ -1142,10 +1146,13 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     Cancel) runs in its turn on `CreateModel`'s queue, from the state the ones before it left, and
     the Undo and Redo stacks live there too (`RefineHistory`, 300 steps; kept while the flow keeps
     its photo, so Refine opened again undoes what it did before; Cancel goes back to where it
-    opened). Undo and Redo of edits cost no editing: `EditTrail` keeps the templates after the last
-    few edits and lays a changed list only from where it parts from the one laid (`move(to:)`);
-    deeper steps lay from the nearest kept template or the base. A tap in a filled area removes
-    that fill's edit and lays the rest again.
+    opened). Undo, Redo and Cancel cost little editing at any length: `EditTrail` keeps templates
+    along the list, the nearest decoded and more encoded, each one near the template shown and
+    sparser to the edge of the 300 steps, within 128 MB (`spacing(at:)`, `keptBytes`), with the
+    ones the last moves left and the one Refine opened on (`markOpening`), and lays a changed
+    list only from the kept template that shares the most of it (`move(to:)`); the history's
+    steps share their edits in runs (`RefineHistory.Steps`). A tap in a filled area removes that
+    fill's edit and lays the edits after it again.
   - **What still regenerates, and why.** The text corrections (the Text tool, always offered:
     a tap turning a found line off or on, a drag marking one it missed), and the sliders, are image settings: they make the base again (`startGeneration`,
     reusing a base made before, `made`) and the edits are laid on the new one, those that no

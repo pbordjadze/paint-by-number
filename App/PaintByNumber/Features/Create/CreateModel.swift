@@ -725,22 +725,39 @@ final class CreateModel {
 
     /// A painting's ✎ Change (painting-company row 239): its photo, settings and refinements,
     /// ready for the drawing tools (`PaintingChangeView`). With no edits its template is its
-    /// base, kept as the trail, so nothing is made again; with edits the base is made again
+    /// base, kept as the trail, so nothing is made again; with edits and `trail`, the base and
+    /// what laying them did that its last Done kept (`ArtworkStore.KeptTrail`), the same, the
+    /// template standing as the edits laid on it; with edits and no trail (a painting changed
+    /// before trails were kept, or one whose trail no longer fits it) the base is made again
     /// from the photo with its pinned paints and the edits laid. Nothing is suggested and no
     /// draft is kept: Done gives the painting its new template (`Library.adopt`).
     /// `saved` is the painting's own refinements when `refinements` are others (edits a ✎ Change
-    /// left unsaved): saved with no edits, the template is their base, and the unsaved edits
-    /// are laid on it when they were made on the same generator inputs, not on a base made again
-    /// from `source.jpg`, which can come out another (347 areas, then 344).
-    func load(artwork: Artwork, photo: Data, template: Template, refinements: TemplateRefinements, saved painting: TemplateRefinements? = nil) {
+    /// left unsaved): the unsaved edits are laid on the painting's own trail when they were made
+    /// on the same generator inputs, not on a base made again from `source.jpg`, which can come
+    /// out another (347 areas, then 344).
+    func load(
+        artwork: Artwork, photo: Data, template: Template, refinements: TemplateRefinements, saved painting: TemplateRefinements? = nil,
+        trail: ArtworkStore.KeptTrail? = nil
+    ) {
         changedPaintNames = SharedPainting.Nicknames(seed: artwork.nicknameSeed, version: artwork.nicknameVersion)
         let blank = refinements.start == .blank
         let saved = CreateDraft(
             photoID: UUID(), title: artwork.title, defaultTitle: artwork.title, settings: artwork.settings, lines: 0.5,
             sampleName: artwork.sampleName, refinements: refinements, scratch: blank ? true : nil)
         let own = painting ?? refinements
-        let isBase = own.edits.isEmpty && own.generatorInputs == refinements.generatorInputs
-        let kept = isBase ? EditTrail.Kept(base: template, edits: [], made: [], template: template) : nil
+        // The painting's template is its base with its own edits laid: with none, it is the base;
+        // with some, the base its last Done kept beside it (`ArtworkStore.KeptTrail`), so neither
+        // the base nor the edits are made again.
+        let kept: EditTrail.Kept?
+        if own.generatorInputs != refinements.generatorInputs {
+            kept = nil
+        } else if own.edits.isEmpty {
+            kept = EditTrail.Kept(base: template, edits: [], made: [], template: template, editor: own.editorVersion)
+        } else if let trail, trail.made.count == own.edits.count, trail.editor == own.editorVersion {
+            kept = EditTrail.Kept(base: trail.base, edits: own.edits, made: trail.made, template: template, editor: trail.editor)
+        } else {
+            kept = nil
+        }
         begin(defaultTitle: artwork.title, sampleName: artwork.sampleName, resuming: saved, kept: kept,
               drawing: artwork.settings.drawing != nil, cleaned: true, scratch: blank, suggests: false,
               lineArt: artwork.settings.lineArt) {
@@ -1112,7 +1129,8 @@ final class CreateModel {
         return ArtworkDraft(
             id: paintingID, title: resolvedTitle, template: preview.template, settings: settings, settingsOrigin: settingsOrigin,
             paintingLength: decision?.preference, photo: source.preview, sampleName: source.sampleName,
-            refinements: refinements, isNamed: isNamed)
+            refinements: refinements, isNamed: isNamed,
+            trail: keptTrail.flatMap { $0.template == preview.template ? $0 : nil })
     }
 
     /// What the making-of show of `draft` (the painting Start saved, as `artworkID`) is made from:
@@ -1551,6 +1569,10 @@ final class CreateModel {
         enqueue { [self] in
             history.opening = refinements
             openingHistory = history
+            // Cancel goes back to the template on screen without laying anything again, however
+            // many edits come after it (`EditTrail.markOpening`: it shares the template's
+            // memory until the trail moves on).
+            if trail?.edits == refinements.edits { trail?.markOpening() }
             dismissNote()
             // ✎ Change opened on edits iOS ended the app on: said once, so they don't come back
             // unannounced.
@@ -2007,8 +2029,9 @@ final class CreateModel {
         try composed(base, settings: settings, refinements: refinements, isDraft: false, style: style, kept: kept)
     }
 
-    /// `kept`, a resumed draft's trail, stands for the laying when it was laid on this base and
-    /// laid these edits. The edits are carried onto the base first (`TemplateRefinements.rebased`),
+    /// `kept`, a resumed draft's trail or the one a painting's ✎ Change saved, stands for the
+    /// laying of the edits it laid when it was laid on this base; edits after them are laid on it,
+    /// from where the lists part. The edits are carried onto the base first (`TemplateRefinements.rebased`),
     /// and the preview records them so.
     nonisolated private static func composed(
         _ base: Template, settings: GenerationSettings, refinements: TemplateRefinements, isDraft: Bool, style: PreviewStyle,
@@ -2018,13 +2041,17 @@ final class CreateModel {
         guard !isDraft else {
             return Shown(preview: try makePreview(base, settings: settings, refinements: refinements, isDraft: true, style: style))
         }
-        if let kept, let resumed = EditTrail(base: base, edits: refinements.edits, resuming: kept, editor: refinements.editorVersion) {
+        if let kept, var resumed = EditTrail(base: base, resuming: kept, editor: refinements.editorVersion) {
+            // Edits the kept trail didn't lay (✎ Change's left unsaved, beyond its painting's) are
+            // laid on it from where the lists part; what it reports is the whole list's.
+            try resumed.move(to: refinements.edits, cancel: .task, tellingGrazes: false)
+            try Task.checkCancellation()
             let preview = try makePreview(resumed.template, settings: settings, refinements: refinements, isDraft: false, style: style)
             return Shown(preview: preview, trail: resumed, replay: resumed.replayed)
         }
         // By the rules of the editor the edits recorded: a painting refined before lays as it was.
         var trail = EditTrail(base: base, editor: refinements.editorVersion)
-        let replay = try trail.move(to: refinements.edits, cancel: .task)
+        let replay = try trail.move(to: refinements.edits, cancel: .task, tellingGrazes: false)
         try Task.checkCancellation()
         let preview = try makePreview(trail.template, settings: settings, refinements: refinements, isDraft: false, style: style)
         return Shown(preview: preview, trail: trail, replay: replay)
@@ -2037,7 +2064,7 @@ final class CreateModel {
         _ trail: EditTrail, to refinements: TemplateRefinements, settings: GenerationSettings, style: PreviewStyle
     ) async throws -> Shown {
         var trail = trail
-        let replay = try trail.move(to: refinements.edits, cancel: .task)
+        let replay = try trail.move(to: refinements.edits, cancel: .task, tellingGrazes: false)
         try Task.checkCancellation()
         let preview = try makePreview(trail.template, settings: settings, refinements: refinements, isDraft: false, style: style)
         return Shown(preview: preview, trail: trail, replay: replay)
@@ -2087,7 +2114,7 @@ final class CreateModel {
         settings: GenerationSettings, refinements: TemplateRefinements, style: PreviewStyle
     ) async throws -> Laid {
         var trail = trail
-        try trail.move(to: edits, cancel: .task)
+        try trail.move(to: edits, cancel: .task, tellingGrazes: false)
         let edit = photo.map { TemplateEditor.painted(edit, on: trail.template, photo: $0, editor: trail.editor) } ?? edit
         let verdict = trail.add(edit)
         guard verdict.isMade else { return Laid(edit: edit, trail: trail, verdict: verdict, preview: nil) }

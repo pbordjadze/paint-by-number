@@ -47,6 +47,30 @@ struct RefineEditsTests {
         #expect(RefineHistory(opening: refinements).opening == refinements)
     }
 
+    /// The steps keep their edits in runs shared with the step under them, and give back each
+    /// state exactly as it was: edits added, taken out of the middle and changed, and the rest
+    /// of the refinements, the editor's version too.
+    @Test func theHistoryGivesBackEachStateAsItWas() {
+        var steps = RefineHistory.Steps()
+        var states: [TemplateRefinements] = []
+        var refinements = TemplateRefinements()
+        refinements.editorVersion = 3
+        for k in 0..<(3 * RefineHistory.Steps.run + 7) {
+            refinements.edits.append(.eraseLine(at: SIMD2(Float(k), 1), reach: 8))
+            if k == 70 { refinements.edits.remove(at: 5) }
+            if k == 140 { refinements.hiddenText.append([SIMD2(0.1, 0.2)]) }
+            if k % 50 == 0 { refinements.edits[k / 3] = .fill(at: SIMD2(Float(k), 2), color: SIMD3(0.5, 0, 0)) }
+            states.append(refinements)
+            steps.append(refinements)
+        }
+        #expect(steps.count == states.count && steps.first == states.first && steps.last == states.last)
+        while let state = steps.popLast() {
+            let expected = states.removeLast()
+            #expect(state == expected)
+        }
+        #expect(states.isEmpty && steps.isEmpty)
+    }
+
     /// A change in the place of the last (the color picker still moving) is part of the last
     /// step, and, like a step of its own, leaves nothing to redo: Redo would bring back an older
     /// color over the newer.

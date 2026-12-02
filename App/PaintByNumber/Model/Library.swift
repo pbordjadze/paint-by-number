@@ -215,7 +215,7 @@ final class Library {
             }
             try store.create(
                 artwork, template: draft.template, progress: progress, sourceJPEG: source, thumbnailPNG: thumbnail,
-                refinements: draft.refinements)
+                refinements: draft.refinements, trail: draft.trail)
         }
         insert(artwork)
         return artwork
@@ -704,14 +704,17 @@ final class Library {
     /// What the painting's ✎ Change opens on (`CreateModel.load(artwork:…)`): the photo it was
     /// made from as stored (`source.jpg`, else its library picture's file) and its refinements,
     /// read off the main actor, and the edits an earlier ✎ Change left unsaved (`keepChange`), if
-    /// any. Throws `ArtworkFactory.FactoryError.sourceUnavailable` without a photo.
+    /// any, and the trail its last Done kept (`ArtworkStore.KeptTrail`), if it fits the painting.
+    /// Throws `ArtworkFactory.FactoryError.sourceUnavailable` without a photo.
     func changeInputs(for id: UUID) async throws -> (
-        photo: Data, refinements: TemplateRefinements, unsaved: TemplateRefinements?
+        photo: Data, refinements: TemplateRefinements, unsaved: TemplateRefinements?, trail: ArtworkStore.KeptTrail?
     ) {
         guard let artwork = artwork(with: id) else { throw ArtworkStore.StoreError.notFound }
         _ = await writes[id]?.value
         let store = self.store
-        return try await Background.run { () throws -> (photo: Data, refinements: TemplateRefinements, unsaved: TemplateRefinements?) in
+        return try await Background.run { () throws -> (
+            photo: Data, refinements: TemplateRefinements, unsaved: TemplateRefinements?, trail: ArtworkStore.KeptTrail?
+        ) in
             let photo: Data
             if store.hasSource(id) {
                 photo = try Data(contentsOf: store.url(.source, of: id))
@@ -727,7 +730,8 @@ final class Library {
             Breadcrumbs.trace(
                 "change vault \(id.uuidString): saves \(store.vaulted(id, kind: ArtworkStore.Vault.save).map(\.lastPathComponent)), "
                     + "let go \(store.vaulted(id, kind: ArtworkStore.Vault.letGo).map(\.lastPathComponent))")
-            return (photo, refinements, unsaved)
+            let trail = store.readKeptTrail(id, refinements: refinements)
+            return (photo, refinements, unsaved, trail)
         }
     }
 
@@ -767,10 +771,10 @@ final class Library {
         updated.format = Artwork.currentFormat
         updated.record(progress)
         updated.thumbnailVersion += 1
-        let snapshot = updated, refinements = draft.refinements
+        let snapshot = updated, refinements = draft.refinements, trail = draft.trail
         let saved = await enqueue(id) { store in
             try store.replaceContents(
-                of: snapshot, template: template, progress: progress, thumbnailPNG: thumbnail, refinements: refinements)
+                of: snapshot, template: template, progress: progress, thumbnailPNG: thumbnail, refinements: refinements, trail: trail)
         }.value
         guard saved else { throw RegenerationError.saveFailed }
         unsavedProgress[id] = nil

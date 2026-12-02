@@ -57,10 +57,10 @@ nonisolated enum RefineColors: Sendable, Equatable {
 nonisolated struct RefineHistory: Equatable, Sendable {
     /// What Refine opened with: Cancel puts it back.
     var opening: TemplateRefinements
-    var undo: [TemplateRefinements] = []
-    var redo: [TemplateRefinements] = []
+    var undo = Steps()
+    var redo = Steps()
 
-    /// How many steps back are kept; each state shares its edits with its neighbours.
+    /// How many steps back are kept; each state shares its edits with its neighbours (`Steps`).
     static let limit = 300
 
     init(opening: TemplateRefinements = TemplateRefinements()) {
@@ -79,6 +79,68 @@ nonisolated struct RefineHistory: Equatable, Sendable {
     /// older color over the newer.
     mutating func take(_ state: TemplateRefinements, step: Bool) {
         if step { push(state) } else { redo.removeAll() }
+    }
+
+    /// A stack of refinements, newest last, each kept with its edits in runs of `run` that it
+    /// shares with the state under it wherever they are the same: a step's list is its
+    /// neighbour's but for an edit or two, and a list copied whole for each of 300 steps came to
+    /// 27–55 MB at 2,000 edits (an audit of Refine for painters tracing thousands of lines).
+    nonisolated struct Steps: Equatable, Sendable, ExpressibleByArrayLiteral {
+        nonisolated private struct Entry: Equatable, Sendable {
+            /// The state with no edits: they are `runs`, in order.
+            var rest: TemplateRefinements
+            var runs: [[TemplateEditor.Edit]]
+
+            var state: TemplateRefinements {
+                var state = rest
+                state.edits = runs.count == 1 ? runs[0] : Array(runs.joined())
+                // Laid back as they were, the edits keep the editor the state had.
+                state.editorVersion = rest.editorVersion
+                return state
+            }
+        }
+
+        /// How many edits a run holds.
+        static let run = 64
+
+        private var entries: [Entry] = []
+
+        init(arrayLiteral states: TemplateRefinements...) {
+            for state in states { append(state) }
+        }
+
+        var count: Int { entries.count }
+        var isEmpty: Bool { entries.isEmpty }
+        var first: TemplateRefinements? { entries.first?.state }
+        var last: TemplateRefinements? { entries.last?.state }
+
+        mutating func append(_ state: TemplateRefinements) {
+            var rest = state
+            let version = state.editorVersion
+            rest.edits = []
+            rest.editorVersion = version
+            let edits = state.edits, run = Self.run
+            let below = entries.last?.runs ?? []
+            var runs: [[TemplateEditor.Edit]] = []
+            runs.reserveCapacity((edits.count + run - 1) / run)
+            var start = 0
+            while start < edits.count {
+                let end = min(start + run, edits.count)
+                let k = start / run
+                // The run under it when it is the same edits (shared, not copied).
+                if k < below.count, below[k].count == end - start, below[k].elementsEqual(edits[start..<end]) {
+                    runs.append(below[k])
+                } else {
+                    runs.append(Array(edits[start..<end]))
+                }
+                start = end
+            }
+            entries.append(Entry(rest: rest, runs: runs))
+        }
+
+        mutating func popLast() -> TemplateRefinements? { entries.popLast()?.state }
+        mutating func removeAll() { entries.removeAll() }
+        mutating func removeFirst(_ k: Int) { entries.removeFirst(k) }
     }
 }
 

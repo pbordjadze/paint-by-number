@@ -12,10 +12,11 @@
 // --line-style coloringBook --edges <contours.pgm> --lines <drawing.pgm>` writes them (the
 // corpus's maps are in tools/baseline/lines; a photo scaled up makes a bigger canvas).
 //
-//   editor-bench run <template.pbnt> <working.ppm> <N> <seed> <outdir> [draw|all|merge] [--undo]
+//   editor-bench run <template.pbnt> <working.ppm> <N> <seed> <outdir> [draw|all|merge|trace] [--undo] [--resume]
 //       lays N edits made up by a seeded generator on the template before each (pen lines from
 //       ink to ink and free ones, shapes, fills, merges, rubs, brushes, reshapes, cell edges,
-//       repaints and looks; `draw` pen lines only, `merge` merges only), each painted from the
+//       repaints and looks; `draw` pen lines only, `merge` merges only, `trace`
+//       mostly pen lines, some fills and rubs, as a painter tracing a painting refines), each painted from the
 //       photo and added to an `EditTrail`. Writes steps.csv (per edit: its kind, verdict, the
 //       milliseconds of `painted` and of `add`, the template's counts, the pen lines made so far
 //       and an FNV-1a hash of the encoded template), edits.json (the list made), base.pbnt and
@@ -24,6 +25,14 @@
 //   editor-bench replay <template.pbnt> <edits.json> <out.csv>
 //       lays a list edit by edit with `TemplateEditor.apply`, timing it with and without its
 //       check, and `validate` alone (the fixed cost of an edit), with the hash of each result.
+//   editor-bench history <template.pbnt> <edits.json> <N>
+//       each step of Refine's history timed on its own, with `add` and `move(to:)` alone, so
+//       it builds against older commits too (History.swift's header).
+//   editor-bench trail <template.pbnt> <edits.json> <N> [--check]
+//       Refine's Undo, Redo, Cancel, a fill taken back and ✎ Change's reopening on the list's
+//       first N edits, timed, each template checked byte for byte (Trail.swift's header).
+//   editor-bench probe <template.pbnt> <edits.json> [every]
+//       what a kept template costs: decoded, encoded, the time to encode and decode it.
 //   tools/editor-bench/compare.py <before-dir> <after-dir> compares two runs' steps.csv.
 import Foundation
 import PaintCore
@@ -81,8 +90,68 @@ if args[1] == "replay" {
     exit(0)
 }
 
+if args[1] == "probe" {
+    // What a kept template costs: its bytes in memory, encoded, the time to encode and decode
+    // it, and how much of its encoding the template before it shares (content-defined chunks).
+    guard args.count >= 4 else { fail("editor-bench probe <template.pbnt> <edits.json> [every]") }
+    let list = try JSONDecoder().decode([TemplateEditor.Edit].self, from: Data(contentsOf: URL(fileURLWithPath: args[3])))
+    let every = args.count > 4 ? Int(args[4]) ?? 100 : 100
+    func raw(_ t: Template) -> Int {
+        func b<T>(_ a: [T]) -> Int { a.count * MemoryLayout<T>.stride }
+        var n = b(t.palette) + b(t.regions) + b(t.points) + b(t.edges) + b(t.ringEdges) + b(t.rings) + b(t.labels)
+        n += b(t.mesh.vertices) + b(t.mesh.vertexRegion) + b(t.mesh.indices) + b(t.regionMap.storage) + b(t.detailRegions)
+        if let a = t.lineArt { n += b(a.edgeLayers) + b(a.edgeWeights) + b(a.strokePoints) + b(a.strokes) + b(a.writingStrokes) }
+        return n
+    }
+    func chunks(_ d: Data) -> [Data] {
+        var out: [Data] = [], start = 0, h: UInt32 = 0
+        d.withUnsafeBytes { (p: UnsafeRawBufferPointer) in
+            for i in 0..<p.count {
+                h = (h << 1) &+ UInt32(truncatingIfNeeded: (Int(p[i]) &* 2654435761) >> 7)
+                if (h & 0x7FF == 0 && i - start >= 256) || i - start >= 16384 { out.append(d[start...i]); start = i + 1 }
+            }
+        }
+        if start < d.count { out.append(d[start...]) }
+        return out
+    }
+    do {
+        var runs = 0, last = UInt32.max
+        for v in base.regionMap.storage { if v != last { runs += 1; last = v } }
+        let mesh = base.mesh.vertices.count * 8 + base.mesh.vertexRegion.count * 4 + base.mesh.indices.count * 4
+        print("base \(base.width)×\(base.height): map runs \(runs * 8 / 1000) KB, mesh \(mesh / 1000) KB, points \(base.points.count * 8 / 1000) KB")
+    }
+    var trail = EditTrail(base: base)
+    var seen = Set<Data>()
+    print("i,regionsMapMB,rawMB,encodedKB,encodeMs,decodeMs,roundTrip,newChunkKB")
+    for (i, e) in list.enumerated() {
+        trail.add(e)
+        guard (i + 1) % every == 0 || i + 1 == list.count || i < 3 else {
+            if (i + 1) % every >= every - 2 { for c in chunks(trail.template.encoded()) { seen.insert(c) } }
+            continue
+        }
+        let t = trail.template
+        let (enc, encMs) = timed { t.encoded() }
+        let (dec, decMs) = try timed { try Template(encoded: enc) }
+        var fresh = 0
+        for c in chunks(enc) where !seen.contains(c) { fresh += c.count; seen.insert(c) }
+        let mapMB = Double(t.regionMap.storage.count * 4) / 1e6
+        print("\(i + 1),\(format(mapMB)),\(format(Double(raw(t)) / 1e6)),\(enc.count / 1000),\(format(encMs)),\(format(decMs)),\(dec == t),\(fresh / 1000)")
+    }
+    exit(0)
+}
+
+if args[1] == "history" {
+    try historyBench(args)
+    exit(0)
+}
+
+if args[1] == "trail" {
+    try trailBench(args)
+    exit(0)
+}
+
 guard args[1] == "run", args.count >= 7 else {
-    fail("editor-bench run <template.pbnt> <working.ppm> <N> <seed> <outdir> [draw|all|merge] [--undo]")
+    fail("editor-bench run <template.pbnt> <working.ppm> <N> <seed> <outdir> [draw|all|merge|trace] [--undo] [--resume]")
 }
 let photo = try Netpbm.read(try Data(contentsOf: URL(fileURLWithPath: args[3])))
 guard let count = Int(args[4]), let seed = UInt64(args[5]) else { fail("N and seed are whole numbers") }
@@ -128,6 +197,8 @@ func makeEdit(_ t: Template) -> TemplateEditor.Edit {
     var roll = unit()
     if mix == "draw" { roll = 0 }
     if mix == "merge" { roll = 0.55 }
+    // A painter tracing a painting: pen lines mostly, then fills, a rub now and then.
+    if mix == "trace" { roll = roll < 0.88 ? unit() * 0.43 : roll < 0.97 ? 0.45 : 0.70 }
     switch roll {
     case ..<0.30:
         // A pen line from ink across an area, as drawn.
@@ -190,16 +261,37 @@ func makeEdit(_ t: Template) -> TemplateEditor.Edit {
     }
 }
 
-// Written as it goes, so a run stopped early still says how far it got.
-guard FileManager.default.createFile(atPath: out + "/steps.csv", contents: nil) else { fail("cannot write \(out)/steps.csv") }
-let steps = try FileHandle(forWritingTo: URL(fileURLWithPath: out + "/steps.csv"))
-steps.write(Data("i,kind,verdict,paintMs,addMs,regions,edges,points,palette,labels,strokes,drawn,triangles,minLabelRadius,hash\n".utf8))
+// Written as it goes, so a run stopped early still says how far it got; with --resume, a run
+// stopped early goes on from its last save (edits.json and resume.json, every 100 edits).
+struct Resume: Codable { var next: Int; var state: UInt64; var drawn: Int }
+let resumeURL = URL(fileURLWithPath: out + "/resume.json"), editsURL = URL(fileURLWithPath: out + "/edits.json")
+let resumed = args.contains("--resume") ? (try? JSONDecoder().decode(Resume.self, from: Data(contentsOf: resumeURL))) : nil
 var trail = EditTrail(base: base)
 var drawn = 0
+var first = 0
+if let resumed {
+    for edit in try JSONDecoder().decode([TemplateEditor.Edit].self, from: Data(contentsOf: editsURL)) { trail.add(edit) }
+    rng.state = resumed.state
+    drawn = resumed.drawn
+    first = resumed.next
+    print("resumed at step \(first) with \(trail.edits.count) edits")
+} else {
+    guard FileManager.default.createFile(atPath: out + "/steps.csv", contents: nil) else { fail("cannot write \(out)/steps.csv") }
+}
+let steps = try FileHandle(forWritingTo: URL(fileURLWithPath: out + "/steps.csv"))
+if resumed == nil {
+    steps.write(Data("i,kind,verdict,paintMs,addMs,regions,edges,points,palette,labels,strokes,drawn,triangles,minLabelRadius,hash\n".utf8))
+} else {
+    // The steps after the last save are made again.
+    let lines = try String(contentsOfFile: out + "/steps.csv", encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false)
+    let keep = lines.prefix(first + 1).joined(separator: "\n") + "\n"
+    try steps.truncate(atOffset: 0)
+    steps.write(Data(keep.utf8))
+}
 var tally: [String: (made: Int, nothing: Int, declined: Int)] = [:]
 var totals = (add: 0.0, paint: 0.0)
 print("base: \(base.width)×\(base.height), \(base.regions.count) regions, \(base.edges.count) edges, \(base.points.count) points")
-for i in 0..<count {
+for i in first..<count {
     let t = trail.template
     let (edit, paint) = timed { TemplateEditor.painted(makeEdit(t), on: t, photo: photo) }
     let (verdict, add) = timed { trail.add(edit) }
@@ -219,6 +311,8 @@ for i in 0..<count {
     csv += "\(n.labels.map(\.radius).min() ?? 0),\(fnv(n.encoded()))\n"
     steps.write(Data(csv.utf8))
     if (i + 1) % 100 == 0 || i + 1 == count {
+        try JSONEncoder().encode(trail.edits).write(to: editsURL, options: .atomic)
+        try JSONEncoder().encode(Resume(next: i + 1, state: rng.state, drawn: drawn)).write(to: resumeURL, options: .atomic)
         print("after \(i + 1): \(trail.edits.count) made, \(drawn) pen lines, \(n.edges.count) edges, add \(Int(totals.add)) ms in all")
     }
 }
