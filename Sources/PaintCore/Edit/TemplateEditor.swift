@@ -122,7 +122,7 @@ public enum TemplateEditor {
     /// so saved edits record the editor the painter began them with, whose templates they were
     /// judged on (a draft refined on in a later build keeps its first; regeneration lays them
     /// with the editor of its own build, but by the rules of the one they record where those
-    /// differ: `openSliverVersion`). 1 is the editor from October 26, 2026, which
+    /// differ: `Rules`). 1 is the editor from October 26, 2026, which
     /// keeps writing out of drawn lines and measures a piece short of its number finely; edits
     /// saved before it record none. 2 (October 28, 2026): a fill or an erasure that leaves a
     /// paint with no area drops it from the palette, as Merge and Only This Area do. 3 (November
@@ -148,15 +148,36 @@ public enum TemplateEditor {
     /// sliver with room only for a detail area's number, as a closed figure's sliver beside ink
     /// is declined (`EditWork.isSliver`), and a fill takes the paint within `paintTolerance` of
     /// the photo's color, as a drawn line's pieces do, rather than a just-noticeable difference,
-    /// so a list of fills no longer piles up twins of the paints. A list recorded with an earlier
-    /// editor lays by the rules before (`openSliverVersion`), its new edits too, so a painting
-    /// made before keeps its areas and paints when it is made again.
-    public static let version = 9
-    /// The first editor whose open lines decline a sliver with room only for a detail area's number
-    /// and whose fills take a paint within `paintTolerance`: a list laid with an earlier `editor`
-    /// (`apply(_:to:verify:editor:)`, `EditTrail.editor`) cuts such slivers and fills within a
-    /// just-noticeable difference, as it was made.
-    public static let openSliverVersion = 9
+    /// so a list of fills no longer piles up twins of the paints. 10 (December 2, 2026): the open
+    /// line's sliver rule is retired (the line it declined stayed as a stroke inside the bigger
+    /// area, and a fill there flooded that whole area), so such a band is cut as a detail area
+    /// again, as before 9; the fill's tolerance stays. A list keeps the rules of the editor it
+    /// records (`Rules`), its new edits too, so a painting made before keeps its areas and paints
+    /// when it is made again.
+    public static let version = 10
+
+    /// The rules of laying that differ between editor versions, the one place a version gates
+    /// what an edit makes: a list laid with an `editor` (`apply(_:to:verify:editor:)`,
+    /// `EditTrail.editor`) lays by `Rules(editor:)`. Two versions with equal rules lay any list
+    /// alike, so a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`, the
+    /// app's kept trails and drafts); a version whose rules differ lays it again.
+    public struct Rules: Sendable, Hashable {
+        /// An open drawn line declines a piece with room only for a detail area's number, leaving
+        /// it with the area it came from (editor 9 alone).
+        public let declinesOpenSlivers: Bool
+        /// A fill takes a paint within `paintTolerance` of its color, not a just-noticeable
+        /// difference (editor 9 on).
+        public let fillsWithinPaintTolerance: Bool
+
+        public init(editor: Int) {
+            declinesOpenSlivers = editor == 9
+            fillsWithinPaintTolerance = editor >= 9
+        }
+    }
+
+    /// Whether lists laid with editors `a` and `b` make the same templates (`Rules`).
+    public static func sameRules(_ a: Int, _ b: Int) -> Bool { Rules(editor: a) == Rules(editor: b) }
+
     /// The first editor that lays a draw `asDrawn`: a list holding one is recorded with it at
     /// least, so an older build says it needs an update rather than lay the line nudged.
     public static let asDrawnVersion = 8
@@ -343,7 +364,7 @@ public enum TemplateEditor {
     /// returned, and an edit that would break it is declined; the checks cost about a pass over
     /// the template.
     /// `editor`: the editor version whose rules lay it, the one a list of edits recorded
-    /// (`openSliverVersion`); this build's by default.
+    /// (`Rules`); this build's by default.
     public static func apply(
         _ edit: Edit, to template: Template, verify: Bool = true, editor: Int = version
     ) throws -> (template: Template, outcome: Outcome) {

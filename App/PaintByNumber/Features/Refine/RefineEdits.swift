@@ -59,6 +59,8 @@ nonisolated struct RefineHistory: Equatable, Sendable {
     var opening: TemplateRefinements
     var undo = Steps()
     var redo = Steps()
+    /// How many changes it has taken (`push`, `take`): one that grew it changed the refinements.
+    private(set) var changes = 0
 
     /// How many steps back are kept; each state shares its edits with its neighbours (`Steps`).
     static let limit = 300
@@ -69,6 +71,7 @@ nonisolated struct RefineHistory: Equatable, Sendable {
 
     /// `state` is about to change: Undo goes back to it, and what was undone is gone.
     mutating func push(_ state: TemplateRefinements) {
+        changes += 1
         undo.append(state)
         if undo.count > Self.limit { undo.removeFirst(undo.count - Self.limit) }
         redo.removeAll()
@@ -78,7 +81,10 @@ nonisolated struct RefineHistory: Equatable, Sendable {
     /// color picker still moving): either way what was undone is gone, or Redo would bring back an
     /// older color over the newer.
     mutating func take(_ state: TemplateRefinements, step: Bool) {
-        if step { push(state) } else { redo.removeAll() }
+        if step { push(state) } else {
+            changes += 1
+            redo.removeAll()
+        }
     }
 
     /// A stack of refinements, newest last, each kept with its edits in runs of `run` that it

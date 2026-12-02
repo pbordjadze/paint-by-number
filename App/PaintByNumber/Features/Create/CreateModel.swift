@@ -411,6 +411,10 @@ final class CreateModel {
     /// Edits numbered as sent, and the newest whose turn has come (`MARK: Refine`).
     @ObservationIgnored private var sentEdits = 0
     @ObservationIgnored private var handledEdits = 0
+    /// The newest edit, by its number, whose turn changed the refinements (`keeping`).
+    @ObservationIgnored private var keptEdits = 0
+    /// The newest edit an Undo sent while it was on its way answers for (`undo()`).
+    @ObservationIgnored private var undoneEdits = 0
     /// How many edits the newest base left out, as the painter was last told.
     @ObservationIgnored private var leftOutEdits = 0
     /// Refine's changes run one after another (`enqueue`); a new photo makes the ones waiting moot.
@@ -437,6 +441,16 @@ final class CreateModel {
         colorCount = Double(initial.colorCount)
         detail = Double(initial.detail)
         smoothness = Double(initial.smoothness)
+        memoryWarnings = MemoryWarnings { [weak self] in self?.relieveMemory() }
+    }
+
+    /// The system's memory warnings, while the flow lives (`relieveMemory`).
+    @ObservationIgnored private var memoryWarnings: MemoryWarnings?
+
+    /// Memory is short: in its turn, the edit trail keeps fewer of the templates it laid
+    /// (`EditTrail.relieve(to:)`); what shows is the same, and an Undo far back lays a longer stretch.
+    func relieveMemory() {
+        enqueue { [self] in trail?.relieve() }
     }
 
     var settings: GenerationSettings {
@@ -753,7 +767,7 @@ final class CreateModel {
             kept = nil
         } else if own.edits.isEmpty {
             kept = EditTrail.Kept(base: template, edits: [], made: [], template: template, editor: own.editorVersion)
-        } else if let trail, trail.made.count == own.edits.count, trail.editor == own.editorVersion,
+        } else if let trail, trail.made.count == own.edits.count, TemplateEditor.sameRules(trail.editor, own.editorVersion),
                   trail.base.width == template.width, trail.base.height == template.height {
             kept = EditTrail.Kept(base: trail.base, edits: own.edits, made: trail.made, template: template, editor: trail.editor)
         } else {
@@ -1443,7 +1457,7 @@ final class CreateModel {
     func edit(_ edit: TemplateEditor.Edit) -> Int {
         sentEdits += 1
         let serial = sentEdits
-        enqueue { [self] in await lay(edit, serial: serial, tapped: false) }
+        enqueue { [self] in await keeping(serial) { await lay(edit, serial: serial, tapped: false) } }
         return serial
     }
 
@@ -1454,7 +1468,7 @@ final class CreateModel {
     func fill(at point: SIMD2<Float>, color: SIMD3<Float>) -> Int {
         sentEdits += 1
         let serial = sentEdits
-        enqueue { [self] in await lay(.fill(at: point, color: color), serial: serial, tapped: true) }
+        enqueue { [self] in await keeping(serial) { await lay(.fill(at: point, color: color), serial: serial, tapped: true) } }
         return serial
     }
 
@@ -1472,7 +1486,9 @@ final class CreateModel {
         enqueue { [self] in
             var again = false
             if picking, case .paintArea(let last, _)? = refinements.edits.last { again = last == point }
-            await lay(.paintArea(at: point, color: color), serial: serial, tapped: false, placement: again ? .inPlaceOfLast : .last)
+            await keeping(serial) {
+                await lay(.paintArea(at: point, color: color), serial: serial, tapped: false, placement: again ? .inPlaceOfLast : .last)
+            }
         }
         return serial
     }
@@ -1532,11 +1548,23 @@ final class CreateModel {
         }
     }
 
-    /// Takes back the newest change, in its turn.
+    /// Runs the turn of the edit numbered `serial`, noting whether it changed the refinements.
+    private func keeping(_ serial: Int, _ turn: () async -> Void) async {
+        let changes = history.changes
+        await turn()
+        if history.changes != changes { keptEdits = max(keptEdits, serial) }
+    }
+
+    /// Takes back the newest change, in its turn. Pressed while an edit is on its way (Refine's
+    /// Undo is on for one), it is that edit's Undo: when the edit lands as nothing (a line
+    /// declined, a rub that found no line), nothing is taken back, not the change before it.
     func undo() {
         historySteps += 1
+        let awaited = handledEdits < sentEdits && undoneEdits < sentEdits ? sentEdits : nil
+        if let awaited { undoneEdits = awaited }
         enqueue { [self] in
             defer { historySteps = max(0, historySteps - 1) }
+            if let awaited, keptEdits < awaited { return }
             guard let previous = history.undo.popLast() else { return }
             history.redo.append(refinements)
             await settle(on: previous)
@@ -1642,6 +1670,8 @@ final class CreateModel {
         tooSmallNotes = TooSmallNotes()
         sentEdits = 0
         handledEdits = 0
+        keptEdits = 0
+        undoneEdits = 0
         leftOutEdits = 0
         settledEdits = 0
         closedShape = nil

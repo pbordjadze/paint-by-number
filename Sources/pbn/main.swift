@@ -127,7 +127,7 @@
 //       they were (`identicalRegions`). edits.json may instead be a painting's refinements.json
 //       (an object with "edits"): its edits are laid by the rules of the editor that began them,
 //       its "editorVersion" (0 when it has edits and none), as the app lays them again; --editor N
-//       lays them by editor N's (TemplateEditor.openSliverVersion), and without either, this
+//       lays them by editor N's (TemplateEditor.Rules), and without either, this
 //       build's
 //   pbn refine <photo> <gestures.json> --out <dir> [--template t.pbnt | --blank | --edges map.pgm [--lines drawing.pgm]]
 //       [--no-steps] [--editor N] [generate options]

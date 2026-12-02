@@ -729,6 +729,40 @@ struct CreateModelTests {
         model.cancelAll()
     }
 
+    /// An Undo pressed while an edit is on its way is that edit's: when the edit makes nothing (a
+    /// rub over no line), the change before it stays; when it makes something, it is taken back.
+    @Test func anUndoForAnEditThatMakesNothingTakesNothingBack() async throws {
+        let model = CreateModel()
+        model.load(sample: try #require(Sample.named("red-fox")))
+        try await waitUntil { model.isFinal }
+        let before = try #require(model.preview?.template)
+        model.beginRefining()
+        try await waitForEdits(model, model.edit(line(in: before)))
+        let first = model.refinements.edits
+        try #require(first.count == 1)
+
+        _ = model.edit(.erase(path: [SIMD2(0.5, 0.5)], radius: 0.01))
+        model.undo()
+        await model.editsLaid()
+        #expect(model.refinements.edits == first)
+
+        // A second Undo, sent after the first, takes back the line as usual.
+        model.undo()
+        await model.editsLaid()
+        #expect(model.refinements.edits.isEmpty)
+
+        // An edit that makes something, undone on its way, is taken back alone.
+        model.redo()
+        await model.editsLaid()
+        try #require(model.refinements.edits == first)
+        let w = Float(before.width), h = Float(before.height)
+        _ = model.edit(.draw(points: [SIMD2(0.2 * w, 0.2 * h), SIMD2(0.3 * w, 0.25 * h)]))
+        model.undo()
+        await model.editsLaid()
+        #expect(model.refinements.edits == first)
+        model.cancelAll()
+    }
+
     /// A tap of Fill makes the shape under it an area, and a tap in that area takes the fill out
     /// again: the template is the one it was.
     @Test func aTapInAFilledAreaClearsTheFill() async throws {

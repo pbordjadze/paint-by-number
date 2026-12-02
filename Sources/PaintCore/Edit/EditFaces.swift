@@ -161,16 +161,17 @@ extension EditWork {
                 // into the car), or a piece the line drew none of, closed by a stroke it met (that
                 // lens's arc, met by a later line across the body). Any other thin piece is cut: a
                 // stripe a Cell Edge divides, a strip a line closes off, a stem drawn whole.
-                // An open line's piece too, where its number would be a detail area's: a band
-                // between near-parallel lines, its number too small to see at the picture's size
-                // (editor version 9; a list an earlier editor began cuts it). A closed draw's own
+                // An open line's piece too, where its number would be a detail area's, for a list
+                // editor 9 began alone (`TemplateEditor.Rules.declinesOpenSlivers`): a band between
+                // near-parallel lines, left with the area it came from; every other editor cuts it
+                // as a detail area, since the line left inside that area let a fill flood it. A closed draw's own
                 // shape keeps it (a Shape, a dot), as does a reshape's, and an area already a
                 // detail area (a shape the painter filled) is divided as it always was.
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
                 if let plan = pieces[i].plan {
                     let room = plan.labels.map(\.radius).max() ?? 0
-                    let faint = editor >= TemplateEditor.openSliverVersion && openDraw && !wasDetail
+                    let faint = TemplateEditor.Rules(editor: editor).declinesOpenSlivers && openDraw && !wasDetail
                         && room < LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
                     let judged = drawn == 0 || (closedDraw && drawn < outline.count) || faint
                     if judged, Self.isSliver(room: room, area2: pieces[i].area2, longSide: max(t.width, t.height)) {

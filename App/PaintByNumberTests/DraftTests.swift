@@ -95,6 +95,30 @@ struct DraftTests {
         #expect(store.kept(refinements: saved.refinements) == nil)
     }
 
+    /// A list begun below editor 8 is raised to 8 by its first line laid as drawn, and 7's and 8's
+    /// rules lay alike (`TemplateEditor.Rules`): the trail 7 laid is kept and taken up under 8. 8's
+    /// and 9's, and 9's and 10's, differ: such a trail is laid again.
+    @Test func aTrailIsKeptAndTakenUpByAnEditorWithTheSameRules() throws {
+        let store = store
+        var saved = draft()
+        saved.refinements.editorVersion = 8
+        let base = Fixtures.stripes()
+        let seven = EditTrail.Kept(base: base, edits: saved.refinements.edits, made: [true, false, true], template: base, editor: 7)
+        try store.write(saved, photo: try photo(), kept: seven)
+        let read = try #require(store.kept(refinements: saved.refinements))
+        #expect(read.base == base && read.made == seven.made && read.template == base)
+        #expect(EditTrail(base: base, edits: saved.refinements.edits, resuming: seven, editor: 8)?.template == base)
+
+        for (laid, recorded) in [(8, 9), (9, 10)] {
+            saved.refinements.editorVersion = recorded
+            let other = EditTrail.Kept(
+                base: base, edits: saved.refinements.edits, made: [true, false, true], template: base, editor: laid)
+            try store.write(saved, photo: nil, kept: other)
+            #expect(store.kept(refinements: saved.refinements) == nil)
+            #expect(EditTrail(base: base, edits: saved.refinements.edits, resuming: other, editor: recorded) == nil)
+        }
+    }
+
     @Test func roundTripsItsSettingsRefinementsAndPhoto() throws {
         let store = store
         let saved = draft()

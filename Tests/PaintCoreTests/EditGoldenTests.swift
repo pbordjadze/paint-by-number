@@ -41,11 +41,12 @@ struct EditGoldenTests {
     /// (`EditPaintTests.aDrawAsDrawnStaysStraightBesideAJunction` pins the new flag). 9's is 8's:
     /// no open draw of the fixture closes a sliver with room only for a detail number, and its fill
     /// takes the same paint either way (`BlankTemplateTests`' `aBandAnOpenLineClosesWith…` and
-    /// `aFillMatchesAPaintWithinTheLinesTolerance` pin those).
+    /// `aFillMatchesAPaintWithinTheLinesTolerance` pin those). 10's is 9's: the open line's sliver
+    /// rule it retired declines nothing of the fixture (`BlankTemplateTests.aListLaysByTheRulesOfItsEditor`).
     static let pins: [Int: UInt64] = [
         1: 0x609c_c372_67f9_af85, 2: 0x609c_c372_67f9_af85, 3: 0x609c_c372_67f9_af85, 4: 0x609c_c372_67f9_af85,
         5: 0x609c_c372_67f9_af85, 6: 0xfc89_3354_b530_d48d, 7: 0xfc89_3354_b530_d48d, 8: 0xfc89_3354_b530_d48d,
-        9: 0xfc89_3354_b530_d48d,
+        9: 0xfc89_3354_b530_d48d, 10: 0xfc89_3354_b530_d48d,
     ]
 
     /// The kinds of edit, one per case of `TemplateEditor.Edit`.

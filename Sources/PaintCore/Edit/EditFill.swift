@@ -7,7 +7,7 @@ extension EditWork {
     /// never runs into the background. Its regions become one (any ink between them stays as
     /// strokes), painted the paint nearest `color` within the tolerance a drawn line's piece takes
     /// a paint by (`TemplateEditor.paintTolerance`: `color` is the photo's there, as a line's
-    /// pieces' are; editor version 9. Before, and still for a list an earlier editor began, a
+    /// pieces' are; editor version 9 on (`TemplateEditor.Rules`). Before, and still for a list an earlier editor began, a
     /// just-noticeable difference, which filled the palette with twins of its paints), else a new
     /// paint added last (no other number changes), and it is a detail area, kept whatever its
     /// size, numbered down to the detail floor, as a fill has always made it. A paint it
@@ -40,7 +40,7 @@ extension EditWork {
         members.sort()
 
         let used = livePaints
-        let tolerance = editor >= TemplateEditor.openSliverVersion ? TemplateEditor.paintTolerance(t.palette) : SegmentationParameters.jnd
+        let tolerance = TemplateEditor.Rules(editor: editor).fillsWithinPaintTolerance ? TemplateEditor.paintTolerance(t.palette) : SegmentationParameters.jnd
         let color = UInt32(paint(matching: color, within: tolerance))
         let keep = members.contains(tapped) ? tapped : members[0]
         if members.count > 1 {
