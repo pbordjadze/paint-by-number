@@ -82,6 +82,33 @@ nonisolated struct RefineHistory: Equatable, Sendable {
     }
 }
 
+/// When Refine says "too small for a number" (`RefineNote.Kind.tooSmall`): the first time, and
+/// again only after a quiet spell, `quietTime` and more than `quietEdits` edits since the last
+/// shape too small. Every time read as nagging to a painter inking detail, who closes slivers line
+/// after line (a tester's first long refine, November 27); once a session left 196 of 197 such
+/// lines unexplained in a replayed tracing of a whole painting (December 2). Time
+/// alone would say it again to a painter who paused to look and drew one more; edits alone, to
+/// one inking fast.
+nonisolated struct TooSmallNotes: Sendable {
+    static let quietTime: Duration = .seconds(30)
+    static let quietEdits = 3
+
+    /// Edits made so far.
+    private var count = 0
+    /// The last edit that left a shape too small: when, and how many edits were made by then.
+    private var last: (at: ContinuousClock.Instant, count: Int)?
+
+    /// An edit was made at `now`; `tooSmall`, whether it left a shape too small for a number.
+    /// Whether to say so.
+    mutating func made(tooSmall: Bool, at now: ContinuousClock.Instant) -> Bool {
+        count += 1
+        guard tooSmall else { return false }
+        defer { last = (now, count) }
+        guard let last else { return true }
+        return now - last.at >= Self.quietTime && count - last.count > Self.quietEdits
+    }
+}
+
 /// What Refine tells the painter, in a toast (`RefineNoteToast`) that VoiceOver announces
 /// (`CreateModel.say`): an edit that could not be made, a shape too small for a number, edits that
 /// no longer fit a template made again.

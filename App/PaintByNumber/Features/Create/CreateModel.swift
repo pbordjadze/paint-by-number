@@ -180,10 +180,9 @@ final class CreateModel {
     private(set) var settledEdits = 0
     /// What Refine tells the painter: an edit that could not be made, edits that no longer fit.
     private(set) var note: RefineNote?
-    /// "Too small for a number" was said once already: a painter inking detail closes slivers
-    /// line after line, and the note every time read as nagging (a tester's first long refine,
-    /// November 27). The line stays either way; the note only explains it.
-    @ObservationIgnored private var toldTooSmall = false
+    /// When "Too small for a number" is said again (`TooSmallNotes`): a painter inking detail
+    /// closes slivers line after line. The line stays either way; the note only explains it.
+    @ObservationIgnored private var tooSmallNotes = TooSmallNotes()
     /// The edits ✎ Change brought back were said to be back (`beginRefining`).
     @ObservationIgnored private var toldRestored = false
     /// The last line that closed off an area of its own, for Refine's sparkles.
@@ -1617,7 +1616,7 @@ final class CreateModel {
         history = RefineHistory()
         openingHistory = RefineHistory()
         historySteps = 0
-        toldTooSmall = false
+        tooSmallNotes = TooSmallNotes()
         sentEdits = 0
         handledEdits = 0
         leftOutEdits = 0
@@ -1807,10 +1806,7 @@ final class CreateModel {
                         \(now.regions.count) and \(now.palette.count) after
                         """)
                 }
-                if tooSmall, !toldTooSmall {
-                    toldTooSmall = true
-                    say(.tooSmall)
-                }
+                if tooSmallNotes.made(tooSmall: tooSmall, at: .now) { say(.tooSmall) }
                 if TemplateEditor.isRecolor(laid.edit), laid.trail.template.palette.count < current.template.palette.count {
                     say(.alike)
                 }
@@ -2022,11 +2018,12 @@ final class CreateModel {
         guard !isDraft else {
             return Shown(preview: try makePreview(base, settings: settings, refinements: refinements, isDraft: true, style: style))
         }
-        if let kept, let resumed = EditTrail(base: base, edits: refinements.edits, resuming: kept) {
+        if let kept, let resumed = EditTrail(base: base, edits: refinements.edits, resuming: kept, editor: refinements.editorVersion) {
             let preview = try makePreview(resumed.template, settings: settings, refinements: refinements, isDraft: false, style: style)
             return Shown(preview: preview, trail: resumed, replay: resumed.replayed)
         }
-        var trail = EditTrail(base: base)
+        // By the rules of the editor the edits recorded: a painting refined before lays as it was.
+        var trail = EditTrail(base: base, editor: refinements.editorVersion)
         let replay = try trail.move(to: refinements.edits, cancel: .task)
         try Task.checkCancellation()
         let preview = try makePreview(trail.template, settings: settings, refinements: refinements, isDraft: false, style: style)
@@ -2088,7 +2085,7 @@ final class CreateModel {
     ) async throws -> Laid {
         var trail = trail
         try trail.move(to: edits, cancel: .task)
-        let edit = photo.map { TemplateEditor.painted(edit, on: trail.template, photo: $0) } ?? edit
+        let edit = photo.map { TemplateEditor.painted(edit, on: trail.template, photo: $0, editor: trail.editor) } ?? edit
         let verdict = trail.add(edit)
         guard verdict.isMade else { return Laid(edit: edit, trail: trail, verdict: verdict, preview: nil) }
         try Task.checkCancellation()

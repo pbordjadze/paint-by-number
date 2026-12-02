@@ -954,7 +954,7 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   was the ink's width and Snap on or off was the same, painting-company row 175; until November 3
   a free tip, a corner, the picture's edge or a stroke past a wall's corner kept many a newcomer's
   shape open, `tools/refine_from_scratch.py`, which also replays that QA with `--qa`; and the
-  editor closes a shape drawn in pieces however they lie, `TemplateEditor.version` 3, and a strip between two lines drawn from one shape to another, 4, and leaves a sliver that ink there before bounds in part uncut, 5; never onto writing, which the editor never
+  editor closes a shape drawn in pieces however they lie, `TemplateEditor.version` 3, and a strip between two lines drawn from one shape to another, 4, and leaves a sliver that ink there before bounds in part uncut, 5, and an open line's band with room only for a detail area's number, 9; never onto writing, which the editor never
   joins a line to: `RefineGestures.drawingLines(of:writing:)`, `LineArtDrawing.Line.isWriting`), Shapes draws a straight line, a rectangle, an oval, a curve (two
   drags: its ends, then its bend), a hexagon or a star (`RefineShape`, `ShapePath`); the Eraser
   rubs out what it touches (a tap, a dab), the Line Eraser rubs too and a tap takes a line from
@@ -1182,7 +1182,8 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     (`RefineNote`, `RefineNoteToast`, announced to VoiceOver by `CreateModel.say`, gone after
     `CreateModel.noteDuration`). A shape a line closed with no room for a number is not cut off but
     its line stays, and the toast says that, only when the line cut nothing off (the slivers a
-    line closes crossing ink beside a junction are silent: `EditTrail.Verdict.made`). An edit
+    line closes crossing ink beside a junction are silent: `EditTrail.Verdict.made`), the first
+    time and again only after a quiet spell (`TooSmallNotes`). An edit
     with nothing to change (an eraser over bare paper) is silent.
   - `TemplateRefinements` are the painter's changes: the `edits`, and the generator's inputs
     (importance, the edge maps' gain, `LineArtInput.writing`, and `lines`, the lines drawn and

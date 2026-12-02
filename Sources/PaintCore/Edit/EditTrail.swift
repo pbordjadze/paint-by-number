@@ -23,6 +23,10 @@ import Foundation
 public struct EditTrail: Sendable {
     /// The template as the generator made it: the ground of every edit.
     public let base: Template
+    /// The editor version whose rules lay the edits: the one their list recorded (the app's
+    /// `TemplateRefinements.editorVersion`), so a list begun with an earlier editor, and the
+    /// edits added to it, lay as it was made (`TemplateEditor.openSliverVersion`).
+    public let editor: Int
     /// The edits laid so far, in order, as the list that was asked for gives them.
     public private(set) var edits: [TemplateEditor.Edit] = []
     /// `base` with `edits` laid.
@@ -41,8 +45,9 @@ public struct EditTrail: Sendable {
     /// The templates kept besides the base and the newest (the tests' check of the bound).
     var snapshotCount: Int { earlier.count }
 
-    public init(base: Template) {
+    public init(base: Template, editor: Int = TemplateEditor.version) {
         self.base = base
+        self.editor = editor
         template = base
     }
 
@@ -70,9 +75,10 @@ public struct EditTrail: Sendable {
     /// to it, as the same photo, settings and inputs make it) and its edits are `edits`. Nil
     /// otherwise (the base was made differently, the edits changed), when the edits are laid
     /// again (`move(to:)`). Its templates before the newest are not kept.
-    public init?(base: Template, edits: [TemplateEditor.Edit], resuming kept: Kept) {
+    public init?(base: Template, edits: [TemplateEditor.Edit], resuming kept: Kept, editor: Int = TemplateEditor.version) {
         guard kept.made.count == kept.edits.count, kept.edits == edits, kept.base == base else { return nil }
         self.base = base
+        self.editor = editor
         self.edits = edits
         made = kept.made
         template = kept.template
@@ -141,7 +147,7 @@ public struct EditTrail: Sendable {
     /// `add(_:)`, with what the editor reported of the edit (`Laid`).
     @discardableResult
     public mutating func lay(_ edit: TemplateEditor.Edit) -> Laid {
-        let (next, laid) = Self.lay(edit, on: template, after: recolors(before: edits.count))
+        let (next, laid) = Self.lay(edit, on: template, after: recolors(before: edits.count), editor: editor)
         guard laid.verdict.isMade else { return laid }
         if !edits.isEmpty { earlier[edits.count] = template }
         edits.append(edit)
@@ -168,12 +174,12 @@ public struct EditTrail: Sendable {
             if position > 0 { kept[position] = current }
             let recolors = target.indices.prefix(position)
                 .filter { made[$0] && TemplateEditor.isRecolor(target[$0]) }.map { target[$0] }
-            var (next, laid) = Self.lay(target[position], on: current, after: recolors)
+            var (next, laid) = Self.lay(target[position], on: current, after: recolors, editor: editor)
             // An eraser's rub laid again finding no line under it, on a base made again, takes
             // the line it was made on, a little way off now (`TemplateEditor.reanchored`). The
             // list keeps the edit as made, so the base it was made on lays it as it was.
             if laid.verdict == .nothing, let moved = TemplateEditor.reanchored(target[position], on: current) {
-                (next, laid) = Self.lay(moved, on: current, after: recolors)
+                (next, laid) = Self.lay(moved, on: current, after: recolors, editor: editor)
             }
             made.append(laid.verdict.isMade)
             switch laid.verdict {
@@ -210,10 +216,10 @@ public struct EditTrail: Sendable {
     /// The one laying of an edit of a list: its colors brought through `recolors`, the looks and
     /// repaints made before it, and laid by the editor on `template`.
     private static func lay(
-        _ edit: TemplateEditor.Edit, on template: Template, after recolors: [TemplateEditor.Edit]
+        _ edit: TemplateEditor.Edit, on template: Template, after recolors: [TemplateEditor.Edit], editor: Int
     ) -> (Template, Laid) {
         do {
-            let (next, outcome) = try TemplateEditor.apply(TemplateEditor.recolored(edit, by: recolors), to: template)
+            let (next, outcome) = try TemplateEditor.apply(TemplateEditor.recolored(edit, by: recolors), to: template, editor: editor)
             if let declined = outcome.declined { return (template, Laid(verdict: .declined(declined.reason), outcome: outcome)) }
             guard outcome.changed else { return (template, Laid(verdict: .nothing, outcome: outcome)) }
             var tooSmall = !outcome.tooSmall.isEmpty && outcome.regionsSplit == 0
@@ -221,7 +227,8 @@ public struct EditTrail: Sendable {
             // nudge it no longer takes would have spared: no shape the painter meant.
             if tooSmall, case .draw(let points, let closed, let paints?, true) = edit,
                let (_, nudged) = try? TemplateEditor.apply(
-                   TemplateEditor.recolored(.draw(points: points, closed: closed, paints: paints), by: recolors), to: template),
+                   TemplateEditor.recolored(.draw(points: points, closed: closed, paints: paints), by: recolors), to: template,
+                   editor: editor),
                nudged.declined == nil, nudged.tooSmall.isEmpty {
                 tooSmall = false
             }

@@ -110,4 +110,28 @@ struct RefineEditsTests {
         #expect(RefineNote(kind: .left(3)).text.hasPrefix("3 edits no longer fit"))
         #expect(RefineNote(kind: .tooSmall) != RefineNote(kind: .tooSmall), "Two notes are one note")
     }
+
+    /// "Too small for a number" is said the first time, not again while shapes too small keep
+    /// coming, and again after a quiet spell: both its time and more than its edits without one.
+    @Test func tooSmallIsSaidAgainAfterAQuietSpell() {
+        var notes = TooSmallNotes()
+        let start = ContinuousClock.now
+        #expect(!notes.made(tooSmall: false, at: start))
+        #expect(notes.made(tooSmall: true, at: start))
+        #expect(!notes.made(tooSmall: true, at: start + .seconds(2)), "Said again at once")
+        // Long after, but the very next edit: a painter who paused to look.
+        #expect(!notes.made(tooSmall: true, at: start + .seconds(60)), "Said again after one edit")
+        // Many edits quickly: a painter inking fast.
+        var now = start + .seconds(60)
+        for _ in 0..<TooSmallNotes.quietEdits + 2 {
+            now += .seconds(1)
+            #expect(!notes.made(tooSmall: false, at: now))
+        }
+        #expect(!notes.made(tooSmall: true, at: now), "Said again within its quiet time")
+        // A quiet spell: more than `quietEdits` edits and `quietTime` with no shape too small.
+        for k in 1...TooSmallNotes.quietEdits + 1 {
+            #expect(!notes.made(tooSmall: false, at: now + .seconds(Double(k))))
+        }
+        #expect(notes.made(tooSmall: true, at: now + TooSmallNotes.quietTime + .seconds(5)))
+    }
 }

@@ -60,9 +60,12 @@ extension EditWork {
     /// car's body above it: it has room for a number, but nobody sees it at the size the picture
     /// is drawn at, let alone paints it apart, and the painting couldn't be finished without
     /// finding it (QA, November 5). `splitRegion` asks only of a closed draw's pieces that ink
-    /// there before bounds in part, and of pieces the line drew none of; such a piece is not cut
-    /// off: the shape beside it keeps it, then and when a later line meets the ink round it. A
-    /// small round shape (an eye's highlight) is no sliver.
+    /// there before bounds in part, of pieces the line drew none of, and of an open drawn line's
+    /// pieces with room only for a detail area's number (a band between a frame's parallel lines
+    /// a few units apart, numbered at 2 to 3 points on screen: a replayed tracing of a whole
+    /// painting, December 2, left half its areas such bands); such a piece is not cut off: the
+    /// shape beside it keeps it, then and when a later line meets the ink round it, and the line
+    /// stays as ink. A small round shape (an eye's highlight) is no sliver.
     static func isSliver(room: Float, area2: Int64, longSide: Int) -> Bool {
         guard room < Float(longSide) / Self.sliverWidths else { return false }
         let unit = Double(Lattice.unit)
@@ -158,12 +161,20 @@ extension EditWork {
                 // into the car), or a piece the line drew none of, closed by a stroke it met (that
                 // lens's arc, met by a later line across the body). Any other thin piece is cut: a
                 // stripe a Cell Edge divides, a strip a line closes off, a stem drawn whole.
+                // An open line's piece too, where its number would be a detail area's: a band
+                // between near-parallel lines, its number too small to see at the picture's size
+                // (editor version 9; a list an earlier editor began cuts it). A closed draw's own
+                // shape keeps it (a Shape, a dot).
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
-                let judged = drawn == 0 || (closedDraw && drawn < outline.count)
-                if judged, let plan = pieces[i].plan,
-                   Self.isSliver(room: plan.labels.map(\.radius).max() ?? 0, area2: pieces[i].area2, longSide: max(t.width, t.height)) {
-                    pieces[i].plan = nil
+                if let plan = pieces[i].plan {
+                    let room = plan.labels.map(\.radius).max() ?? 0
+                    let faint = editor >= TemplateEditor.openSliverVersion && !closedDraw && !splitting
+                        && room < LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
+                    let judged = drawn == 0 || (closedDraw && drawn < outline.count) || faint
+                    if judged, Self.isSliver(room: room, area2: pieces[i].area2, longSide: max(t.width, t.height)) {
+                        pieces[i].plan = nil
+                    }
                 }
             }
             let failing = pieces.filter { $0.plan == nil }
