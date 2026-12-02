@@ -115,23 +115,35 @@ struct RefineEditsTests {
     /// coming, and again after a quiet spell: both its time and more than its edits without one.
     @Test func tooSmallIsSaidAgainAfterAQuietSpell() {
         var notes = TooSmallNotes()
+        // `#expect` can't take a mutating call: each answer is taken first.
+        func said(_ tooSmall: Bool, at now: ContinuousClock.Instant) -> Bool {
+            notes.made(tooSmall: tooSmall, at: now)
+        }
         let start = ContinuousClock.now
-        #expect(!notes.made(tooSmall: false, at: start))
-        #expect(notes.made(tooSmall: true, at: start))
-        #expect(!notes.made(tooSmall: true, at: start + .seconds(2)), "Said again at once")
+        var answer = said(false, at: start)
+        #expect(!answer)
+        answer = said(true, at: start)
+        #expect(answer)
+        answer = said(true, at: start + .seconds(2))
+        #expect(!answer, "Said again at once")
         // Long after, but the very next edit: a painter who paused to look.
-        #expect(!notes.made(tooSmall: true, at: start + .seconds(60)), "Said again after one edit")
+        answer = said(true, at: start + .seconds(60))
+        #expect(!answer, "Said again after one edit")
         // Many edits quickly: a painter inking fast.
         var now = start + .seconds(60)
         for _ in 0..<TooSmallNotes.quietEdits + 2 {
             now += .seconds(1)
-            #expect(!notes.made(tooSmall: false, at: now))
+            answer = said(false, at: now)
+            #expect(!answer)
         }
-        #expect(!notes.made(tooSmall: true, at: now), "Said again within its quiet time")
+        answer = said(true, at: now)
+        #expect(!answer, "Said again within its quiet time")
         // A quiet spell: more than `quietEdits` edits and `quietTime` with no shape too small.
         for k in 1...TooSmallNotes.quietEdits + 1 {
-            #expect(!notes.made(tooSmall: false, at: now + .seconds(Double(k))))
+            answer = said(false, at: now + .seconds(Double(k)))
+            #expect(!answer)
         }
-        #expect(notes.made(tooSmall: true, at: now + TooSmallNotes.quietTime + .seconds(5)))
+        answer = said(true, at: now + TooSmallNotes.quietTime + .seconds(5))
+        #expect(answer)
     }
 }
