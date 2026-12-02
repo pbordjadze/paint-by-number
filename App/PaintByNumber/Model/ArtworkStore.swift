@@ -161,9 +161,10 @@ nonisolated struct ArtworkStore: Sendable {
     /// (`replaceContents`) so the next ✎ Change opens with nothing made or laid again
     /// (`CreateModel.load(artwork:…)`): the base its edits were laid on and which of them changed
     /// it (the template is the painting's own). Never what makes the painting: missing, damaged,
-    /// of another editor or of another template (any other new template leaves it behind, and
-    /// an older app carrying it into a template it made is caught by `templateDigest`), the base
-    /// is made again and the edits laid, as before trails were kept.
+    /// of another editor, of other edits or of another template (any other new template leaves it
+    /// behind, and an older app carrying it into a template or edits it saved is caught by
+    /// `templateDigest` and `editsDigest`), the base is made again and the edits laid, as before
+    /// trails were kept.
     nonisolated struct KeptTrail: Sendable {
         let base: Template
         let made: [Bool]
@@ -190,6 +191,21 @@ nonisolated struct ArtworkStore: Sendable {
             var rules: Int
             /// `digest(of:)` of the template they made: the trail is that template's alone.
             var templateDigest: String
+            /// `digest(of:)` of the base's encoding, as `trail-base.pbnt` holds it decompressed.
+            var baseDigest: String
+            /// `digest(of:)` of the edits they are (`editsEncoding`): the trail is those edits' alone.
+            var editsDigest: String
+        }
+
+        /// The most `trail.json` may hold for `edits` edits: its digests and numbers, and at most
+        /// six bytes an edit (`false,`).
+        static func maximumRecordBytes(edits: Int) -> Int { 4096 + 6 * edits }
+
+        /// The edits as one encoding, the same for the same edits (keys sorted), for their digest.
+        static func editsEncoding(_ edits: [TemplateEditor.Edit]) throws -> Data {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .sortedKeys
+            return try encoder.encode(edits)
         }
 
         /// A digest of `encoded` (a template's `encoded()`): FNV-1a, 64 bits, in hex.
@@ -210,16 +226,21 @@ nonisolated struct ArtworkStore: Sendable {
         let edits = refinements.edits.count
         guard edits > 0, fm.fileExists(atPath: url(KeptTrail.File.record, of: id).path) else { return nil }
         do {
-            let record = try JSONDecoder().decode(KeptTrail.Record.self, from: Data(contentsOf: url(KeptTrail.File.record, of: id)))
+            let recordURL = url(KeptTrail.File.record, of: id)
+            let size = try fm.attributesOfItem(atPath: recordURL.path)[.size] as? Int ?? .max
+            guard size <= KeptTrail.maximumRecordBytes(edits: edits) else { return nil }
+            let record = try JSONDecoder().decode(KeptTrail.Record.self, from: Data(contentsOf: recordURL))
             guard record.editor == TemplateEditor.version, record.rules == refinements.editorVersion,
-                  record.made.count == edits
+                  record.made.count == edits,
+                  try KeptTrail.digest(of: KeptTrail.editsEncoding(refinements.edits)) == record.editsDigest
             else { return nil }
             let template = try Self.lzfseDecoded(
                 Data(contentsOf: url(.template, of: id), options: .mappedIfSafe), maximumBytes: Self.maximumTemplateBytes)
             guard KeptTrail.digest(of: template) == record.templateDigest else { return nil }
-            let base = try Template(encoded: Self.lzfseDecoded(
-                Data(contentsOf: url(KeptTrail.File.base, of: id), options: .mappedIfSafe), maximumBytes: Self.maximumTemplateBytes))
-            return KeptTrail(base: base, made: record.made, editor: record.rules)
+            let encodedBase = try Self.lzfseDecoded(
+                Data(contentsOf: url(KeptTrail.File.base, of: id), options: .mappedIfSafe), maximumBytes: Self.maximumTemplateBytes)
+            guard KeptTrail.digest(of: encodedBase) == record.baseDigest else { return nil }
+            return KeptTrail(base: try Template(encoded: encodedBase), made: record.made, editor: record.rules)
         } catch {
             Log.library.error("The kept trail of \(id.uuidString, privacy: .public) can't be read; its edits will be laid again: \(String(describing: error), privacy: .public)")
             return nil
@@ -234,10 +255,12 @@ nonisolated struct ArtworkStore: Sendable {
               trail.template == template
         else { return }
         do {
+            let encodedBase = trail.base.encoded()
             let record = KeptTrail.Record(
                 made: trail.made, editor: TemplateEditor.version, rules: trail.editor,
-                templateDigest: KeptTrail.digest(of: template.encoded()))
-            let base = try (trail.base.encoded() as NSData).compressed(using: .lzfse) as Data
+                templateDigest: KeptTrail.digest(of: template.encoded()), baseDigest: KeptTrail.digest(of: encodedBase),
+                editsDigest: KeptTrail.digest(of: try KeptTrail.editsEncoding(trail.edits)))
+            let base = try (encodedBase as NSData).compressed(using: .lzfse) as Data
             try base.write(to: dir.appending(path: KeptTrail.File.base.rawValue), options: .atomic)
             try JSONEncoder().encode(record).write(to: dir.appending(path: KeptTrail.File.record.rawValue), options: .atomic)
         } catch {

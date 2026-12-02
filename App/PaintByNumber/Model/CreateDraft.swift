@@ -124,8 +124,11 @@ nonisolated struct DraftStore: Sendable {
         return data
     }
 
-    /// The trail kept beside the draft's `edits`, nil when there is none or it can't be read.
-    func kept(edits: [TemplateEditor.Edit]) -> EditTrail.Kept? {
+    /// The trail kept beside the draft's `refinements`, nil when there is none or it can't be
+    /// read. It was laid by the rules of the editor version they record (`write` keeps no other),
+    /// so a draft begun with an earlier editor is taken up again as it was, not laid again.
+    func kept(refinements: TemplateRefinements) -> EditTrail.Kept? {
+        let edits = refinements.edits
         guard fm.fileExists(atPath: url(KeptFile.made).path) else { return nil }
         do {
             let made = try JSONDecoder().decode([Bool].self, from: Data(contentsOf: url(KeptFile.made)))
@@ -134,7 +137,8 @@ nonisolated struct DraftStore: Sendable {
                 let compressed = try Data(contentsOf: url(file), options: .mappedIfSafe)
                 return try Template(encoded: ArtworkStore.lzfseDecoded(compressed, maximumBytes: ArtworkStore.maximumTemplateBytes))
             }
-            return EditTrail.Kept(base: try template(.base), edits: edits, made: made, template: try template(.laid))
+            return EditTrail.Kept(
+                base: try template(.base), edits: edits, made: made, template: try template(.laid), editor: refinements.editorVersion)
         } catch {
             Log.create.error("The draft's kept trail can't be read; its edits will be laid again: \(String(describing: error), privacy: .public)")
             return nil
@@ -167,7 +171,7 @@ nonisolated struct DraftStore: Sendable {
                 guard fm.fileExists(atPath: url(.source).path) else { throw StoreError.missingPhoto }
                 try fm.copyItem(at: url(.source), to: stored)
             }
-            if let kept, kept.edits == draft.refinements.edits {
+            if let kept, kept.edits == draft.refinements.edits, kept.editor == draft.refinements.editorVersion {
                 do {
                     for (file, template) in [(KeptFile.base, kept.base), (.laid, kept.template)] {
                         let compressed = try (template.encoded() as NSData).compressed(using: .lzfse) as Data

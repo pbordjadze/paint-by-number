@@ -753,7 +753,8 @@ final class CreateModel {
             kept = nil
         } else if own.edits.isEmpty {
             kept = EditTrail.Kept(base: template, edits: [], made: [], template: template, editor: own.editorVersion)
-        } else if let trail, trail.made.count == own.edits.count, trail.editor == own.editorVersion {
+        } else if let trail, trail.made.count == own.edits.count, trail.editor == own.editorVersion,
+                  trail.base.width == template.width, trail.base.height == template.height {
             kept = EditTrail.Kept(base: trail.base, edits: own.edits, made: trail.made, template: template, editor: trail.editor)
         } else {
             kept = nil
