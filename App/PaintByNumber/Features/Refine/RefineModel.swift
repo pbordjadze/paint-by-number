@@ -260,10 +260,10 @@ final class RefineModel {
     /// The Tool Guide or Try Painting covers the screen.
     var isCovered: Bool { guide != nil || trial != nil }
 
-    /// Start From is asked until the first edit, on a template with a photo to generate from,
-    /// and out of the way while a note shows.
+    /// Start From is asked until the first edit, on a template with a photo to generate from
+    /// (out of the way while a note shows at the top: `RefineStartChooser.atTop`).
     var showsStartFrom: Bool {
-        model.refinements.edits.isEmpty && submitted.isEmpty && model.hasLineArtInput && !model.isScratch && model.note == nil
+        model.refinements.edits.isEmpty && submitted.isEmpty && model.hasLineArtInput && !model.isScratch
     }
 
     // MARK: What shows until an edit lands
@@ -331,6 +331,18 @@ final class RefineModel {
             guard item.showsSwatch, case .fill(let at, let color) = item.edit else { return nil }
             return RefineFillLayer.Swatch(point: at / size, color: color)
         }
+    }
+
+    /// The cells a Bucket tap or a dropped swatch is pouring into, until the template has them:
+    /// outlined as a dragged swatch's cell is (`RefineHoverMark`), so a tap shows at once.
+    var pouring: [Int] {
+        guard let template = base?.template else { return [] }
+        var cells: [Int] = []
+        for item in submitted {
+            guard case .paintArea(let at, _) = item.edit, let cell = template.region(at: at), !cells.contains(cell) else { continue }
+            cells.append(cell)
+        }
+        return cells
     }
 
     /// The brush's strokes sent that the template on screen doesn't show yet, and the one under
@@ -640,7 +652,8 @@ final class RefineModel {
             // Another template may number its areas anew: the mark goes with the one it was on.
             if renumbered { tinyMarked = nil }
             tiny = RefineTinyAreas.find(in: preview.template)
-            if tinyShown >= tiny.count { tinyShown = -1 }
+            // The next tiny number is counted from the first again on another template.
+            if renumbered || tinyShown >= tiny.count { tinyShown = -1 }
             let landed = RefinePalette.landing(
                 currentPaint, from: before, to: preview.template.palette, repainted: repainted,
                 lastEdit: preview.refinements.edits.last)
@@ -819,6 +832,14 @@ final class RefineModel {
         model.redo()
     }
 
+    /// Whether Undo has something to take back: a change made, a curve waiting to be bent, or an
+    /// edit sent that hasn't landed yet (it lands first, then Undo takes it back, in their turn).
+    var canUndo: Bool { model.canUndo || curve != nil || !submitted.isEmpty }
+
+    /// Whether Redo has something to put back: never while an edit is on its way, which clears the
+    /// redo steps as it lands.
+    var canRedo: Bool { model.canRedo && submitted.isEmpty }
+
     /// A step of held fingers' undo or redo, once the last has landed and shows (a step that makes
     /// the template again, a text correction's, shows only once it's made); false when there's
     /// none left to take.
@@ -826,10 +847,10 @@ final class RefineModel {
         guard model.historySteps == 0, base?.id == model.preview?.id, model.preview?.refinements == model.refinements
         else { return true }
         if redo {
-            guard model.canRedo else { return false }
+            guard canRedo else { return false }
             self.redo()
         } else {
-            guard model.canUndo || curve != nil else { return false }
+            guard canUndo else { return false }
             undo()
         }
         return true

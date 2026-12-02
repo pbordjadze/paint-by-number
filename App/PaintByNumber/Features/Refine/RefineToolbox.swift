@@ -277,6 +277,8 @@ struct RefinePaletteBar: View {
         .hoverEffect(.highlight)
         .draggable(Self.payload(of: color))
         .accessibilityLabel(Text("New Paint"))
+        // Its color's name, so the new paints waiting are told apart.
+        .accessibilityValue(Text(ColorNameText.title(ColorName(oklab: color))))
         .accessibilityHint(Text(String(
             localized: "refine.palette.paint.hint", defaultValue: "Makes this the current paint.",
             comment: "Refine screen, the palette: VoiceOver hint of a paint's swatch, which makes it the paint the Bucket gives and Edit Paint changes")))
@@ -319,6 +321,9 @@ struct RefineSelectionBar: View {
                 Text(verbatim: "\(paint + 1)")
                     .font(.display(.headline))
                     .monospacedDigit()
+                    // Three digits in the circle at larger text, never "1…".
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(PaletteBar.numeralInk(template, paint))
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(PaletteBar.paint(template, paint)))

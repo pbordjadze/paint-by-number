@@ -144,7 +144,9 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
             case .merge: self = reason == .mergeStaysInOneArea ? .oneArea : .notMerged
             case .brush: self = .notPainted
             case .reshape(_, _, _, let target):
-                self = reason == .noLineNear ? (target == .edge ? .grabEdge : .grabLine) : .notReshaped
+                // A grab where lines meet is held there, as a grab off any line is: start elsewhere.
+                let grabbedNothing = reason == .noLineNear || reason == .lineHeldThere
+                self = grabbedNothing ? (target == .edge ? .grabEdge : .grabLine) : .notReshaped
             case .moveLabel: self = reason == .noNumberNear ? .grabNumber : .notMoved
             case .erase, .eraseLine: self = .notErased
             case .fill: self = .notFilled
@@ -217,9 +219,9 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
                    comment: "Refine screen toast: a shape the painter closed with a line has no room for a number, so it did not become an area of its own; the line stays")
         case .full:
             RefineGuidePage.named(
-                String(localized: "refine.note.full", defaultValue: "This painting has as many changes as Refine can keep.",
+                String(localized: "refine.note.full", defaultValue: "This painting has as many changes as Refine can keep. Undo a change to make room.",
                        comment: "Refine screen toast: the painting already has the most edits Refine keeps (2,000), so the painter's latest line, fill or color change was not made; nothing changed"),
-                String(localized: "refine.note.full.edit", defaultValue: "This painting has as many changes as Edit can keep.",
+                String(localized: "refine.note.full.edit", defaultValue: "This painting has as many changes as Edit can keep. Undo a change to make room.",
                        comment: "Edit screen toast (SideStore builds' name for Refine): the painting already has the most edits Edit keeps (2,000), so the painter's latest line, fill or color change was not made; nothing changed"))
         case .left(let count):
             String(localized: "refine.note.left", defaultValue: "\(count) edits no longer fit the new drawing and were left out.",

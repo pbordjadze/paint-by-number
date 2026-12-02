@@ -1,5 +1,6 @@
 import PaintCore
 import SwiftUI
+import UIKit
 
 /// Refine's Edit Paint (`RefineTool.editPaint`): the current paint (picked in the palette,
 /// `RefinePaletteBar`, or by a tap on its area) takes a new color from the system color picker, its
@@ -22,6 +23,10 @@ struct RefineColorsPanel: View {
     @State private var from: SIMD3<Float>?
     /// The picker's last color, laid once it has rested a moment or as the panel goes.
     @State private var pending = RefinePendingPick()
+    /// The system picker is up (`RefineColorPickerPresenter`, as the area's card has it), and how
+    /// many times it was asked for.
+    @State private var picking = false
+    @State private var pickTaps = 0
 
     /// Whether the painting is in the photo's own colors: no look, no repaint.
     private var inPhotoColors: Bool { RefineColors.withoutColors(edits).count == edits.count }
@@ -29,7 +34,12 @@ struct RefineColorsPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             picker
-            if !inPhotoColors { photoColors }
+            // Laid out always, hidden while the colors are the photo's: the panel grew under the
+            // finger as the first repaint landed.
+            photoColors
+                .opacity(inPhotoColors ? 0 : 1)
+                .disabled(inPhotoColors)
+                .accessibilityHidden(inPhotoColors)
         }
         .padding(14)
         .glassEffect(.regular, in: .rect(cornerRadius: 24))
@@ -54,11 +64,32 @@ struct RefineColorsPanel: View {
             HStack(spacing: 12) {
                 Text(Self.paintTitle(paint))
                     .font(.footnote.weight(.semibold))
-                ColorPicker(selection: color(of: paint), supportsOpacity: false) { Text("Color") }
-                    .labelsHidden()
-                    .accessibilityIdentifier("refine-colors-picker")
+                // The system picker presented by the app (`RefineColorPickerPresenter`), as the
+                // area's card's is: SwiftUI's ColorPicker presented nothing for a newcomer's first
+                // taps (QA, November 5).
+                let binding = color(of: paint)
+                Button {
+                    FeedbackEngine.shared.selectionChanged()
+                    picking = true
+                    pickTaps += 1
+                } label: {
+                    RefineAreaCard.well(binding.wrappedValue)
+                        .background {
+                            RefineColorPickerPresenter(
+                                isPresented: $picking, asked: pickTaps, title: Self.paintTitle(paint),
+                                color: UIColor(binding.wrappedValue),
+                                picked: { binding.wrappedValue = Color(uiColor: $0) },
+                                finished: { pending.flush() })
+                        }
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .contentShape(.hoverEffect, Circle())
+                .hoverEffect(.highlight)
+                .accessibilityLabel(Text("Color"))
+                .accessibilityIdentifier("refine-colors-picker")
                 Spacer(minLength: 8)
-                Toggle(isOn: $family) { Text("Similar colors too") }
+                Toggle(isOn: $family) { Text("Similar Colors Too") }
                     .font(.footnote)
                     .fixedSize()
                     .tint(Theme.signature)

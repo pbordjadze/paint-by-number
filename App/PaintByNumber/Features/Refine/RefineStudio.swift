@@ -75,7 +75,6 @@ struct RefineAreaCard: View {
     var inBar = false
 
     @Environment(\.self) private var environment
-    @Environment(\.dynamicTypeSize) private var typeSize
     /// The picker's last color, laid once it has rested a moment or as the card goes.
     @State private var pending = RefinePendingPick()
     /// Whether the system color picker is open, from the Only This Area row.
@@ -116,11 +115,13 @@ struct RefineAreaCard: View {
                         others(paint: paint, count: count)
                     }
                     .padding(20)
-                    .frame(minWidth: typeSize.isAccessibilitySize ? nil : 300, maxWidth: 420, alignment: .leading)
+                    .frame(minWidth: 300, maxWidth: 420, alignment: .leading)
                 }
             }
         }
         .onDisappear { pending.flush() }
+        // At most as large as the Layers panel's text: a popover or a band has no room to grow.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .modifier(RefinePopoverBacking(applies: !inBar))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("refine-card")
@@ -209,6 +210,9 @@ struct RefineAreaCard: View {
             Text(verbatim: "\(paint + 1)")
                 .font(.display(.title3))
                 .monospacedDigit()
+                // Three digits in the circle at larger text, never "1…".
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(PaletteBar.numeralInk(template, paint))
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(PaletteBar.paint(template, paint)))

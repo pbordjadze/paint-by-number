@@ -71,7 +71,7 @@ struct RefineEditsTests {
         #expect(!refinements.isFull)
         refinements.edits.append(.eraseLine(at: .zero))
         #expect(refinements.isFull)
-        #expect(RefineNote(kind: .full).text == "This painting has as many changes as Edit can keep.")
+        #expect(RefineNote(kind: .full).text == "This painting has as many changes as Edit can keep. Undo a change to make room.")
     }
 
     /// Each kind of declined edit has its own words, and a count of edits left out reads right in
@@ -92,6 +92,8 @@ struct RefineEditsTests {
         #expect(RefineNote.Kind(declined: .draw(points: []), because: .lineDoublesBack) == .doublesBack)
         #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one), because: .noLineNear) == .grabLine)
         #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one, target: .edge), because: .noLineNear) == .grabEdge)
+        #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one), because: .lineHeldThere) == .grabLine)
+        #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one, target: .edge), because: .lineHeldThere) == .grabEdge)
         #expect(RefineNote.Kind(declined: .moveLabel(from: .zero, to: .one), because: .noNumberNear) == .grabNumber)
         #expect(RefineNote.Kind(declined: .paintArea(at: .zero, color: .zero)) == .notRecolored)
         let kinds: [RefineNote.Kind] = [.notDrawn, .notErased, .notFilled, .notSplit, .notDivided, .notMerged, .notPainted,

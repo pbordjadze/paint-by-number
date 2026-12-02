@@ -9,12 +9,15 @@ import UIKit
 /// into the picture. Out of the way while a note shows at the top.
 struct RefineStartChooser: View {
     let refine: RefineModel
+    /// Over the picture's top, where a note shows: it gives way to the note. In a phone's side
+    /// column, away from the notes, it stays.
+    var atTop = true
 
     private var model: CreateModel { refine.model }
 
     var body: some View {
         // A page from scratch has nothing to generate: Blank is all it is.
-        if refine.showsStartFrom {
+        if refine.showsStartFrom, !atTop || model.note == nil {
             Picker("Start From", selection: Binding(get: { model.refinements.start }, set: { model.start(from: $0) })) {
                 Text("Generated").tag(TemplateRefinements.Start.generated)
                 Text("Blank").tag(TemplateRefinements.Start.blank)
@@ -35,6 +38,9 @@ struct RefineStartChooser: View {
 /// way while a note or the draft's save toast holds the top, which it covered.
 struct RefineTinyBadge: View {
     let refine: RefineModel
+    /// Over the picture's top, where a note and the draft's save toast show: it gives way to
+    /// them. In a phone's side column, away from them, it stays.
+    var atTop = true
     /// For the draft's save toast, which the badge makes way for.
     @Environment(Library.self) private var library: Library?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -44,7 +50,7 @@ struct RefineTinyBadge: View {
     var body: some View {
         // The template is read at the tap, not here (there is one whenever there are tiny
         // numbers): the badge comes and goes at once with the count, not in a landing's fade.
-        if !refine.tiny.isEmpty, model.note == nil, library?.drafts.saveFailed != model.photoID {
+        if !refine.tiny.isEmpty, !atTop || (model.note == nil && library?.drafts.saveFailed != model.photoID) {
             Button {
                 guard let template = refine.base?.template else { return }
                 refine.tinyShown = (refine.tinyShown + 1) % refine.tiny.count
