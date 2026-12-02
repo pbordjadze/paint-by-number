@@ -26,6 +26,15 @@ struct RefineToolTests {
         #expect(!RefineFingerSteps.mayStep(fingers: [CGPoint(x: 400, y: 500)], drawing: false, sincePencil: nil))
     }
 
+    /// A tap of fingers is refused only as thumbs on the screen's two sides: fingers spread wide
+    /// in the middle still tap.
+    @Test func onlyThumbsOnBothSidesAreAGrip() {
+        #expect(RefineFingerSteps.gripping(fingers: [CGPoint(x: 30, y: 600), CGPoint(x: 800, y: 640)], width: 834))
+        #expect(!RefineFingerSteps.gripping(fingers: [CGPoint(x: 418, y: 100), CGPoint(x: 418, y: 1300)], width: 834))
+        #expect(!RefineFingerSteps.gripping(fingers: [CGPoint(x: 30, y: 600), CGPoint(x: 90, y: 640)], width: 834))
+        #expect(!RefineFingerSteps.gripping(fingers: [CGPoint(x: 400, y: 500), CGPoint(x: 460, y: 520)], width: 834))
+    }
+
     /// The Pencil's double tap switches between drawing (the Pen or Shapes) and the Eraser; the
     /// cell and paint tools and Text have no partner.
     @Test func thePencilSwitchesPenAndEraser() {

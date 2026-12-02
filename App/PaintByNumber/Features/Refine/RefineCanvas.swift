@@ -919,13 +919,11 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
     /// A tap of two fingers undoes, of three redoes, of four asks for the full screen.
     @objc private func handleFingers(_ recognizer: UITapGestureRecognizer) {
         guard recognizer.state == .ended else { return }
-        // The holds' rule (`RefineFingerSteps`): no palm beside the Pencil, no thumbs gripping the
-        // sides (with no hold to refuse them, they tapped on lifting). Four fingers of a hand lie
-        // wider than two, so the full screen's asks only the rest.
-        let points = (0..<recognizer.numberOfTouches).map { recognizer.location(ofTouch: $0, in: self) }
+        // No palm beside the Pencil, no thumbs gripping the screen's two sides (with no hold to
+        // refuse them, they tapped on lifting). Read in the window, whose sides the thumbs hold.
+        let points = (0..<recognizer.numberOfTouches).map { recognizer.location(ofTouch: $0, in: nil) }
         let quiet = !isDrawing && (sincePencil.map { $0 >= RefineFingerSteps.tapQuiet } ?? true)
-        let oneHand = recognizer.numberOfTouchesRequired > 3 || points.count < 2
-            || RefineFingerSteps.mayStep(fingers: points, drawing: false, sincePencil: nil)
+        let oneHand = !RefineFingerSteps.gripping(fingers: points, width: window?.bounds.width ?? bounds.width)
         guard quiet, oneHand else {
             let at = points.map { "(\(Int($0.x)),\(Int($0.y)))" }.joined(separator: " ")
             Breadcrumbs.trace("refine \(recognizer.numberOfTouchesRequired)-finger tap refused: quiet \(quiet) at \(at)")
@@ -1174,6 +1172,16 @@ nonisolated enum RefineFingerSteps {
     /// The same for a tap of fingers, which is over in moments: a palm brushing the glass as the
     /// Pencil lifts, never two fingers tapped to undo the stroke just drawn.
     static let tapQuiet: TimeInterval = 0.3
+
+    /// How near a side of the screen, in points, a thumb holding the iPad lies.
+    static let gripEdge: CGFloat = 80
+
+    /// Whether `fingers` (in the window, `width` wide) are thumbs holding its two sides: one near
+    /// each. A tap's fingers are judged by this alone, so fingers spread wide in the middle, or
+    /// two hands' fingers, still tap.
+    static func gripping(fingers: [CGPoint], width: CGFloat) -> Bool {
+        fingers.contains { $0.x < gripEdge } && fingers.contains { $0.x > width - gripEdge }
+    }
 
     static func mayStep(fingers: [CGPoint], drawing: Bool, sincePencil: TimeInterval?) -> Bool {
         guard !drawing, fingers.count >= 2 else { return false }
