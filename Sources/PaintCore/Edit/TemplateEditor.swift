@@ -425,6 +425,7 @@ public enum TemplateEditor {
         switch edit {
         case .draw(let points, let closed, let paints, let asDrawn):
             work.closedDraw = closed
+            work.openDraw = !closed
             try work.draw(points, closed: closed, nudging: paints != nil && !asDrawn)
             if let paints { try work.paint(Array(paints.prefix(maximumPoints))) }
         case .split(let points, let closed, let paints):

@@ -164,12 +164,13 @@ extension EditWork {
                 // An open line's piece too, where its number would be a detail area's: a band
                 // between near-parallel lines, its number too small to see at the picture's size
                 // (editor version 9; a list an earlier editor began cuts it). A closed draw's own
-                // shape keeps it (a Shape, a dot).
+                // shape keeps it (a Shape, a dot), as does a reshape's, and an area already a
+                // detail area (a shape the painter filled) is divided as it always was.
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
                 if let plan = pieces[i].plan {
                     let room = plan.labels.map(\.radius).max() ?? 0
-                    let faint = editor >= TemplateEditor.openSliverVersion && !closedDraw && !splitting
+                    let faint = editor >= TemplateEditor.openSliverVersion && openDraw && !wasDetail
                         && room < LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
                     let judged = drawn == 0 || (closedDraw && drawn < outline.count) || faint
                     if judged, Self.isSliver(room: room, area2: pieces[i].area2, longSide: max(t.width, t.height)) {

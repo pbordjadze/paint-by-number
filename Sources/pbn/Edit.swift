@@ -16,7 +16,9 @@ func reshapeTarget(_ name: String?, _ what: String) -> TemplateEditor.ReshapeTar
 /// of a kind the decoder doesn't know is left out with a warning; one it knows and can't read (a
 /// brush without its `"radius"`, a look without its `"strength"`, an edit without `"points"`,
 /// which a look and a repaint give empty) fails the run.
-func loadTemplateEdits(_ path: String, palette: [PaletteColor]) -> [TemplateEditor.Edit] {
+/// The file is a list of edits, or a painting's `refinements.json` (an object with `edits` and,
+/// when it has some, the `editorVersion` that began them, which it returns too).
+func loadTemplateEdits(_ path: String, palette: [PaletteColor]) -> (edits: [TemplateEditor.Edit], editor: Int?) {
     /// An entry of the file: the edit `EditCoding` reads of it, nil for a kind it doesn't know.
     struct Entry: Decodable {
         enum Keys: String, CodingKey { case kind }
@@ -28,6 +30,12 @@ func loadTemplateEdits(_ path: String, palette: [PaletteColor]) -> [TemplateEdit
             edit = TemplateEditor.Edit.Kind(rawValue: kind) == nil ? nil : try TemplateEditor.Edit(from: decoder)
         }
     }
+    /// A `refinements.json`: its edits, and the editor that began them (none before editors were
+    /// recorded, which the app reads as 0).
+    struct Refinements: Decodable {
+        var edits: [Entry]
+        var editorVersion: Int?
+    }
     guard let data = FileManager.default.contents(atPath: path) else { fail("cannot read \(path)") }
     let decoder = JSONDecoder()
     decoder.userInfo[TemplateEditor.Edit.paletteKey] = palette
@@ -36,21 +44,29 @@ func loadTemplateEdits(_ path: String, palette: [PaletteColor]) -> [TemplateEdit
         context.codingPath.first?.intValue.map { "edit \($0 + 1): " } ?? ""
     }
     let entries: [Entry]
+    var editor: Int?
     do {
-        entries = try decoder.decode([Entry].self, from: data)
+        if data.first(where: { ![0x20, 0x09, 0x0A, 0x0D].contains($0) }) == UInt8(ascii: "{") {
+            let refinements = try decoder.decode(Refinements.self, from: data)
+            entries = refinements.edits
+            editor = refinements.editorVersion ?? (refinements.edits.isEmpty ? nil : 0)
+        } else {
+            entries = try decoder.decode([Entry].self, from: data)
+        }
     } catch DecodingError.dataCorrupted(let context) {
         fail("\(path): \(which(context))\(context.debugDescription)")
     } catch DecodingError.keyNotFound(let key, let context) {
         fail("\(path): \(which(context))it has no \"\(key.stringValue)\"")
     } catch { fail("cannot decode \(path): \(error)") }
     let kinds = TemplateEditor.Edit.Kind.allCases.map(\.rawValue)
-    return entries.compactMap { entry in
+    let edits: [TemplateEditor.Edit] = entries.compactMap { entry in
         if entry.edit == nil {
             FileHandle.standardError.write(Data(
                 "\(path): skipping an edit of kind \(entry.kind) (\(kinds.dropLast().joined(separator: ", ")) or \(kinds.last ?? ""))\n".utf8))
         }
         return entry.edit
     }
+    return (edits, editor)
 }
 
 /// `pbn edit`'s stats.json.
@@ -215,7 +231,7 @@ func runEdit(_ options: Options) throws {
     guard let data = FileManager.default.contents(atPath: options.positional[0]) else { fail("cannot read \(options.positional[0])") }
     let before: Template
     do { before = try Template(encoded: data) } catch { fail("cannot decode \(options.positional[0]): \(error)") }
-    let edits = loadTemplateEdits(options.positional[1], palette: before.palette)
+    let (edits, recorded) = loadTemplateEdits(options.positional[1], palette: before.palette)
     let photo = options.photo.map(loadImage)
     let outDir = URL(fileURLWithPath: out)
     try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
@@ -223,13 +239,13 @@ func runEdit(_ options: Options) throws {
     var elapsed = Duration.zero
     // Laid as the app lays them (`EditTrail`): each edit brings its colors through the looks and
     // repaints made before it.
-    var trail = EditTrail(base: before)
+    var trail = EditTrail(base: before, editor: options.editor ?? recorded ?? TemplateEditor.version)
     var steps: [EditReport.Step] = []
     var continued = Array(0..<before.regions.count)
     for given in edits {
         let t = trail.template
         let began = ContinuousClock.now
-        var edit = photo.map { TemplateEditor.painted(given, on: t, photo: $0) } ?? given
+        var edit = photo.map { TemplateEditor.painted(given, on: t, photo: $0, editor: trail.editor) } ?? given
         if case .look(let look, let strength, let lightness) = edit, lightness.isEmpty {
             edit = TemplateEditor.look(look, strength: strength, on: t)
         }

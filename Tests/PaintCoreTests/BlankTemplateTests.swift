@@ -264,6 +264,41 @@ struct BlankTemplateTests {
         #expect(newFill.outcomes[2].fills == 1 && newFill.outcomes[2].paintsAdded == 0)
     }
 
+    /// The open-line rule is the Pen's alone: Bend Line pulling a drawn line into a band with room
+    /// only for a detail area's number lays as every editor before 9 laid it.
+    @Test func aBendIntoAThinBandLaysAsBefore() throws {
+        let page = try TemplateEditor.blank(
+            width: 1600, height: 1600, photo: RGBAImage(width: 160, height: 160, fill: SIMD4(255, 255, 255, 255)), colorSpace: .sRGB)
+        let box = Edit.draw(points: [SIMD2(200, 200), SIMD2(1400, 200), SIMD2(1400, 1400), SIMD2(200, 1400)], closed: true)
+        // A stripe with room for a usual number (2.5), bent toward the box's top: what it cuts
+        // has room only for a detail area's.
+        let stripe = Edit.draw(points: [SIMD2(150, 205), SIMD2(1450, 205)])
+        let bend = Edit.reshape(from: SIMD2(800, 205), to: SIMD2(800, 201), target: .ink)
+        let old = try TemplateEditor.apply([box, stripe, bend], to: page, editor: TemplateEditor.openSliverVersion - 1)
+        let new = try TemplateEditor.apply([box, stripe, bend], to: page)
+        #expect(new.outcomes[1].regionsSplit == 1 && new.outcomes[2].declined == nil)
+        #expect(new.outcomes[2].regionsSplit == 1 && new.outcomes[2].detailAreas == 1 && new.outcomes[2].tooSmall.isEmpty)
+        #expect(new.template == old.template)
+    }
+
+    /// An area already a detail area (a shape the painter filled) is divided by an open line as it
+    /// always was, even into a band with room only for a detail area's number.
+    @Test func anOpenLineDividesADetailAreaAsBefore() throws {
+        let page = try TemplateEditor.blank(
+            width: 1600, height: 1600, photo: RGBAImage(width: 160, height: 160, fill: SIMD4(255, 255, 255, 255)), colorSpace: .sRGB)
+        let box = Edit.draw(points: [SIMD2(200, 200), SIMD2(1400, 200), SIMD2(1400, 1400), SIMD2(200, 1400)], closed: true)
+        let stripe = Edit.draw(points: [SIMD2(150, 230), SIMD2(1450, 230)])
+        let striped = try TemplateEditor.apply([box, stripe], to: page).template
+        let fill = Edit.fill(at: SIMD2(800, 215), color: Self.paint(of: try TemplateEditorTests.region(striped, 800, 215), in: striped))
+        let (filled, filling) = try TemplateEditorTests.apply(fill, to: striped)
+        try #require(filling.fills == 1 && filled.isDetailRegion(try TemplateEditorTests.region(filled, 800, 215)))
+        let band = Edit.draw(points: [SIMD2(150, 203), SIMD2(1450, 203)])
+        let (cut, outcome) = try TemplateEditorTests.apply(band, to: filled)
+        #expect(outcome.regionsSplit == 1 && outcome.tooSmall.isEmpty && cut.regions.count == filled.regions.count + 1)
+        let old = try TemplateEditor.apply(band, to: filled, editor: TemplateEditor.openSliverVersion - 1)
+        #expect(old.template == cut)
+    }
+
     /// A thin piece that isn't a figure's sliver is cut as ever: on a page from scratch, a stripe
     /// 10 units high that a second line closes off against the first is an area, and a Cell Edge
     /// across it divides it (the branch's review, November 5: the sliver rule once declined both).

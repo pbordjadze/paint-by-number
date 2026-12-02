@@ -113,6 +113,10 @@ struct EditWork {
     /// The edit is a closed draw (a figure from Shapes, a loop of the Pen): a sliver of it that ink
     /// there before bounds in part is not cut off (`isSliver`).
     var closedDraw = false
+    /// The edit is an open drawn line (`TemplateEditor.Edit.draw`, not closed): the one edit whose
+    /// thin pieces with room only for a detail area's number are not cut off (`splitRegion`). A
+    /// reshape, a Cell Edge, a split and the Brush lay lines too, and cut as they always have.
+    var openDraw = false
     /// The boundaries this edit's line laid (the chains of its line; `drawRun`): a split's
     /// undrawn ones, a drawn line's inked ones.
     var lineEdges: [Int] = []

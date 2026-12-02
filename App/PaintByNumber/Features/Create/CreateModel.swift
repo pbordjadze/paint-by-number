@@ -1716,8 +1716,8 @@ final class CreateModel {
             // The template on screen is being made again: it has the edit laid with the others. A
             // split can't be made without its paints, so it takes them from the template on screen.
             var kept = edit
-            if case .split = edit, let shown = trail?.template, let photo = source?.image {
-                kept = await Self.painting(edit, on: shown, photo: photo)
+            if case .split = edit, let shown = trail, let photo = source?.image {
+                kept = await Self.painting(edit, on: shown.template, photo: photo, editor: shown.editor)
             }
             // A rub with no line under it on screen is nothing, as it is laid there: kept, it would
             // take the line nearest it on the new template (`TemplateEditor.reanchored`).
@@ -2069,10 +2069,13 @@ final class CreateModel {
         }
     }
 
-    /// `edit` with the colors of `photo` for the pieces it cuts on `template` (`TemplateEditor.painted`).
+    /// `edit` with the colors of `photo` for the pieces it cuts on `template` (`TemplateEditor.painted`),
+    /// read by the rules of `editor`, the trail's.
     @concurrent
-    private static func painting(_ edit: TemplateEditor.Edit, on template: Template, photo: RGBAImage) async -> TemplateEditor.Edit {
-        TemplateEditor.painted(edit, on: template, photo: photo)
+    private static func painting(
+        _ edit: TemplateEditor.Edit, on template: Template, photo: RGBAImage, editor: Int
+    ) async -> TemplateEditor.Edit {
+        TemplateEditor.painted(edit, on: template, photo: photo, editor: editor)
     }
 
     /// `edit` laid on `trail` after `edits` (the trail's own, or those of them a repaint or a look
