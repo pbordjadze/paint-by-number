@@ -132,6 +132,8 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         /// The painting has as many edits as Refine keeps (`TemplateRefinements.isFull`): this one
         /// was not made, whatever the tool.
         case full
+        /// ✎ Change opened on edits an earlier one left unsaved (iOS ended the app): they are back.
+        case restored
 
         /// What to say of an edit that was declined, and why the editor declined it.
         init(declined edit: TemplateEditor.Edit, because reason: TemplateEditor.Declined.Reason = .other("")) {
@@ -222,6 +224,9 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         case .left(let count):
             String(localized: "refine.note.left", defaultValue: "\(count) edits no longer fit the new drawing and were left out.",
                    comment: "Refine screen toast after the sliders or a text correction made the template again: how many of the painter's edits no longer apply to it; the argument is the count")
+        case .restored:
+            String(localized: "refine.note.restored", defaultValue: "Your unsaved changes are back.",
+                   comment: "Edit screen toast, opening the drawing tools on a painting: the changes made there last time, never saved because the app was closed, have been brought back")
         case .repainted(let count):
             String(localized: "refine.note.repainted", defaultValue: "\(count) color changes moved to the nearest of the new colors.",
                    comment: "Refine and preview toast after the Colors slider changed how many paints the painting has, so its paints were chosen again: how many of the painter's color changes now apply to the new paint nearest the one they changed; the argument is the count")
@@ -233,6 +238,7 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         case .tooSmall: "circle.dotted"
         case .grabNumber, .grabLine, .grabEdge, .tapLine, .pickPaint: "hand.point.up.left"
         case .alike, .repainted: "swatchpalette"
+        case .restored: "clock.arrow.circlepath"
         case .notDrawn, .doublesBack, .notErased, .notFilled, .notSplit, .notDivided, .notMerged, .oneArea, .notPainted, .notReshaped,
              .notMoved, .notRecolored, .left, .full:
             "exclamationmark.circle"

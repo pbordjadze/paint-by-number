@@ -45139,6 +45139,78 @@
         }
       }
     },
+    "refine.note.restored" : {
+      "comment" : "Edit screen toast, opening the drawing tools on a painting: the changes made there last time, never saved because the app was closed, have been brought back",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine nicht gespeicherten Änderungen sind wieder da."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your unsaved changes are back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus cambios sin guardar han vuelto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos changements non enregistrés sont de retour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modifiche non salvate sono tornate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存されていなかった変更が戻りました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장되지 않은 변경 사항을 되살렸어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je niet-opgeslagen wijzigingen zijn terug."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas alterações não salvas estão de volta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你未保存的更改已恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你未儲存的變更已恢復。"
+          }
+        }
+      }
+    },
     "refine.note.notDrawn" : {
       "comment" : "Refine screen toast: a line the painter drew could not be added to the drawing (it lay too close to other lines; a line that doubles back on itself has its own note); nothing changed",
       "extractionState" : "manual",
@@ -56594,7 +56666,7 @@
       }
     },
     "Updating…" : {
-      "comment" : "Status shown while the template is regenerated at full quality after a settings change; also on the Refine screen while a change regenerates the template",
+      "comment" : "Status shown while the template is regenerated at full quality after a settings change; also on the Refine screen while a change regenerates the template, and on the painting while the changes made with Edit's Done are saved into it",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

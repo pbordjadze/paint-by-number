@@ -814,10 +814,10 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   `load(artwork:photo:template:refinements:)`: no suggestion, the painting's line art, an
   unedited template kept as the trail so nothing is made again); Done saves the template and
   refinements into the painting with its painted areas carried over (`Library.adopt`,
-  `PaintProgress.remapped`), Cancel changes nothing. Edits not yet kept wait on disk
+  `PaintProgress.remapped`; once the edits still being laid have landed, `CreateModel.editsLaid`, the painting saying Updating… meanwhile), Cancel changes nothing. Edits not yet kept wait on disk
   (`change.json`, `Library.keepChange`: a second after the last, and at once as the app leaves
   the foreground) until Done or Cancel, so iOS ending the app loses none: the next ✎ Change
-  opens on them (a tester lost a refine in progress, November 26). Nothing deletes them: each save is
+  opens on them, on the painting's own template where its saved refinements have no edits, and says so (`RefineNote.Kind.restored`) (a tester lost a refine in progress, November 26). Nothing deletes them: each save is
   copied into the painting's `vault/` (its last 8), and Cancel, Done, a failed reopen or a remade
   painting moves them there (the last 12 let go; `ArtworkStore.Vault`); an unreadable `change.json`
   opens on the newest readable save. Cut for 1.1, on purpose: the iPad drawer

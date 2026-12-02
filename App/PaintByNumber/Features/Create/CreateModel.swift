@@ -184,6 +184,8 @@ final class CreateModel {
     /// line after line, and the note every time read as nagging (a tester's first long refine,
     /// November 27). The line stays either way; the note only explains it.
     @ObservationIgnored private var toldTooSmall = false
+    /// The edits ✎ Change brought back were said to be back (`beginRefining`).
+    @ObservationIgnored private var toldRestored = false
     /// The last line that closed off an area of its own, for Refine's sparkles.
     private(set) var closedShape: ClosedShape?
 
@@ -724,13 +726,19 @@ final class CreateModel {
     /// base, kept as the trail, so nothing is made again; with edits the base is made again
     /// from the photo with its pinned paints and the edits laid. Nothing is suggested and no
     /// draft is kept: Done gives the painting its new template (`Library.adopt`).
-    func load(artwork: Artwork, photo: Data, template: Template, refinements: TemplateRefinements) {
+    /// `saved` is the painting's own refinements when `refinements` are others (edits a ✎ Change
+    /// left unsaved): saved with no edits, the template is their base, and the unsaved edits
+    /// are laid on it when they were made on the same generator inputs, not on a base made again
+    /// from `source.jpg`, which can come out another (347 areas, then 344).
+    func load(artwork: Artwork, photo: Data, template: Template, refinements: TemplateRefinements, saved painting: TemplateRefinements? = nil) {
         changedPaintNames = SharedPainting.Nicknames(seed: artwork.nicknameSeed, version: artwork.nicknameVersion)
         let blank = refinements.start == .blank
         let saved = CreateDraft(
             photoID: UUID(), title: artwork.title, defaultTitle: artwork.title, settings: artwork.settings, lines: 0.5,
             sampleName: artwork.sampleName, refinements: refinements, scratch: blank ? true : nil)
-        let kept = refinements.edits.isEmpty ? EditTrail.Kept(base: template, edits: [], made: [], template: template) : nil
+        let own = painting ?? refinements
+        let isBase = own.edits.isEmpty && own.generatorInputs == refinements.generatorInputs
+        let kept = isBase ? EditTrail.Kept(base: template, edits: [], made: [], template: template) : nil
         begin(defaultTitle: artwork.title, sampleName: artwork.sampleName, resuming: saved, kept: kept,
               drawing: artwork.settings.drawing != nil, cleaned: true, scratch: blank, suggests: false,
               lineArt: artwork.settings.lineArt) {
@@ -1067,6 +1075,17 @@ final class CreateModel {
         }
     }
 
+    /// Waits until the changes sent to Refine (`enqueue`) have had their turn, those sent
+    /// meanwhile too: `refinements` then hold every edit the painter made (✎ Change's Done
+    /// compares and keeps them as Refine's cover goes, while the last stroke may still be laid).
+    /// Returns at once with nothing queued.
+    func editsLaid() async {
+        while let queue = refineQueue {
+            await queue.value
+            if queue == refineQueue { return }
+        }
+    }
+
     /// The full-resolution template for the current settings, generating it if needed.
     func makeDraft() async throws -> ArtworkDraft {
         // Starting the painting leaves no Refine to open over it, and no start to wait for.
@@ -1074,9 +1093,12 @@ final class CreateModel {
         startAsked = false
         // Settings still being chosen are chosen first, and the edits sent are laid.
         _ = await loadTask?.value
-        _ = await refineQueue?.value
+        await editsLaid()
         guard let source else { throw CreateError.unreadable }
         let settings = self.settings
+        // The full resolution of these very settings under way (a text correction's, in ✎
+        // Change) finishes rather than starting over.
+        if !isFinal, isMakingFull, refining == settings { _ = await fullTask?.value }
         if !isFinal {
             fullTask?.cancel()
             stopDrafts()
@@ -1528,6 +1550,12 @@ final class CreateModel {
             history.opening = refinements
             openingHistory = history
             dismissNote()
+            // ✎ Change opened on edits iOS ended the app on: said once, so they don't come back
+            // unannounced.
+            if opensOnUnsavedEdits, !toldRestored {
+                toldRestored = true
+                say(.restored)
+            }
         }
     }
 
