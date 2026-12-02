@@ -73,6 +73,38 @@ extension EditWork {
         return area > Self.sliverLength * Double.pi * Double(room) * Double(room)
     }
 
+    /// Room no number in a piece with outer ring `ring` can have, or more: a disc inside the ring
+    /// is no wider than the ring's extent across any direction (across its four longest steps,
+    /// where a thin piece is thinnest, and the axes and diagonals), with a margin over the rounding
+    /// of the distances a label's room is measured by: `labelPlan` finds no more, and `isSliver` of
+    /// it holds for any room less.
+    static func roomBound(_ ring: [LatticePoint]) -> Double {
+        guard ring.count >= 3 else { return 0 }
+        var directions: [SIMD2<Double>] = [SIMD2(1, 0), SIMD2(0, 1), SIMD2(1, 1), SIMD2(1, -1)]
+        var steps: [(length: Int64, index: Int)] = []
+        for i in ring.indices {
+            steps.append((Lattice.distanceSquared(ring[i], ring[(i + 1) % ring.count]), i))
+        }
+        steps.sort { $0.length != $1.length ? $0.length > $1.length : $0.index < $1.index }
+        for step in steps.prefix(4) where step.length > 0 {
+            let d = Lattice.double(ring[(step.index + 1) % ring.count]) - Lattice.double(ring[step.index])
+            directions.append(SIMD2(-d.y, d.x))
+        }
+        var narrowest = Double.infinity
+        for direction in directions {
+            let n = direction / (direction.x * direction.x + direction.y * direction.y).squareRoot()
+            var low = Double.infinity, high = -Double.infinity
+            for p in ring {
+                let v = Lattice.double(p)
+                let along = v.x * n.x + v.y * n.y
+                low = min(low, along)
+                high = max(high, along)
+            }
+            narrowest = min(narrowest, high - low)
+        }
+        return narrowest / 2 + 1e-6
+    }
+
     /// How many of a piece's widest disc's radius fit along the picture's long side for it to be
     /// thin: on a page from scratch (1500 px) about 6 units, a point and a half on a phone.
     static let sliverWidths: Float = 250
@@ -154,7 +186,27 @@ extension EditWork {
                     area2: faces[f].area2 + held[f].reduce(0) { $0 + $1.area2 }, plan: nil)
             }
             let freshLines = splitting ? [] : pruned.filter { fresh.contains($0) }.map { lattice(of: $0).map(Lattice.position) }
+            let faintRule = TemplateEditor.Rules(editor: editor).declinesOpenSlivers && openDraw && !wasDetail
+            let usualRoom = LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
+            let detailRoom = Double(LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color), detail: true))
             for i in pieces.indices {
+                // A piece judged below and thin for any room it could have is a sliver whatever its
+                // numbers would be: a band between a frame's parallel lines, met again by every line
+                // the strokes round it join, is told without looking for its pole.
+                let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
+                let drawn = outline.filter { fresh.contains($0.edge) }.count
+                let bound = Self.roomBound(pieces[i].rings[0])
+                if bound < detailRoom {
+                    // No spot in it holds even a detail area's number (`labelPlan`).
+                    pieces[i].plan = nil
+                    continue
+                }
+                let room = Float(bound)
+                if drawn == 0 || (closedDraw && drawn < outline.count) || (faintRule && room < usualRoom),
+                   Self.isSliver(room: room, area2: pieces[i].area2, longSide: max(t.width, t.height)) {
+                    pieces[i].plan = nil
+                    continue
+                }
                 pieces[i].plan = labelPlan(
                     rings: pieces[i].rings, color: color, detail: wasDetail, hints: hints, region: r, keepOut: freshLines)
                 // A closed figure's piece beside ink there before (the lens where a wheel pokes
@@ -167,12 +219,9 @@ extension EditWork {
                 // as a detail area, since the line left inside that area let a fill flood it. A closed draw's own
                 // shape keeps it (a Shape, a dot), as does a reshape's, and an area already a
                 // detail area (a shape the painter filled) is divided as it always was.
-                let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
-                let drawn = outline.filter { fresh.contains($0.edge) }.count
                 if let plan = pieces[i].plan {
                     let room = plan.labels.map(\.radius).max() ?? 0
-                    let faint = TemplateEditor.Rules(editor: editor).declinesOpenSlivers && openDraw && !wasDetail
-                        && room < LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
+                    let faint = faintRule && room < usualRoom
                     let judged = drawn == 0 || (closedDraw && drawn < outline.count) || faint
                     if judged, Self.isSliver(room: room, area2: pieces[i].area2, longSide: max(t.width, t.height)) {
                         pieces[i].plan = nil

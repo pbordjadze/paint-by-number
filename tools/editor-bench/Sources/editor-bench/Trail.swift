@@ -1,14 +1,19 @@
 import Foundation
 import PaintCore
 
-// `editor-bench trail <template.pbnt> <edits.json> <N> [--check]`: Refine's history on a list's
-// first N edits, timed as the app asks for it (`EditTrail`): the edits added one by one (Refine
-// opened 300 edits before the end, `markOpening`), Undo 300 times in a row and Redo as many,
+// `editor-bench trail <template.pbnt> <edits.json> <N> [--check] [--steps <out.csv>] [--adds-only]
+// [--save <template.pbnt>]`: Refine's history on a list's first N edits, timed as the app asks
+// for it (`EditTrail`): the edits added one by one (Refine opened 300 edits before the end,
+// `markOpening`), Undo 300 times in a row and Redo as many,
 // Cancel, a fill taken out of the middle at three depths and its Undo, and the trail taken up
 // again (`EditTrail(base:resuming:)`, ✎ Change reopened); with what the trail holds after each.
 // Every template a step shows is checked byte for byte against the template the same list makes
 // laid edit by edit from the base (the hashes of the adds for prefixes; with --check, a fresh
-// trail laying each fill's list whole, minutes at thousands of edits).
+// trail laying each fill's list whole, minutes at thousands of edits). --steps writes each add's
+// kind, verdict, milliseconds, pen lines so far, template hash and a hash of the editor's whole
+// outcome (its counts, the too-small pieces, the regions touched) in `run`'s steps.csv columns,
+// so compare.py compares two builds' adds edit for edit; --adds-only stops after the adds, and
+// --save writes the template they made.
 
 /// The process's resident memory now and at its peak, from /proc (Linux), in MB.
 func residentMB() -> String {
@@ -27,6 +32,8 @@ func trailBench(_ args: [String]) throws {
     let all = try JSONDecoder().decode([TemplateEditor.Edit].self, from: Data(contentsOf: URL(fileURLWithPath: args[3])))
     let wanted = Array(all.prefix(n))
     let checksWhole = args.contains("--check")
+    let stepsPath = args.firstIndex(of: "--steps").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+    var csv = "i,kind,verdict,addMs,drawn,hash,outcome\n", drawn = 0
     // The opening as near 300 edits back as the edits made allow (`opening` is its count).
     let openingAt = max(0, wanted.count - 300)
     var opening = 0
@@ -53,13 +60,20 @@ func trailBench(_ args: [String]) throws {
     var list: [TemplateEditor.Edit] = [], notMade = 0
     if openingAt == 0 { trail.markOpening() }
     for (k, edit) in wanted.enumerated() {
-        let (verdict, ms) = timed { trail.add(edit) }
+        let (laid, ms) = timed { trail.lay(edit) }
+        let verdict = laid.verdict
         if verdict.isMade {
             list.append(edit)
             adds.append(ms)
             hashes.append(fnv(trail.template.encoded()))
+            if edit.kind == .draw { drawn += 1 }
         } else {
             notMade += 1
+        }
+        if stepsPath != nil {
+            let said = "\(verdict)".replacingOccurrences(of: ",", with: ";")
+            let outcome = fnv(Data(String(describing: laid.outcome).utf8))
+            csv += "\(k),\(edit.kind.rawValue),\(said),\(format(ms)),\(drawn),\(verdict.isMade ? hashes[hashes.count - 1] : "-"),\(outcome)\n"
         }
         if k + 1 == openingAt { trail.markOpening(); opening = list.count }
     }
@@ -67,6 +81,11 @@ func trailBench(_ args: [String]) throws {
     print("base \(base.width)×\(base.height), \(list.count) edits, template \(mb(trail.template.encoded().count)) MB encoded, an edit \(MemoryLayout<TemplateEditor.Edit>.stride) B in a list")
     stats("add (with the stops' keeping)", adds)
     print("after the adds: \(held(trail)), \(residentMB())")
+    if let stepsPath { try csv.write(toFile: stepsPath, atomically: true, encoding: .utf8) }
+    if let i = args.firstIndex(of: "--save"), i + 1 < args.count {
+        try trail.template.encoded().write(to: URL(fileURLWithPath: args[i + 1]))
+    }
+    if args.contains("--adds-only") { return }
     func check(_ t: EditTrail, _ count: Int, _ what: String) {
         if fnv(t.template.encoded()) != hashes[count] { mismatches += 1; print("MISMATCH: \(what) at \(count)") }
     }
