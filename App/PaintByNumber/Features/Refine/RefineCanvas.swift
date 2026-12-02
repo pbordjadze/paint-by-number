@@ -1,4 +1,5 @@
 import PaintCore
+import os
 import QuartzCore
 import SwiftUI
 import UIKit
@@ -925,7 +926,12 @@ final class RefineSurfaceView: UIView, UIScrollViewDelegate, UIGestureRecognizer
         let quiet = !isDrawing && (sincePencil.map { $0 >= RefineFingerSteps.tapQuiet } ?? true)
         let oneHand = recognizer.numberOfTouchesRequired > 3 || points.count < 2
             || RefineFingerSteps.mayStep(fingers: points, drawing: false, sincePencil: nil)
-        guard quiet, oneHand else { return }
+        guard quiet, oneHand else {
+            let at = points.map { "(\(Int($0.x)),\(Int($0.y)))" }.joined(separator: " ")
+            Breadcrumbs.trace("refine \(recognizer.numberOfTouchesRequired)-finger tap refused: quiet \(quiet) at \(at)")
+            Log.create.notice("Refine \(recognizer.numberOfTouchesRequired)-finger tap refused: quiet \(quiet) at \(at, privacy: .public)")
+            return
+        }
         switch recognizer.numberOfTouchesRequired {
         case 2:
             Breadcrumbs.trace("refine undo: two-finger tap")
