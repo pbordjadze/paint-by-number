@@ -92,6 +92,7 @@ extension EditWork {
             }
         }
         let reach = TemplateEditor.reach
+        let near = Lattice.position(p), farF = Float(Double(reach) / Double(Lattice.unit)) + 1
         for e in t.edges.indices where !edgeDead[e] && (isFrame(e) || isInked(e) || splitting) {
             let b = box(of: e)
             guard p.x >= b.lo.x - reach, p.x <= b.hi.x + reach, p.y >= b.lo.y - reach, p.y <= b.hi.y + reach else { continue }
@@ -101,10 +102,12 @@ extension EditWork {
         for (i, stroke) in strokes.enumerated() where stroke.joinsLines && !splitting {
             // A step whose box is more than the reach from the point offers nothing: only those
             // near it are measured (a tracing's strokes run to tens of thousands of steps).
-            var a = Lattice.point(stroke.points[0])
+            // Told first in canvas units, a unit wider than the reach (a point's lattice rounding).
             for j in 0..<(stroke.points.count - 1) {
-                let b = Lattice.point(stroke.points[j + 1])
-                defer { a = b }
+                let u = stroke.points[j], v = stroke.points[j + 1]
+                guard near.x >= min(u.x, v.x) - farF, near.x <= max(u.x, v.x) + farF,
+                      near.y >= min(u.y, v.y) - farF, near.y <= max(u.y, v.y) + farF else { continue }
+                let a = Lattice.point(u), b = Lattice.point(v)
                 guard p.x >= min(a.x, b.x) - reach, p.x <= max(a.x, b.x) + reach,
                       p.y >= min(a.y, b.y) - reach, p.y <= max(a.y, b.y) + reach else { continue }
                 offer(Lattice.nearest(to: p, on: a, b), edge: nil, stroke: i, segment: j)

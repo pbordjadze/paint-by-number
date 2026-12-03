@@ -45,8 +45,10 @@ extension EditWork {
                     || a.indexCount != b.indexCount || input.isDetailRegion(r) != result.isDetailRegion(n)
             }
             if !differs {
-                search: for ring in ringsOf(r) {
-                    for ref in ring.refs where edgeDirty[Int(ref.edge)] {
+                // Its rings are the template's (`rings[r]` is nil): read in place.
+                let first = Int(t.regions[r].ringStart)
+                search: for ring in t.rings[first..<(first + Int(t.regions[r].ringCount))] {
+                    for ref in t.ringEdges[Int(ring.edgeStart)..<Int(ring.edgeStart) + Int(ring.edgeCount)] where edgeDirty[Int(ref.edge)] {
                         differs = true
                         break search
                     }

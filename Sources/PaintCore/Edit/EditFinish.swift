@@ -121,14 +121,17 @@ extension EditWork {
             }
             var a = UInt32(newIndex[l]), b = r.map { UInt32(newIndex[$0]) } ?? BoundaryEdge.outside
             let edge = t.edges[e]
-            var pts = Array(t.points[Int(edge.pointStart)..<Int(edge.pointStart) + Int(edge.pointCount)])
+            let pts = t.points[Int(edge.pointStart)..<Int(edge.pointStart) + Int(edge.pointCount)]
+            edges.append(BoundaryEdge(left: a, right: b, pointStart: UInt32(points.count), pointCount: edge.pointCount))
             if edgeDirty[e], b != BoundaryEdge.outside, a > b {
                 flip[e] = true
                 swap(&a, &b)
-                pts.reverse()
+                edges[edges.count - 1].left = a
+                edges[edges.count - 1].right = b
+                points.append(contentsOf: pts.reversed())
+            } else {
+                points.append(contentsOf: pts)
             }
-            edges.append(BoundaryEdge(left: a, right: b, pointStart: UInt32(points.count), pointCount: edge.pointCount))
-            points.append(contentsOf: pts)
         }
 
         // Regions, in order.
@@ -143,22 +146,32 @@ extension EditWork {
         for r in aliveRegions {
             var region = t.regions[r]
             region.ringStart = UInt32(rings.count)
-            let rs = ringsOf(r)
-            region.ringCount = UInt32(rs.count)
-            for ring in rs {
-                rings.append(Ring(edgeStart: UInt32(ringEdges.count), edgeCount: UInt32(ring.refs.count), isHole: ring.isHole))
-                for ref in ring.refs {
+            func lay(_ refs: some Collection<EdgeRef>, isHole: Bool) throws {
+                rings.append(Ring(edgeStart: UInt32(ringEdges.count), edgeCount: UInt32(refs.count), isHole: isHole))
+                for ref in refs {
                     let e = Int(ref.edge)
                     guard edgeNew[e] >= 0 else { throw EditFailure.invalid("an outline uses an edge that was removed") }
                     ringEdges.append(EdgeRef(edge: UInt32(edgeNew[e]), reversed: ref.reversed != flip[e]))
                 }
             }
-            let own: [Label] = labels[r] ?? (r < t.regions.count && t.regions[r].labelCount > 0 ? Array(t.labels(ofRegion: r)) : [])
-            guard !own.isEmpty else { throw EditFailure.invalid("a region has no number") }
+            if let rs = self.rings[r] {
+                region.ringCount = UInt32(rs.count)
+                for ring in rs { try lay(ring.refs, isHole: ring.isHole) }
+            } else {
+                // Its rings as the template has them, read in place.
+                let first = Int(t.regions[r].ringStart)
+                for k in first..<(first + Int(region.ringCount)) {
+                    let ring = t.rings[k]
+                    try lay(t.ringEdges[Int(ring.edgeStart)..<Int(ring.edgeStart) + Int(ring.edgeCount)], isHole: ring.isHole)
+                }
+            }
+            let own: ArraySlice<Label> = labels[r].map { $0[...] }
+                ?? (r < t.regions.count && t.regions[r].labelCount > 0 ? t.labels(ofRegion: r) : [])
+            guard let firstLabel = own.first else { throw EditFailure.invalid("a region has no number") }
             region.labelStart = UInt32(outLabels.count)
             region.labelCount = UInt32(own.count)
             for l in own { outLabels.append(Label(position: l.position, radius: l.radius, region: UInt32(newIndex[r]))) }
-            if labels[r] != nil { region.inscribedRadius = own[0].radius }
+            if labels[r] != nil { region.inscribedRadius = firstLabel.radius }
 
             region.indexStart = UInt32(mesh.indices.count)
             if let i = meshedIndex[r] {
@@ -176,23 +189,42 @@ extension EditWork {
                 // Copied as it was: the vertices its triangles use, in their order.
                 let lo = Int(t.regions[r].indexStart), n = Int(t.regions[r].indexCount)
                 if seenBy.count < t.mesh.vertices.count { seenBy = [Int](repeating: -1, count: t.mesh.vertices.count) }
-                var used: [Int32] = []
+                var distinct = 0
+                var first = Int.max, last = Int.min
                 for k in lo..<(lo + n) {
                     let v = Int(t.mesh.indices[k])
                     if seenBy[v] != r {
                         seenBy[v] = r
-                        used.append(Int32(v))
+                        distinct += 1
+                        first = min(first, v)
+                        last = max(last, v)
                     }
                 }
-                let sorted = used.sorted()
-                if scratch.count < t.mesh.vertices.count { scratch = [Int32](repeating: 0, count: t.mesh.vertices.count) }
                 let base = UInt32(mesh.vertices.count)
-                for (k, v) in sorted.enumerated() {
-                    scratch[Int(v)] = Int32(k)
-                    mesh.vertices.append(t.mesh.vertices[Int(v)])
-                    mesh.vertexRegion.append(UInt32(newIndex[r]))
+                if distinct > 0, last - first + 1 == distinct {
+                    // They are a run of the vertices (as every region a laying wrote has them),
+                    // which is their order.
+                    mesh.vertices.append(contentsOf: t.mesh.vertices[first...last])
+                    mesh.vertexRegion.append(contentsOf: repeatElement(UInt32(newIndex[r]), count: distinct))
+                    for k in lo..<(lo + n) { mesh.indices.append(UInt32(Int(t.mesh.indices[k]) - first) + base) }
+                } else {
+                    var used: [Int32] = []
+                    for k in lo..<(lo + n) {
+                        let v = Int(t.mesh.indices[k])
+                        if seenBy[v] != -2 - r {
+                            seenBy[v] = -2 - r
+                            used.append(Int32(v))
+                        }
+                    }
+                    let sorted = used.sorted()
+                    if scratch.count < t.mesh.vertices.count { scratch = [Int32](repeating: 0, count: t.mesh.vertices.count) }
+                    for (k, v) in sorted.enumerated() {
+                        scratch[Int(v)] = Int32(k)
+                        mesh.vertices.append(t.mesh.vertices[Int(v)])
+                        mesh.vertexRegion.append(UInt32(newIndex[r]))
+                    }
+                    for k in lo..<(lo + n) { mesh.indices.append(UInt32(scratch[Int(t.mesh.indices[k])]) + base) }
                 }
-                for k in lo..<(lo + n) { mesh.indices.append(UInt32(scratch[Int(t.mesh.indices[k])]) + base) }
                 region.indexCount = UInt32(n)
             }
             regions.append(region)
@@ -203,10 +235,15 @@ extension EditWork {
         // Written only where a number moves, so an edit that renumbers nothing shares the map
         // (10–15 MB on a full canvas) with the template it was laid on, and the trail's
         // snapshots with each other.
-        for i in map.indices {
-            let n = newIndex[Int(map[i])]
-            guard n >= 0 else { throw EditFailure.invalid("a pixel belongs to a region that was removed") }
-            if map[i] != UInt32(n) { map[i] = UInt32(n) }
+        // Nothing to do where no region before the last that moved lost its number: most edits
+        // only add regions.
+        let moved = newIndex.indices.contains { newIndex[$0] != $0 }
+        if moved {
+            for i in map.indices {
+                let n = newIndex[Int(map[i])]
+                guard n >= 0 else { throw EditFailure.invalid("a pixel belongs to a region that was removed") }
+                if map[i] != UInt32(n) { map[i] = UInt32(n) }
+            }
         }
         var strokePoints: [SIMD2<Float>] = []
         var outStrokes: [InteriorStroke] = []
