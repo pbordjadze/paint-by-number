@@ -16,8 +16,12 @@ extension EditWork {
     /// stroke, as a coloring book's traced strokes do, or crossing one, is a junction of the
     /// faces, as `node` makes it when the laying meets them. Each side of each
     /// of the line's chains starts a walk round its face (the turn `trace` takes); walks that meet
-    /// are one face; all go a step at a time, so the faces close smallest first, and the walking
-    /// stops when one face is left open: the rest of the area, which needs none of its strokes.
+    /// are one face; all go a step at a time, so the faces close smallest first. The last face
+    /// left open is walked on a while (`FaceWalker.lastFaceSteps`): the rest of the area, whose
+    /// outline runs round the whole area and every web of strokes on it, needs none of its
+    /// strokes and doesn't close in time; a piece the line bounds that is larger than the others
+    /// beside the line, where the rest of the area doesn't reach the line, closes, and its
+    /// strokes are met.
     /// What is chosen is only what the laying then meets: it lays the line on them exactly.
     mutating func strokesBounding(
         _ run: [LatticePoint], touched given: [(index: Int, points: [LatticePoint])], shaped: [Bool]
@@ -194,6 +198,8 @@ struct FaceWalker {
         var back: LatticePoint
         /// The stroke it lies along, -1 for an edge or the line.
         var stroke: Int
+        /// The same piece the other way, -1 for an outline's.
+        var twin = -1
     }
 
     var halves: [Half] = []
@@ -220,6 +226,8 @@ struct FaceWalker {
         guard n >= 2 else { return }
         add(start: p[0], end: p[n - 1], heading: p[1] &- p[0], back: p[n - 2] &- p[n - 1], stroke: stroke)
         add(start: p[n - 1], end: p[0], heading: p[n - 2] &- p[n - 1], back: p[1] &- p[0], stroke: stroke)
+        halves[halves.count - 2].twin = halves.count - 1
+        halves[halves.count - 1].twin = halves.count - 2
     }
 
     /// The half edge a walk takes on from `h`: of those leaving its end, the first clockwise from
@@ -234,7 +242,12 @@ struct FaceWalker {
         return best
     }
 
-    /// The strokes on the faces walked from `starts` that close before the last one open.
+    /// How far the last face left open is walked, in half edges, before it is taken for the rest
+    /// of the area.
+    static let lastFaceSteps = 2048
+
+    /// The strokes on the faces walked from `starts` that close, the last one open only within
+    /// `lastFaceSteps`.
     func strokesOfClosedFaces(from starts: [Int]) -> Set<Int> {
         guard !starts.isEmpty else { return [] }
         // Each half edge's walk, and each walk's face: walks that meet are joined.
@@ -254,9 +267,13 @@ struct FaceWalker {
         // Faces still open: those of the walks still running.
         func openFaces() -> Int { Set(starts.indices.filter { running[$0] }.map(find)).count }
         var budget = 4 * halves.count + 16
-        while openFaces() > 1, budget > 0 {
+        var last = Self.lastFaceSteps
+        while budget > 0, last > 0 {
+            let open = openFaces()
+            if open == 0 { break }
             for w in starts.indices where running[w] {
                 budget -= 1
+                if open == 1 { last -= 1 }
                 guard let n = next(current[w]) else { running[w] = false; continue }
                 if n == starts[w] {
                     running[w] = false
@@ -276,6 +293,10 @@ struct FaceWalker {
         }
         var out = Set<Int>()
         for h in halves.indices where owner[h] >= 0 && halves[h].stroke >= 0 && closed[find(owner[h])] {
+            // A piece of a stroke with the same face on both sides only hangs in it: it divides
+            // nothing.
+            let twin = halves[h].twin
+            if twin >= 0, owner[twin] >= 0, find(owner[twin]) == find(owner[h]) { continue }
             out.insert(halves[h].stroke)
         }
         return out
