@@ -307,6 +307,39 @@ struct BlankTemplateTests {
         #expect(!laid[10]!.tooSmall.isEmpty && laid[11]!.tooSmall.isEmpty)
     }
 
+    /// A shape a line closes through strokes it doesn't touch, which meet the outline partway
+    /// along an edge and one another partway along a stroke (as a coloring book's traced strokes
+    /// do, which no editor laid), is cut off by every editor: the faces editor 11 walks are cut
+    /// wherever two of their lines meet (`Planar`). It walked such strokes from end to end alone,
+    /// so the line's two sides walked one face, and the shape stayed part of the page (review,
+    /// December 3).
+    @Test func aShapeClosedThroughStrokesMeetingMidwayIsCut() throws {
+        var t = try Self.blank()
+        let lines = [
+            [SIMD2<Float>(50, 0), SIMD2(50, 40)],  // meets the frame partway along its top edge
+            [SIMD2<Float>(70, 40), SIMD2(30, 40)],  // crosses the first at its foot
+            [SIMD2<Float>(90, 40), SIMD2(70, 40), SIMD2(70, 60)],  // meets the second at its end
+        ]
+        var art = t.lineArt!
+        for points in lines {
+            art.strokes.append(InteriorStroke(
+                pointStart: UInt32(art.strokePoints.count), pointCount: UInt32(points.count),
+                layer: LineLayer.outline.rawValue, weight: 255, region: 0))
+            art.strokePoints.append(contentsOf: points)
+        }
+        t.lineArt = art
+        expectValid(t)
+        let line = Edit.draw(points: [SIMD2(90, 40), SIMD2(90, 0)])
+        for editor in [10, 11] {
+            let made = try TemplateEditor.apply([line], to: t, editor: editor)
+            #expect(made.outcomes[0].regionsSplit == 1 && made.template.regions.count == 2, "editor \(editor)")
+            expectValid(made.template)
+            let shape = try TemplateEditorTests.region(made.template, 70, 20), page = try TemplateEditorTests.region(made.template, 120, 80)
+            #expect(shape != page)
+            #expect(abs(made.template.regions[shape].area - 40 * 40) < 1, "editor \(editor)")
+        }
+    }
+
     /// Which versions share rules: a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`).
     @Test func editorsShareRulesOnlyWhereTheyLayAlike() throws {
         #expect(TemplateEditor.sameRules(0, 8) && TemplateEditor.sameRules(7, 8))

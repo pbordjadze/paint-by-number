@@ -564,6 +564,9 @@ public enum TemplateEditor {
         let (result, mapping) = try work.finish()
         let checked = verify && Rules(editor: work.editor).checksChanges
             && work.changesHold(in: result, laidOn: template, mapping: mapping, minLabelRadius: LabelSizing.minimumRadius)
+        if verify, Rules(editor: work.editor).checksChanges, let watch = CheckWatch.current {
+            watch.record(held: checked, valid: result.validate(minLabelRadius: LabelSizing.minimumRadius).isValid)
+        }
         if verify, !checked {
             let report = result.validate(minLabelRadius: LabelSizing.minimumRadius)
             guard report.isValid else {
@@ -647,6 +650,31 @@ public enum TemplateEditor {
 
 /// Whether a draw laid as drawn would have been laid the same way nudged
 /// (`EditWork.nudgeIdle`, in every laying of it tried): then the nudged draw makes what it made.
+/// What editor 11's check where an edit changed the template (`EditWork.changesHold`) said of
+/// each edit laid while one is `current`, beside what the whole check said: its tests' view, so
+/// they can tell the check is taken and never passes what `validate` would not.
+final class CheckWatch: @unchecked Sendable {
+    @TaskLocal static var current: CheckWatch?
+
+    private let lock = NSLock()
+    /// Edits the check passed, and of those the ones `validate` found faults in (none, ever).
+    private(set) var held = 0, heldInvalid = 0
+    /// Edits the check sent to the whole check, and of those the ones that were valid.
+    private(set) var sent = 0, sentValid = 0
+
+    func record(held: Bool, valid: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        if held {
+            self.held += 1
+            if !valid { heldInvalid += 1 }
+        } else {
+            sent += 1
+            if valid { sentValid += 1 }
+        }
+    }
+}
+
 final class NudgeWatch {
     var idle = true
 }

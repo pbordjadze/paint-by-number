@@ -224,11 +224,10 @@ extension EditWork {
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
                 if drawn == 0, localRule, i != rest {
-                    // A shape the line drew none of was judged when its last line was drawn: it
-                    // stays with the area beside it, and nothing is said of it.
-                    pieces[i].plan = nil
+                    // A shape the line drew none of was told when its last line was drawn: it is
+                    // judged as ever (left whole, its strokes would leave a piece the line does
+                    // bound undivided), but nothing is said of it again.
                     unseen.insert(i)
-                    continue
                 }
                 let bound = Self.roomBound(pieces[i].rings[0])
                 if bound < detailRoom {

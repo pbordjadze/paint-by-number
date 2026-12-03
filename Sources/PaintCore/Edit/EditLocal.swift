@@ -11,8 +11,10 @@ extension EditWork {
     ///
     /// The faces are walked on the drawing as it lies: the line cut where it meets the strokes it
     /// touches and the edges (`node`, which cuts the edges there for good, as laying it does), the
-    /// outline of each area it lies in, and the other strokes there, each from end to end (a
-    /// line's chains, cut where they met, are strokes from end to end once laid). Each side of each
+    /// outline of each area it lies in, and the other strokes there, all of them cut wherever
+    /// one meets another (`Planar`): a stroke ending partway along an outline or along another
+    /// stroke, as a coloring book's traced strokes do, or crossing one, is a junction of the
+    /// faces, as `node` makes it when the laying meets them. Each side of each
     /// of the line's chains starts a walk round its face (the turn `trace` takes); walks that meet
     /// are one face; all go a step at a time, so the faces close smallest first, and the walking
     /// stops when one face is left open: the rest of the area, which needs none of its strokes.
@@ -43,30 +45,142 @@ extension EditWork {
         let isTouched = Set(touched)
         var chosen = Set<Int>()
         for r in regions.sorted() {
-            var walker = FaceWalker(grid: emptyGrid)
+            var planar = Planar()
             for ring in ringsOf(r) {
-                for h in halves(ring) { walker.add(start: start(h), end: end(h), heading: heading(h), back: arrival(h), stroke: -1) }
+                for h in halves(ring) { planar.add(walk(h), stroke: -1, line: false, oneWay: true) }
             }
-            var starts: [Int] = []
             for piece in pieces where piece.region == r {
-                if piece.stroke < 0 { starts.append(walker.halves.count) }
-                walker.addBothWays(piece.points, stroke: piece.stroke)
-                if piece.stroke < 0 { starts.append(walker.halves.count - 1) }
+                planar.add(piece.points, stroke: piece.stroke, line: piece.stroke < 0, oneWay: false)
             }
             for s in strokes.indices where strokes[s].region == r && shaped[s] && !isTouched.contains(s) {
-                // From end to end: its first and last steps alone.
-                let p = strokes[s].points
-                let first = Lattice.point(p[0]), last = Lattice.point(p[p.count - 1])
-                var i = 1
-                while Lattice.point(p[i]) == first { i += 1 }
-                var j = p.count - 2
-                while Lattice.point(p[j]) == last { j -= 1 }
-                walker.add(start: first, end: last, heading: Lattice.point(p[i]) &- first, back: Lattice.point(p[j]) &- last, stroke: s)
-                walker.add(start: last, end: first, heading: Lattice.point(p[j]) &- last, back: Lattice.point(p[i]) &- first, stroke: s)
+                planar.add(strokes[s].points.map(Lattice.point), stroke: s, line: false, oneWay: false)
             }
+            var walker = FaceWalker(grid: emptyGrid)
+            let starts = planar.cut(into: &walker)
             chosen.formUnion(walker.strokesOfClosedFaces(from: starts))
         }
         return chosen.subtracting(isTouched).sorted()
+    }
+}
+
+/// The polylines of an area's drawing cut wherever one meets another or itself, so that their
+/// pieces meet only at their ends: the planar drawing `FaceWalker` walks. Meetings are found
+/// segment by segment (`Lattice.contact`) among the segments filed in the same cell of a grid.
+struct Planar {
+    private struct Element {
+        var points: [LatticePoint]
+        var stroke: Int
+        var line: Bool
+        var oneWay: Bool
+    }
+
+    private var elements: [Element] = []
+
+    /// A polyline: an outline's half edge (`oneWay`, walked as given), a chain of the line laid
+    /// (`line`: each of its sides starts a walk) or a stroke's.
+    mutating func add(_ points: [LatticePoint], stroke: Int, line: Bool, oneWay: Bool) {
+        var p: [LatticePoint] = []
+        p.reserveCapacity(points.count)
+        for q in points where q != p.last { p.append(q) }
+        guard p.count >= 2 else { return }
+        elements.append(Element(points: p, stroke: stroke, line: line, oneWay: oneWay))
+    }
+
+    /// Files the pieces into `walker`, and returns the half edges of the line's pieces, each side.
+    func cut(into walker: inout FaceWalker) -> [Int] {
+        // Every segment, by element and index, filed by the cells (4 canvas units) its box covers.
+        var segElement: [Int32] = [], segIndex: [Int32] = []
+        var lo: LatticePoint = LatticePoint(repeating: .max), hi = LatticePoint(repeating: .min)
+        for (e, el) in elements.enumerated() {
+            for i in 0..<(el.points.count - 1) {
+                segElement.append(Int32(e))
+                segIndex.append(Int32(i))
+            }
+            for q in el.points { lo = pointwiseMin(lo, q); hi = pointwiseMax(hi, q) }
+        }
+        var cuts = [[(segment: Int, point: LatticePoint)]](repeating: [], count: elements.count)
+        if !segElement.isEmpty {
+            let side = 4 * Lattice.unit
+            let columns = Int((hi.x - lo.x) / side) + 1
+            var filed: [(cell: Int, segment: Int32)] = []
+            filed.reserveCapacity(segElement.count * 2)
+            for k in segElement.indices {
+                let pts = elements[Int(segElement[k])].points, i = Int(segIndex[k])
+                let a = pts[i], b = pts[i + 1]
+                let x0 = Int((min(a.x, b.x) - lo.x) / side), x1 = Int((max(a.x, b.x) - lo.x) / side)
+                let y0 = Int((min(a.y, b.y) - lo.y) / side), y1 = Int((max(a.y, b.y) - lo.y) / side)
+                for y in y0...y1 { for x in x0...x1 { filed.append((y * columns + x, Int32(k))) } }
+            }
+            filed.sort { $0.cell != $1.cell ? $0.cell < $1.cell : $0.segment < $1.segment }
+            var g = 0
+            while g < filed.count {
+                var h = g + 1
+                while h < filed.count, filed[h].cell == filed[g].cell { h += 1 }
+                if h - g >= 2 {
+                    for u in g..<(h - 1) {
+                        let ku = Int(filed[u].segment)
+                        let eu = Int(segElement[ku]), iu = Int(segIndex[ku])
+                        let pu = elements[eu].points
+                        let a0 = pu[iu], a1 = pu[iu + 1]
+                        for v in (u + 1)..<h {
+                            let kv = Int(filed[v].segment)
+                            let ev = Int(segElement[kv]), iv = Int(segIndex[kv])
+                            // A segment and its neighbours along the same polyline meet at their shared point.
+                            if ev == eu, abs(iv - iu) <= 1 { continue }
+                            let pv = elements[ev].points
+                            switch Lattice.contact(a0, a1, pv[iv], pv[iv + 1]) {
+                            case .none: break
+                            case .cross(let q), .touch(let q):
+                                cuts[eu].append((iu, q))
+                                cuts[ev].append((iv, q))
+                            case .overlap(let q0, let q1):
+                                cuts[eu].append((iu, q0)); cuts[eu].append((iu, q1))
+                                cuts[ev].append((iv, q0)); cuts[ev].append((iv, q1))
+                            }
+                        }
+                    }
+                }
+                g = h
+            }
+        }
+        var starts: [Int] = []
+        for (e, el) in elements.enumerated() {
+            // The points with the cuts put in, in order along each segment.
+            var at = cuts[e]
+            at.sort { x, y in
+                if x.segment != y.segment { return x.segment < y.segment }
+                let a = el.points[x.segment]
+                return Lattice.distanceSquared(a, x.point) < Lattice.distanceSquared(a, y.point)
+            }
+            var pieces: [[LatticePoint]] = []
+            var current: [LatticePoint] = [el.points[0]]
+            var c = 0
+            func put(_ q: LatticePoint, cut: Bool) {
+                if q != current.last { current.append(q) }
+                if cut, current.count >= 2 {
+                    pieces.append(current)
+                    current = [q]
+                }
+            }
+            for i in 0..<(el.points.count - 1) {
+                while c < at.count, at[c].segment == i {
+                    put(at[c].point, cut: true)
+                    c += 1
+                }
+                put(el.points[i + 1], cut: false)
+            }
+            if current.count >= 2 { pieces.append(current) }
+            for piece in pieces {
+                if el.oneWay {
+                    walker.addOneWay(piece, stroke: el.stroke)
+                    continue
+                }
+                if el.line { starts.append(walker.halves.count) }
+                walker.addBothWays(piece, stroke: el.stroke)
+                if el.line { starts.append(walker.halves.count - 1) }
+            }
+        }
+        return starts
     }
 }
 
@@ -91,6 +205,13 @@ struct FaceWalker {
     mutating func add(start: LatticePoint, end: LatticePoint, heading: LatticePoint, back: LatticePoint, stroke: Int) {
         grid.file(halves.count, start, start)
         halves.append(Half(start: start, end: end, heading: heading, back: back, stroke: stroke))
+    }
+
+    /// A polyline (no repeated neighbours, at least two points) forwards alone.
+    mutating func addOneWay(_ p: [LatticePoint], stroke: Int) {
+        let n = p.count
+        guard n >= 2 else { return }
+        add(start: p[0], end: p[n - 1], heading: p[1] &- p[0], back: p[n - 2] &- p[n - 1], stroke: stroke)
     }
 
     /// A polyline (no repeated neighbours, at least two points) forwards, then backwards.
