@@ -447,40 +447,38 @@ public enum TemplateEditor {
             watch?.idle = false
             return try applyOther(edit, to: template, verify: verify, snapRadius: snapRadius, reading: reading, rounded: rounded, editor: editor)
         }
-        do {
-            // The line as drawn, before its paints: what `painted` laid to read the pieces, when
-            // it is this line on this template (`ReadLines`).
-            let key = ReadLines.Key(
-                points: points, closed: closed, nudging: paints != nil && !asDrawn, snapRadius: snapRadius, rounded: rounded,
-                editor: editor)
-            var work: EditWork
-            if !reading, let kept = ReadLines.shared.take(key, on: template) {
-                do {
-                    work = try kept.get()
-                } catch {
-                    // Whether its nudge would have moved the line is not kept with a failure.
-                    watch?.idle = false
-                    throw error
-                }
-            } else {
-                work = try EditWork(template, snapRadius: snapRadius)
-                work.roundedBows = rounded
-                work.editor = editor
-                work.closedDraw = closed
-                work.openDraw = !closed
-                do {
-                    try work.draw(points, closed: closed, nudging: key.nudging)
-                    if reading { ReadLines.shared.keep(.success(work), for: key, on: template) }
-                } catch let failure as EditFailure {
-                    if let watch { watch.idle = watch.idle && work.nudgeIdle && !key.nudging }
-                    if reading { ReadLines.shared.keep(.failure(failure), for: key, on: template) }
-                    throw failure
-                }
+        // The line as drawn, before its paints: what `painted` laid to read the pieces, when it is
+        // this line on this template (`ReadLines`).
+        let key = ReadLines.Key(
+            points: points, closed: closed, nudging: paints != nil && !asDrawn, snapRadius: snapRadius, rounded: rounded,
+            editor: editor)
+        var work: EditWork
+        if !reading, let kept = ReadLines.shared.take(key, on: template) {
+            do {
+                work = try kept.get()
+            } catch {
+                // Whether its nudge would have moved the line is not kept with a failure.
+                watch?.idle = false
+                throw error
             }
-            if let watch { watch.idle = watch.idle && work.nudgeIdle && !key.nudging }
-            if let paints { try work.paint(Array(paints.prefix(maximumPoints))) }
-            return try finished(work, template: template, verify: verify)
+        } else {
+            work = try EditWork(template, snapRadius: snapRadius)
+            work.roundedBows = rounded
+            work.editor = editor
+            work.closedDraw = closed
+            work.openDraw = !closed
+            do {
+                try work.draw(points, closed: closed, nudging: key.nudging)
+                if reading { ReadLines.shared.keep(.success(work), for: key, on: template) }
+            } catch let failure as EditFailure {
+                if let watch { watch.idle = watch.idle && work.nudgeIdle && !key.nudging }
+                if reading { ReadLines.shared.keep(.failure(failure), for: key, on: template) }
+                throw failure
+            }
         }
+        if let watch { watch.idle = watch.idle && work.nudgeIdle && !key.nudging }
+        if let paints { try work.paint(Array(paints.prefix(maximumPoints))) }
+        return try finished(work, template: template, verify: verify)
     }
 
     private static func applyOther(
@@ -491,7 +489,7 @@ public enum TemplateEditor {
         work.editor = editor
         switch edit {
         case .draw:
-            break
+            break  // laid in `apply`
         case .split(let points, let closed, let paints):
             work.splitting = true
             try work.draw(points, closed: closed, nudging: true)
@@ -627,6 +625,12 @@ public enum TemplateEditor {
     }
 }
 
+/// Whether a draw laid as drawn would have been laid the same way nudged
+/// (`EditWork.nudgeIdle`, in every laying of it tried): then the nudged draw makes what it made.
+final class NudgeWatch {
+    var idle = true
+}
+
 /// The lines `TemplateEditor.painted` laid to read their pieces, as drawn and before their paints,
 /// kept for the laying of the same line on the same template that follows it (Refine's line read
 /// for its colors and then added to the trail, `EditTrail.add`): the work a line's drawing takes is
@@ -634,12 +638,6 @@ public enum TemplateEditor {
 /// reading; one kept for another template or another line is dropped as the next is read. The same
 /// template is the same bytes (`Template.isIdentical(to:)`), so the result is the one laying it
 /// again makes, byte for byte.
-/// Whether a draw laid as drawn would have been laid the same way nudged
-/// (`EditWork.nudgeIdle`, in every laying of it tried): then the nudged draw makes what it made.
-final class NudgeWatch {
-    var idle = true
-}
-
 final class ReadLines: @unchecked Sendable {
     static let shared = ReadLines()
 
@@ -667,6 +665,14 @@ final class ReadLines: @unchecked Sendable {
             self.template = template
         }
         kept.append((key, work))
+    }
+
+    /// Forgets the line kept (a test's laying without it).
+    func drop() {
+        lock.lock()
+        defer { lock.unlock() }
+        kept = []
+        template = nil
     }
 
     func take(_ key: Key, on template: Template) -> Result<EditWork, EditFailure>? {
