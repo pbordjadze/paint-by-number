@@ -207,7 +207,11 @@ extension EditWork {
         }
         run = Self.dedupe(run)
         guard run.count >= 2, Set(run).count >= 2 else { return }
-        if nudging { run = throughJunctions(run) }
+        if nudging {
+            run = throughJunctions(run)
+        } else if ink == nil, nudgeIdle, throughJunctions(run) != run {
+            nudgeIdle = false
+        }
 
         // The strokes the line might meet: simple ones that stay clear of every outline, those
         // it touches and those touching them, however far the chain of them runs. Each was
