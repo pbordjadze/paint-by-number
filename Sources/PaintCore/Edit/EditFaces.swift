@@ -152,6 +152,7 @@ extension EditWork {
         // each live chain's both ways, by edge), measured once: the edges stand still while the
         // region is cut, and each round traces those still live (`FaceTracer`).
         var tracer = FaceTracer(self, rings: ringHalves, chains: chains.sorted())
+        var unseeded: [(halves: [HalfEdge], polygon: [LatticePoint])]?
         while true {
             if live.isEmpty { break }
             let (cycles, cycleOf) = try tracer.trace()
@@ -173,7 +174,11 @@ extension EditWork {
                 else { holes.append(Cycle(halves: halves, polygon: polygon, area2: area2)) }
             }
             for cycle in cycles { try sort(cycle.map { tracer.halves[$0] }, tracer.polygon(cycle)) }
-            for (k, ring) in original.enumerated() where !seeded.contains(k) { try sort(halves(ring), polygon(ring)) }
+            if unseeded == nil {
+                // The rings no chain reaches stand as they are in every round: measured once.
+                unseeded = original.indices.filter { !seeded.contains($0) }.map { (halves(original[$0]), polygon(original[$0])) }
+            }
+            for ring in unseeded! { try sort(ring.halves, ring.polygon) }
 
             var held = [[Cycle]](repeating: [], count: faces.count)
             // A hole's first vertex outside a face's box is outside the face, and decides.
@@ -365,11 +370,23 @@ extension EditWork {
     /// drawn line never joins, meets the line it lies across this way).
     mutating func reassign(strokes indices: [Int], among areas: Areas, cutters: [Int]) {
         let boundaries = cutters.map { lattice(of: $0) }
+        // Each boundary's box, and theirs together: a step whose box meets none has no contact
+        // with them (`Lattice.contact`), and most of a big area's strokes lie far from its cut.
+        func box(_ p: [LatticePoint]) -> (lo: LatticePoint, hi: LatticePoint) {
+            var lo = LatticePoint(repeating: .max), hi = LatticePoint(repeating: .min)
+            for q in p { lo = pointwiseMin(lo, q); hi = pointwiseMax(hi, q) }
+            return (lo, hi)
+        }
+        let boxes = boundaries.map(box)
+        let all = box(boundaries.flatMap { $0 })
         for i in indices {
             let points = strokes[i].points.map(Lattice.point)
             var inserts: [(segment: Int, point: LatticePoint)] = []
             for k in 0..<(points.count - 1) {
-                for boundary in boundaries {
+                let lo = pointwiseMin(points[k], points[k + 1]), hi = pointwiseMax(points[k], points[k + 1])
+                guard lo.x <= all.hi.x, hi.x >= all.lo.x, lo.y <= all.hi.y, hi.y >= all.lo.y else { continue }
+                for (b, boundary) in boundaries.enumerated() {
+                    guard lo.x <= boxes[b].hi.x, hi.x >= boxes[b].lo.x, lo.y <= boxes[b].hi.y, hi.y >= boxes[b].lo.y else { continue }
                     for j in 0..<(boundary.count - 1) {
                         switch Lattice.contact(points[k], points[k + 1], boundary[j], boundary[j + 1]) {
                         case .cross(let p), .touch(let p): inserts.append((k, p))
