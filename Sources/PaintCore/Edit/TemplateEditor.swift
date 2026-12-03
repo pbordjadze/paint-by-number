@@ -648,8 +648,6 @@ public enum TemplateEditor {
     }
 }
 
-/// Whether a draw laid as drawn would have been laid the same way nudged
-/// (`EditWork.nudgeIdle`, in every laying of it tried): then the nudged draw makes what it made.
 /// What editor 11's check where an edit changed the template (`EditWork.changesHold`) said of
 /// each edit laid while one is `current`, beside what the whole check said: its tests' view, so
 /// they can tell the check is taken and never passes what `validate` would not.
@@ -675,6 +673,8 @@ final class CheckWatch: @unchecked Sendable {
     }
 }
 
+/// Whether a draw laid as drawn would have been laid the same way nudged
+/// (`EditWork.nudgeIdle`, in every laying of it tried): then the nudged draw makes what it made.
 final class NudgeWatch {
     var idle = true
 }

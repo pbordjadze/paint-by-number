@@ -340,6 +340,34 @@ struct BlankTemplateTests {
         }
     }
 
+    /// A chord across a ring of 5,000 strokes cuts both sides of it from the page: the larger
+    /// side, a face of thousands of stroke pieces, is walked round whole (review, December 3:
+    /// a walk cut short at 2,048 steps took it for the rest of the area, and it stayed with the
+    /// page around the ring). Editor 10 cuts the same.
+    @Test func aChordAcrossARingOfThousandsOfStrokesCutsBothSides() throws {
+        var t = try Self.blank()
+        var art = t.lineArt!
+        let n = 5000
+        func at(_ k: Int) -> SIMD2<Float> {
+            let a = 2 * Double.pi * Double(k % n) / Double(n)
+            return SIMD2(Float(80 + 50 * cos(a)), Float(60 + 50 * sin(a)))
+        }
+        for k in 0..<n {
+            art.strokes.append(InteriorStroke(
+                pointStart: UInt32(art.strokePoints.count), pointCount: 2, layer: LineLayer.outline.rawValue, weight: 255, region: 0))
+            art.strokePoints.append(contentsOf: [at(k), at(k + 1)])
+        }
+        t.lineArt = art
+        let line = Edit.draw(points: [SIMD2(40, 30), SIMD2(40, 90)])
+        for editor in [11, 10] {
+            let made = try TemplateEditor.apply([line], to: t, editor: editor)
+            #expect(made.outcomes[0].regionsSplit == 2 && made.template.regions.count == 3, "editor \(editor)")
+            let cap = try TemplateEditorTests.region(made.template, 35, 60), rest = try TemplateEditorTests.region(made.template, 100, 60)
+            let page = try TemplateEditorTests.region(made.template, 5, 5)
+            #expect(Set([cap, rest, page]).count == 3, "editor \(editor)")
+        }
+    }
+
     /// Which versions share rules: a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`).
     @Test func editorsShareRulesOnlyWhereTheyLayAlike() throws {
         #expect(TemplateEditor.sameRules(0, 8) && TemplateEditor.sameRules(7, 8))

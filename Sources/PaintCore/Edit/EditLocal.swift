@@ -16,12 +16,11 @@ extension EditWork {
     /// stroke, as a coloring book's traced strokes do, or crossing one, is a junction of the
     /// faces, as `node` makes it when the laying meets them. Each side of each
     /// of the line's chains starts a walk round its face (the turn `trace` takes); walks that meet
-    /// are one face; all go a step at a time, so the faces close smallest first. The last face
-    /// left open is walked on a while (`FaceWalker.lastFaceSteps`): the rest of the area, whose
-    /// outline runs round the whole area and every web of strokes on it, needs none of its
-    /// strokes and doesn't close in time; a piece the line bounds that is larger than the others
-    /// beside the line, where the rest of the area doesn't reach the line, closes, and its
-    /// strokes are met.
+    /// are one face, and every face is walked round. Its strokes are met but for two faces, which
+    /// need none: one walked round the outside of what the line is joined to (it reaches
+    /// nothing else, so nothing of it divides a piece the line bounds), and one that is surely
+    /// the rest of the area, more than half of it by area whatever else is cut
+    /// (`FaceWalker.strokesOfClosedFaces`). A piece the line bounds is met whole however large.
     /// What is chosen is only what the laying then meets: it lays the line on them exactly.
     mutating func strokesBounding(
         _ run: [LatticePoint], touched given: [(index: Int, points: [LatticePoint])], shaped: [Bool]
@@ -61,7 +60,13 @@ extension EditWork {
             }
             var walker = FaceWalker(grid: emptyGrid)
             let starts = planar.cut(into: &walker)
-            chosen.formUnion(walker.strokesOfClosedFaces(from: starts))
+            // The area's area (twice), and the way round its outline walks.
+            var outer: Int64 = 0, holes: Int64 = 0, sign: Int64 = 0
+            for ring in ringsOf(r) {
+                let a = Lattice.area2(polygon(ring))
+                if ring.isHole { holes += abs(a) } else { outer += abs(a); if sign == 0 { sign = a.signum() } }
+            }
+            chosen.formUnion(walker.strokesOfClosedFaces(from: starts, area2: outer - holes, holes2: holes, sign: sign))
         }
         return chosen.subtracting(isTouched).sorted()
     }
@@ -200,6 +205,8 @@ struct FaceWalker {
         var stroke: Int
         /// The same piece the other way, -1 for an outline's.
         var twin = -1
+        /// Its part of twice the area of a face it bounds (`Lattice.area2`).
+        var area2: Int64 = 0
     }
 
     var halves: [Half] = []
@@ -218,6 +225,14 @@ struct FaceWalker {
         let n = p.count
         guard n >= 2 else { return }
         add(start: p[0], end: p[n - 1], heading: p[1] &- p[0], back: p[n - 2] &- p[n - 1], stroke: stroke)
+        halves[halves.count - 1].area2 = Self.area2(p)
+    }
+
+    /// A polyline's part of twice the area of a ring it is part of.
+    static func area2(_ p: [LatticePoint]) -> Int64 {
+        var sum: Int64 = 0
+        for i in 0..<(p.count - 1) { sum = sum &+ (p[i].x &* p[i + 1].y) &- (p[i + 1].x &* p[i].y) }
+        return sum
     }
 
     /// A polyline (no repeated neighbours, at least two points) forwards, then backwards.
@@ -228,6 +243,9 @@ struct FaceWalker {
         add(start: p[n - 1], end: p[0], heading: p[n - 2] &- p[n - 1], back: p[1] &- p[0], stroke: stroke)
         halves[halves.count - 2].twin = halves.count - 1
         halves[halves.count - 1].twin = halves.count - 2
+        let a = Self.area2(p)
+        halves[halves.count - 2].area2 = a
+        halves[halves.count - 1].area2 = 0 &- a
     }
 
     /// The half edge a walk takes on from `h`: of those leaving its end, the first clockwise from
@@ -242,13 +260,12 @@ struct FaceWalker {
         return best
     }
 
-    /// How far the last face left open is walked, in half edges, before it is taken for the rest
-    /// of the area.
-    static let lastFaceSteps = 2048
-
-    /// The strokes on the faces walked from `starts` that close, the last one open only within
-    /// `lastFaceSteps`.
-    func strokesOfClosedFaces(from starts: [Int]) -> Set<Int> {
+    /// The strokes on the faces walked from `starts`, in an area of twice `area2` (its holes
+    /// `holes2`), whose outline walks the way of `sign` (`Lattice.area2`'s). All but those of a
+    /// face walked the other way (round the outside of what the walks start from, which reaches
+    /// nothing else) and of a face that is surely the rest of the area: more than half of it
+    /// though every other face walked and every hole were cut from it.
+    func strokesOfClosedFaces(from starts: [Int], area2: Int64, holes2: Int64, sign: Int64) -> Set<Int> {
         guard !starts.isEmpty else { return [] }
         // Each half edge's walk, and each walk's face: walks that meet are joined.
         var owner = [Int](repeating: -1, count: halves.count)
@@ -266,14 +283,11 @@ struct FaceWalker {
         }
         // Faces still open: those of the walks still running.
         func openFaces() -> Int { Set(starts.indices.filter { running[$0] }.map(find)).count }
+        // Every walk ends within a turn round the drawing: each half edge is taken once.
         var budget = 4 * halves.count + 16
-        var last = Self.lastFaceSteps
-        while budget > 0, last > 0 {
-            let open = openFaces()
-            if open == 0 { break }
+        while budget > 0, openFaces() > 0 {
             for w in starts.indices where running[w] {
                 budget -= 1
-                if open == 1 { last -= 1 }
                 guard let n = next(current[w]) else { running[w] = false; continue }
                 if n == starts[w] {
                     running[w] = false
@@ -291,8 +305,21 @@ struct FaceWalker {
                 current[w] = n
             }
         }
+        // Each face's area, twice, the way the outline walks: a face walked round the outside of
+        // what it was walked from has none or less.
+        var size = [Int64](repeating: 0, count: starts.count)
+        for h in halves.indices where owner[h] >= 0 { size[find(owner[h])] = size[find(owner[h])] &+ halves[h].area2 &* sign }
+        let faces = starts.indices.filter { find($0) == $0 }
+        var skip = Set(faces.filter { closed[$0] && size[$0] <= 0 })
+        let inner = faces.filter { size[$0] > 0 }.reduce(Int64(0)) { $0 + size[$1] }
+        if let largest = faces.filter({ closed[$0] && size[$0] > 0 }).max(by: { size[$0] < size[$1] }) {
+            // At least its own area less every other face and every hole.
+            let least = size[largest] - (inner - size[largest]) - holes2
+            if least > 0, 2 * least > area2 { skip.insert(largest) }
+        }
         var out = Set<Int>()
-        for h in halves.indices where owner[h] >= 0 && halves[h].stroke >= 0 && closed[find(owner[h])] {
+        // A face the walking didn't finish (none should) is met whole.
+        for h in halves.indices where owner[h] >= 0 && halves[h].stroke >= 0 && !skip.contains(find(owner[h])) {
             // A piece of a stroke with the same face on both sides only hangs in it: it divides
             // nothing.
             let twin = halves[h].twin
