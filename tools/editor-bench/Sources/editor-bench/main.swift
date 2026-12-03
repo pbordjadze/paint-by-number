@@ -34,6 +34,9 @@
 //       first N edits, timed, each template checked byte for byte (Trail.swift's header).
 //   editor-bench probe <template.pbnt> <edits.json> [every]
 //       what a kept template costs: decoded, encoded, the time to encode and decode it.
+//   editor-bench state <template.pbnt> <edits.json> <N> <out.pbnt>
+//       the template the list's first N edits make (laid as `EditTrail` lays them), written out:
+//       a run's state partway, to start another run on (a profile of one edit at N lines).
 //   tools/editor-bench/compare.py <before-dir> <after-dir> compares two runs' steps.csv.
 import Foundation
 import PaintCore
@@ -138,6 +141,15 @@ if args[1] == "probe" {
         let mapMB = Double(t.regionMap.storage.count * 4) / 1e6
         print("\(i + 1),\(format(mapMB)),\(format(Double(raw(t)) / 1e6)),\(enc.count / 1000),\(format(encMs)),\(format(decMs)),\(dec == t),\(fresh / 1000)")
     }
+    exit(0)
+}
+
+if args[1] == "state" {
+    guard args.count == 6, let n = Int(args[4]) else { fail("editor-bench state <template.pbnt> <edits.json> <N> <out.pbnt>") }
+    let list = try JSONDecoder().decode([TemplateEditor.Edit].self, from: Data(contentsOf: URL(fileURLWithPath: args[3])))
+    let (laid, ms) = try timed { try TemplateEditor.apply(Array(list.prefix(n)), to: base) }
+    try laid.template.encoded().write(to: URL(fileURLWithPath: args[5]))
+    print("\(min(n, list.count)) edits laid in \(Int(ms)) ms: \(laid.template.regions.count) regions, \(laid.template.edges.count) edges, \(laid.template.lineArt?.strokes.count ?? 0) strokes")
     exit(0)
 }
 
