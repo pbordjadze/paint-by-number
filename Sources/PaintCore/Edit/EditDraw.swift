@@ -295,9 +295,11 @@ extension EditWork {
         for (i, box) in boxes.enumerated() { strokeGrid.file(i, box.lo, box.hi) }
         var taken = [Bool](repeating: false, count: strokes.count)
         for i in strokeGrid.edges(meeting: lo, hi) where meets(i, run, within: lo, hi) { taken[i] = true }
+        var local = false
         if TemplateEditor.Rules(editor: editor).localLines, !splitting {
             // The strokes on the outlines of the faces the line lies on, but the rest of the area
-            // (`strokesBounding`), which reach as far as those shapes' outlines run.
+            // (`strokesBounding`), which reach as far as those shapes' outlines run; where it
+            // can't tell (a web the line closes clear of the outline), all of them, as before.
             let touched = strokes.indices.filter { taken[$0] }
             let given = touched.map { (index: $0, points: points(of: $0)) }
             let shaped = boxes.indices.map(hasShape)
@@ -306,8 +308,12 @@ extension EditWork {
             // them is found again.
             grid = nil
             judgedContacts = [[Contact]?](repeating: nil, count: strokes.count)
-            for i in more where isCandidate(i) { taken[i] = true }
-        } else {
+            if let more {
+                for i in more where isCandidate(i) { taken[i] = true }
+                local = true
+            }
+        }
+        if !local {
             // And the strokes of the regions the line runs through that touch those regions'
             // outlines: two of them can close a shape between them without meeting at all, as two
             // lines drawn from one shape to another do round the strip between (a stem from a flower

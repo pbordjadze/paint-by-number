@@ -24,7 +24,7 @@ extension EditWork {
     /// What is chosen is only what the laying then meets: it lays the line on them exactly.
     mutating func strokesBounding(
         _ run: [LatticePoint], touched given: [(index: Int, points: [LatticePoint])], shaped: [Bool]
-    ) throws -> [Int] {
+    ) throws -> [Int]? {
         let touched = given.map(\.index)
         var lines = [NodedLine(points: run)] + given.map { NodedLine(points: $0.points) }
         try node(&lines)
@@ -66,7 +66,10 @@ extension EditWork {
                 let a = Lattice.area2(polygon(ring))
                 if ring.isHole { holes += abs(a) } else { outer += abs(a); if sign == 0 { sign = a.signum() } }
             }
-            chosen.formUnion(walker.strokesOfClosedFaces(from: starts, area2: outer - holes, holes2: holes, sign: sign))
+            guard let more = walker.strokesOfClosedFaces(from: starts, area2: outer - holes, holes2: holes, sign: sign) else {
+                return nil
+            }
+            chosen.formUnion(more)
         }
         return chosen.subtracting(isTouched).sorted()
     }
@@ -269,7 +272,7 @@ struct FaceWalker {
     /// face walked the other way (round the outside of what the walks start from, which reaches
     /// nothing else) and of a face that is surely the rest of the area: more than half of it
     /// though every other face walked and every hole were cut from it.
-    func strokesOfClosedFaces(from starts: [Int], area2: Int64, holes2: Int64, sign: Int64) -> Set<Int> {
+    func strokesOfClosedFaces(from starts: [Int], area2: Int64, holes2: Int64, sign: Int64) -> Set<Int>? {
         guard !starts.isEmpty else { return [] }
         // Each half edge's walk, and each walk's face: walks that meet are joined.
         var owner = [Int](repeating: -1, count: halves.count)
@@ -314,7 +317,11 @@ struct FaceWalker {
         var size = [Int64](repeating: 0, count: starts.count)
         for h in halves.indices where owner[h] >= 0 { size[find(owner[h])] = size[find(owner[h])] &+ halves[h].area2 &* sign }
         let faces = starts.indices.filter { find($0) == $0 }
-        var skip = Set(faces.filter { closed[$0] && size[$0] <= 0 })
+        // A face walked round the outside of a web the line closes, clear of the outline, lies in
+        // a face no walk reached, which may be a shape of strokes the web now divides: the walks
+        // can't tell, and the line meets what it met before (nil). One unfinished, likewise.
+        if faces.contains(where: { !closed[$0] || size[$0] < 0 }) { return nil }
+        var skip = Set(faces.filter { size[$0] == 0 })
         let inner = faces.filter { size[$0] > 0 }.reduce(Int64(0)) { $0 + size[$1] }
         // Only a face that reaches the area's outer outline can be its rest: a line inside a
         // closed web of strokes clear of the outline leaves the rest outside the web, where no
