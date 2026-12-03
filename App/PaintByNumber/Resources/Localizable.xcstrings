@@ -7040,7 +7040,7 @@
       }
     },
     "refine.note.full.edit" : {
-      "comment" : "Edit screen toast (SideStore builds' name for Refine): the painting already has the most edits Edit keeps (2,000), so the painter's latest line, fill or color change was not made; nothing changed",
+      "comment" : "Edit screen toast (SideStore builds' name for Refine): the painting already has the most edits Edit keeps (3,000), so the painter's latest line, fill or color change was not made; nothing changed",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -14624,7 +14624,7 @@
       }
     },
     "refine.note.full" : {
-      "comment" : "Refine screen toast: the painting already has the most edits Refine keeps (2,000), so the painter's latest line, fill or color change was not made; nothing changed",
+      "comment" : "Refine screen toast: the painting already has the most edits Refine keeps (3,000), so the painter's latest line, fill or color change was not made; nothing changed",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

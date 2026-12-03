@@ -315,9 +315,9 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         case .full:
             RefineGuidePage.named(
                 String(localized: "refine.note.full", defaultValue: "This painting has as many changes as Refine can keep. Undo a change to make room.",
-                       comment: "Refine screen toast: the painting already has the most edits Refine keeps (2,000), so the painter's latest line, fill or color change was not made; nothing changed"),
+                       comment: "Refine screen toast: the painting already has the most edits Refine keeps (3,000), so the painter's latest line, fill or color change was not made; nothing changed"),
                 String(localized: "refine.note.full.edit", defaultValue: "This painting has as many changes as Edit can keep. Undo a change to make room.",
-                       comment: "Edit screen toast (SideStore builds' name for Refine): the painting already has the most edits Edit keeps (2,000), so the painter's latest line, fill or color change was not made; nothing changed"))
+                       comment: "Edit screen toast (SideStore builds' name for Refine): the painting already has the most edits Edit keeps (3,000), so the painter's latest line, fill or color change was not made; nothing changed"))
         case .left(let count):
             String(localized: "refine.note.left", defaultValue: "\(count) edits no longer fit the new drawing and were left out.",
                    comment: "Refine screen toast after the sliders or a text correction made the template again: how many of the painter's edits no longer apply to it; the argument is the count")

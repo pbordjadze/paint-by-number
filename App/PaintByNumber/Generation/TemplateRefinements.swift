@@ -335,7 +335,7 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
     static let maximumStrokes = 2000
     static let maximumPoints = 4000
     /// How many edits are kept and laid: each is a pass over the template, tens of milliseconds.
-    static let maximumEdits = 2000
+    static let maximumEdits = 3000
     /// The neutral importance map's long side when Vision gave none, as `SubjectImportance`'s.
     static let neutralResolution = 256
 
