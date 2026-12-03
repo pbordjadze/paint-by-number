@@ -50,7 +50,7 @@ extension EditWork {
         for r in regions.sorted() {
             var planar = Planar()
             for ring in ringsOf(r) {
-                for h in halves(ring) { planar.add(walk(h), stroke: -1, line: false, oneWay: true) }
+                for h in halves(ring) { planar.add(walk(h), stroke: -1, line: false, oneWay: true, outer: !ring.isHole) }
             }
             for piece in pieces where piece.region == r {
                 planar.add(piece.points, stroke: piece.stroke, line: piece.stroke < 0, oneWay: false)
@@ -81,18 +81,19 @@ struct Planar {
         var stroke: Int
         var line: Bool
         var oneWay: Bool
+        var outer: Bool
     }
 
     private var elements: [Element] = []
 
     /// A polyline: an outline's half edge (`oneWay`, walked as given), a chain of the line laid
     /// (`line`: each of its sides starts a walk) or a stroke's.
-    mutating func add(_ points: [LatticePoint], stroke: Int, line: Bool, oneWay: Bool) {
+    mutating func add(_ points: [LatticePoint], stroke: Int, line: Bool, oneWay: Bool, outer: Bool = false) {
         var p: [LatticePoint] = []
         p.reserveCapacity(points.count)
         for q in points where q != p.last { p.append(q) }
         guard p.count >= 2 else { return }
-        elements.append(Element(points: p, stroke: stroke, line: line, oneWay: oneWay))
+        elements.append(Element(points: p, stroke: stroke, line: line, oneWay: oneWay, outer: outer))
     }
 
     /// Files the pieces into `walker`, and returns the half edges of the line's pieces, each side.
@@ -181,7 +182,7 @@ struct Planar {
             if current.count >= 2 { pieces.append(current) }
             for piece in pieces {
                 if el.oneWay {
-                    walker.addOneWay(piece, stroke: el.stroke)
+                    walker.addOneWay(piece, stroke: el.stroke, outer: el.outer)
                     continue
                 }
                 if el.line { starts.append(walker.halves.count) }
@@ -207,6 +208,8 @@ struct FaceWalker {
         var twin = -1
         /// Its part of twice the area of a face it bounds (`Lattice.area2`).
         var area2: Int64 = 0
+        /// Part of the area's outer outline (not a hole's).
+        var outer = false
     }
 
     var halves: [Half] = []
@@ -221,11 +224,12 @@ struct FaceWalker {
     }
 
     /// A polyline (no repeated neighbours, at least two points) forwards alone.
-    mutating func addOneWay(_ p: [LatticePoint], stroke: Int) {
+    mutating func addOneWay(_ p: [LatticePoint], stroke: Int, outer: Bool = false) {
         let n = p.count
         guard n >= 2 else { return }
         add(start: p[0], end: p[n - 1], heading: p[1] &- p[0], back: p[n - 2] &- p[n - 1], stroke: stroke)
         halves[halves.count - 1].area2 = Self.area2(p)
+        halves[halves.count - 1].outer = outer
     }
 
     /// A polyline's part of twice the area of a ring it is part of.
@@ -312,7 +316,12 @@ struct FaceWalker {
         let faces = starts.indices.filter { find($0) == $0 }
         var skip = Set(faces.filter { closed[$0] && size[$0] <= 0 })
         let inner = faces.filter { size[$0] > 0 }.reduce(Int64(0)) { $0 + size[$1] }
-        if let largest = faces.filter({ closed[$0] && size[$0] > 0 }).max(by: { size[$0] < size[$1] }) {
+        // Only a face that reaches the area's outer outline can be its rest: a line inside a
+        // closed web of strokes clear of the outline leaves the rest outside the web, where no
+        // walk goes, and every face beside the line is cut from it (a frame on a blank page).
+        var reaches = Set<Int>()
+        for h in halves.indices where owner[h] >= 0 && halves[h].outer { reaches.insert(find(owner[h])) }
+        if let largest = faces.filter({ closed[$0] && size[$0] > 0 && reaches.contains($0) }).max(by: { size[$0] < size[$1] }) {
             // At least its own area less every other face and every hole.
             let least = size[largest] - (inner - size[largest]) - holes2
             if least > 0, 2 * least > area2 { skip.insert(largest) }

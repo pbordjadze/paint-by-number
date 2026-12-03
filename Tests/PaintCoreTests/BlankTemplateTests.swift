@@ -368,6 +368,38 @@ struct BlankTemplateTests {
         }
     }
 
+    /// A line across a frame of strokes clear of the page's edge cuts both sides of it from the
+    /// band outside (a frame drawn on a blank page): the larger side, though more than half the
+    /// page, isn't the rest of it, which no face beside the line reaches (review, December 3:
+    /// editor 11 took it for the rest, and the frame's right side stayed with the band).
+    @Test func aLineAcrossAFrameOfStrokesCutsBothSides() throws {
+        for perSide in [4, 40] {
+            var t = try Self.blank()
+            var art = t.lineArt!
+            let corners: [SIMD2<Float>] = [SIMD2(5, 5), SIMD2(155, 5), SIMD2(155, 115), SIMD2(5, 115)]
+            for c in 0..<4 {
+                let a = corners[c], b = corners[(c + 1) % 4]
+                for k in 0..<perSide {
+                    art.strokes.append(InteriorStroke(
+                        pointStart: UInt32(art.strokePoints.count), pointCount: 2, layer: LineLayer.outline.rawValue, weight: 255,
+                        region: 0))
+                    art.strokePoints.append(contentsOf: [
+                        a + (b - a) * Float(k) / Float(perSide), a + (b - a) * Float(k + 1) / Float(perSide),
+                    ])
+                }
+            }
+            t.lineArt = art
+            let line = Edit.draw(points: [SIMD2(30, 5), SIMD2(30, 115)])
+            for editor in [11, 10] {
+                let made = try TemplateEditor.apply([line], to: t, editor: editor)
+                #expect(made.outcomes[0].regionsSplit == 2 && made.template.regions.count == 3, "\(perSide) a side, editor \(editor)")
+                let left = try TemplateEditorTests.region(made.template, 15, 60), right = try TemplateEditorTests.region(made.template, 90, 60)
+                let band = try TemplateEditorTests.region(made.template, 2, 2)
+                #expect(Set([left, right, band]).count == 3, "\(perSide) a side, editor \(editor)")
+            }
+        }
+    }
+
     /// Which versions share rules: a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`).
     @Test func editorsShareRulesOnlyWhereTheyLayAlike() throws {
         #expect(TemplateEditor.sameRules(0, 8) && TemplateEditor.sameRules(7, 8))
