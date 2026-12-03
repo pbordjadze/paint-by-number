@@ -291,8 +291,8 @@ struct FaceWalker {
     /// A walk the other way (less than no area) goes round the outside of a web clear of the
     /// outline, a hole in the face that holds it, which may be a shape of strokes the web now
     /// divides: that face is found (`enclosing`) and walked too, until a walk round its outside
-    /// is reached, and the face is all of its walks. Nil where a walk didn't come to its end, or
-    /// the face holding a web can't be told: the line then meets what it met before.
+    /// is reached, and the face is all of its walks. Nil where the face holding a web can't be
+    /// told: the line then meets what it met before.
     func strokesOfClosedFaces(from lineStarts: [Int], area2: Int64, holes2: Int64, sign: Int64) -> Set<Int>? {
         guard !lineStarts.isEmpty else { return [] }
         // Each half edge's walk, and each walk's cycle: walks that meet are joined.
@@ -360,7 +360,6 @@ struct FaceWalker {
             }
             walk()
         }
-        if starts.indices.contains(where: { find($0) == $0 && !closed[$0] }) { return nil }
         // Each cycle's face: a hole's is the face beyond it.
         var outward: [Int: Int] = [:]
         for hole in holes { outward[find(hole.cycle)] = find(hole.beyond) }
@@ -369,13 +368,18 @@ struct FaceWalker {
             while let o = outward[f], steps <= starts.count { f = o; steps += 1 }
             return f
         }
-        var area = [Int64](repeating: 0, count: starts.count)
-        for c in starts.indices where find(c) == c { area[faceOf(c)] += size[c] }
+        // A face the walking didn't finish (a line along a stroke or an edge can leave a walk
+        // that never comes back to its start) is met as far as it was walked, never left out.
+        var area = [Int64](repeating: 0, count: starts.count), finished = [Bool](repeating: true, count: starts.count)
+        for c in starts.indices where find(c) == c {
+            area[faceOf(c)] += size[c]
+            if !closed[c] { finished[faceOf(c)] = false }
+        }
         let faces = Set(starts.indices.filter { find($0) == $0 }.map(faceOf)).sorted()
-        if faces.contains(where: { area[$0] < 0 }) { return nil }
+        if faces.contains(where: { finished[$0] && area[$0] < 0 }) { return nil }
         // A face of no area is a web that encloses nothing (a line ending in the open, or on a
         // tail): it divides nothing.
-        var skip = Set(faces.filter { area[$0] == 0 })
+        var skip = Set(faces.filter { finished[$0] && area[$0] == 0 })
         let inner = faces.filter { area[$0] > 0 }.reduce(Int64(0)) { $0 + area[$1] }
         var faceOfHalf = [Int](repeating: -1, count: halves.count)
         for h in halves.indices where owner[h] >= 0 { faceOfHalf[h] = faceOf(owner[h]) }
@@ -384,7 +388,7 @@ struct FaceWalker {
         // face beside the line is cut from it (a frame on a blank page).
         var reaches = Set<Int>()
         for h in halves.indices where faceOfHalf[h] >= 0 && halves[h].outer { reaches.insert(faceOfHalf[h]) }
-        if let largest = faces.filter({ area[$0] > 0 && reaches.contains($0) }).max(by: { area[$0] < area[$1] }) {
+        if let largest = faces.filter({ finished[$0] && area[$0] > 0 && reaches.contains($0) }).max(by: { area[$0] < area[$1] }) {
             // At least its own area less every other face and every hole.
             let least = area[largest] - (inner - area[largest]) - holes2
             if least > 0, 2 * least > area2 { skip.insert(largest) }
