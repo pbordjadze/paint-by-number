@@ -285,11 +285,33 @@ struct BlankTemplateTests {
         }
     }
 
+    /// A line cutting an area is not held to a far shape of strokes there it doesn't bound
+    /// (editor 11): a tiny loop with a tail, too small to be an area of its own when drawn, stays
+    /// in the area a later line across the tail cuts in two, and is not said to be too small
+    /// again. Editor 10 met the whole web of strokes the line touched, judged the loop again and
+    /// said so, every line.
+    @Test func aFarShapeIsNotJudgedAgainByALineAcrossItsWeb() throws {
+        let box = Edit.draw(points: [SIMD2(20, 20), SIMD2(140, 20), SIMD2(140, 100), SIMD2(20, 100)], closed: true)
+        let loop = Edit.draw(points: [SIMD2(110, 59), SIMD2(112, 59), SIMD2(112, 61), SIMD2(110, 61)], closed: true)
+        let tail = Edit.draw(points: [SIMD2(110, 60), SIMD2(50, 60)])
+        let across = Edit.draw(points: [SIMD2(80, 20), SIMD2(80, 100)])
+        let t = try Self.blank()
+        var laid: [Int: TemplateEditor.Outcome] = [:]
+        for editor in [10, 11] {
+            let made = try TemplateEditor.apply([box, loop, tail, across], to: t, editor: editor)
+            #expect(!made.outcomes[1].tooSmall.isEmpty, "the loop is too small to be an area")
+            #expect(made.outcomes[3].regionsSplit == 1)
+            expectValid(made.template)
+            laid[editor] = made.outcomes[3]
+        }
+        #expect(!laid[10]!.tooSmall.isEmpty && laid[11]!.tooSmall.isEmpty)
+    }
+
     /// Which versions share rules: a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`).
     @Test func editorsShareRulesOnlyWhereTheyLayAlike() throws {
         #expect(TemplateEditor.sameRules(0, 8) && TemplateEditor.sameRules(7, 8))
         #expect(!TemplateEditor.sameRules(8, 9) && !TemplateEditor.sameRules(9, 10) && !TemplateEditor.sameRules(8, 10))
-        #expect(TemplateEditor.sameRules(10, TemplateEditor.version))
+        #expect(!TemplateEditor.sameRules(10, 11) && TemplateEditor.sameRules(11, TemplateEditor.version))
         let page = try TemplateEditor.blank(
             width: 400, height: 400, photo: RGBAImage(width: 40, height: 40, fill: SIMD4(255, 255, 255, 255)), colorSpace: .sRGB)
         var seven = EditTrail(base: page, editor: 7)

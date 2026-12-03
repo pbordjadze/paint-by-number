@@ -43,10 +43,13 @@ struct EditGoldenTests {
     /// takes the same paint either way (`BlankTemplateTests`' `aBandAnOpenLineClosesWith…` and
     /// `aFillMatchesAPaintWithinTheLinesTolerance` pin those). 10's is 9's: the open line's sliver
     /// rule it retired declines nothing of the fixture (`BlankTemplateTests.aListLaysByTheRulesOfItsEditor`).
+    /// 11's is 10's: none of its draws cuts an area with a piece it doesn't bound, and its
+    /// edits hold where they changed the template (`BlankTemplateTests`' `aFarShapeIsNotJudgedAgain…`
+    /// and `EditCheckTests` pin those).
     static let pins: [Int: UInt64] = [
         1: 0x609c_c372_67f9_af85, 2: 0x609c_c372_67f9_af85, 3: 0x609c_c372_67f9_af85, 4: 0x609c_c372_67f9_af85,
         5: 0x609c_c372_67f9_af85, 6: 0xfc89_3354_b530_d48d, 7: 0xfc89_3354_b530_d48d, 8: 0xfc89_3354_b530_d48d,
-        9: 0xfc89_3354_b530_d48d, 10: 0xfc89_3354_b530_d48d,
+        9: 0xfc89_3354_b530_d48d, 10: 0xfc89_3354_b530_d48d, 11: 0xfc89_3354_b530_d48d,
     ]
 
     /// The kinds of edit, one per case of `TemplateEditor.Edit`.

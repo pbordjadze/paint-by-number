@@ -153,8 +153,15 @@ public enum TemplateEditor {
     /// area, and a fill there flooded that whole area), so such a band is cut as a detail area
     /// again, as before 9; the fill's tolerance stays. A list keeps the rules of the editor it
     /// records (`Rules`), its new edits too, so a painting made before keeps its areas and paints
-    /// when it is made again.
-    public static let version = 10
+    /// when it is made again. 11 (December 3, 2026): a line's work stays near the line, so a
+    /// template drawn from scratch with ten thousand lines lays each as fast as its hundredth.
+    /// A drawn line meets the strokes it touches and those bounding the faces it lies on but the
+    /// largest, where it met every stroke of every web it touched; a piece of an area it cuts
+    /// that it doesn't bound (a far shape of strokes alone, judged when its last stroke was
+    /// drawn) is not cut off again, nor said to be too small; and an edit is checked where it
+    /// changed the template (`EditWork.changesHold`), the whole template only where that finds
+    /// a fault (`Rules.localLines`, `Rules.checksChanges`).
+    public static let version = 11
 
     /// The rules of laying that differ between editor versions, the one place a version gates
     /// what an edit makes: a list laid with an `editor` (`apply(_:to:verify:editor:)`,
