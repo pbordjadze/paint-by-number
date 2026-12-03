@@ -21,8 +21,9 @@ extension EditWork {
     /// it by area whatever else is cut (`FaceWalker.strokesOfClosedFaces`). A piece the line
     /// bounds is met whole however large. Where a walk goes round the outside of a web the line
     /// is joined to clear of the outline (a shape drawn in the open, a line on an island of
-    /// strokes), the face the web lies in was walked by none, and the web may divide it with
-    /// strokes no walk met: nil, and the line meets every stroke editor 10 met.
+    /// strokes), the face that holds the web is walked too: the web may divide it from what lies
+    /// beyond its strokes. Nil where that can't be told, and the line meets every stroke editor
+    /// 10 met.
     /// What is chosen is only what the laying then meets: it lays the line on them exactly.
     mutating func strokesBounding(
         _ run: [LatticePoint], touched given: [(index: Int, points: [LatticePoint])], shaped: [Bool]
@@ -215,9 +216,14 @@ struct FaceWalker {
         var area2: Int64 = 0
         /// Part of the area's outer outline (not a hole's).
         var outer = false
+        /// Its points (`pieces`), the way they were added.
+        var piece = 0
     }
 
     var halves: [Half] = []
+    /// The pieces' points, and their half edges: forwards, and backwards (-1 for an outline's).
+    var pieces: [[LatticePoint]] = []
+    var pieceHalves: [(forward: Int, backward: Int)] = []
     /// The half edges by their starts, filed by cell.
     private var grid: EditWork.EdgeGrid
 
@@ -235,6 +241,9 @@ struct FaceWalker {
         add(start: p[0], end: p[n - 1], heading: p[1] &- p[0], back: p[n - 2] &- p[n - 1], stroke: stroke)
         halves[halves.count - 1].area2 = Self.area2(p)
         halves[halves.count - 1].outer = outer
+        halves[halves.count - 1].piece = pieces.count
+        pieces.append(p)
+        pieceHalves.append((halves.count - 1, -1))
     }
 
     /// A polyline's part of twice the area of a ring it is part of.
@@ -255,6 +264,10 @@ struct FaceWalker {
         let a = Self.area2(p)
         halves[halves.count - 2].area2 = a
         halves[halves.count - 1].area2 = 0 &- a
+        halves[halves.count - 2].piece = pieces.count
+        halves[halves.count - 1].piece = pieces.count
+        pieces.append(p)
+        pieceHalves.append((halves.count - 2, halves.count - 1))
     }
 
     /// The half edge a walk takes on from `h`: of those leaving its end, the first clockwise from
@@ -269,83 +282,173 @@ struct FaceWalker {
         return best
     }
 
-    /// The strokes on the faces walked from `starts`, in an area of twice `area2` (its holes
+    /// The strokes on the faces walked from `lineStarts`, in an area of twice `area2` (its holes
     /// `holes2`), whose outline walks the way of `sign` (`Lattice.area2`'s). All but those of a
     /// face with no area (a line's two sides, where it divides nothing) and of a face that is
     /// surely the rest of the area: it reaches the outline, and is more than half of the area
-    /// though every other face walked and every hole were cut from it. Nil where a face was
-    /// walked the other way, round the outside of a web clear of the outline, or not to its end.
-    func strokesOfClosedFaces(from starts: [Int], area2: Int64, holes2: Int64, sign: Int64) -> Set<Int>? {
-        guard !starts.isEmpty else { return [] }
-        // Each half edge's walk, and each walk's face: walks that meet are joined.
+    /// though every other face walked and every hole were cut from it.
+    ///
+    /// A walk the other way (less than no area) goes round the outside of a web clear of the
+    /// outline, a hole in the face that holds it, which may be a shape of strokes the web now
+    /// divides: that face is found (`enclosing`) and walked too, until a walk round its outside
+    /// is reached, and the face is all of its walks. Nil where a walk didn't come to its end, or
+    /// the face holding a web can't be told: the line then meets what it met before.
+    func strokesOfClosedFaces(from lineStarts: [Int], area2: Int64, holes2: Int64, sign: Int64) -> Set<Int>? {
+        guard !lineStarts.isEmpty else { return [] }
+        // Each half edge's walk, and each walk's cycle: walks that meet are joined.
+        var starts: [Int] = [], current: [Int] = [], running: [Bool] = [], closed: [Bool] = []
         var owner = [Int](repeating: -1, count: halves.count)
-        var face = Array(starts.indices)
+        var cycle: [Int] = []
         func find(_ w: Int) -> Int {
             var w = w
-            while face[w] != w { face[w] = face[face[w]]; w = face[w] }
+            while cycle[w] != w { cycle[w] = cycle[cycle[w]]; w = cycle[w] }
             return w
         }
-        var current = starts
-        var running = [Bool](repeating: true, count: starts.count)
-        var closed = [Bool](repeating: false, count: starts.count)
-        for (w, h) in starts.enumerated() {
-            if owner[h] >= 0 { running[w] = false; face[w] = find(owner[h]) } else { owner[h] = w }
+        func begin(_ h: Int) -> Int {
+            let w = starts.count
+            starts.append(h); current.append(h); cycle.append(w); closed.append(false)
+            if owner[h] >= 0 { running.append(false); cycle[w] = find(owner[h]) } else { owner[h] = w; running.append(true) }
+            return w
         }
-        // Faces still open: those of the walks still running.
-        func openFaces() -> Int { Set(starts.indices.filter { running[$0] }.map(find)).count }
         // Every walk ends within a turn round the drawing: each half edge is taken once.
-        var budget = 4 * halves.count + 16
-        while budget > 0, openFaces() > 0 {
-            for w in starts.indices where running[w] {
-                budget -= 1
-                guard let n = next(current[w]) else { running[w] = false; continue }
-                if n == starts[w] {
-                    running[w] = false
-                    closed[find(w)] = true
-                    continue
+        func walk() {
+            var budget = 4 * halves.count + 16
+            while budget > 0, running.contains(true) {
+                for w in starts.indices where running[w] {
+                    budget -= 1
+                    guard let n = next(current[w]) else { running[w] = false; continue }
+                    if n == starts[w] {
+                        running[w] = false
+                        closed[find(w)] = true
+                        continue
+                    }
+                    if owner[n] >= 0, find(owner[n]) != find(w) {
+                        // Another walk's cycle: this one stops, the other goes on round it.
+                        cycle[find(w)] = find(owner[n])
+                        running[w] = false
+                        continue
+                    }
+                    if owner[n] == w { running[w] = false; continue }
+                    if owner[n] < 0 { owner[n] = w }
+                    current[w] = n
                 }
-                if owner[n] >= 0, find(owner[n]) != find(w) {
-                    // Another walk's face: this one stops, the other goes on round it.
-                    face[find(w)] = find(owner[n])
-                    running[w] = false
-                    continue
-                }
-                if owner[n] == w { running[w] = false; continue }
-                if owner[n] < 0 { owner[n] = w }
-                current[w] = n
             }
         }
-        // Each face's area, twice, the way the outline walks: a face walked round the outside of
-        // what it was walked from has none or less.
-        var size = [Int64](repeating: 0, count: starts.count)
-        for h in halves.indices where owner[h] >= 0 { size[find(owner[h])] = size[find(owner[h])] &+ halves[h].area2 &* sign }
-        let faces = starts.indices.filter { find($0) == $0 }
-        // A face walked round the outside of a web the line closes, clear of the outline, lies in
-        // a face no walk reached, which may be a shape of strokes the web now divides: the walks
-        // can't tell, and the line meets what it met before (nil). One unfinished, likewise.
-        if faces.contains(where: { !closed[$0] || size[$0] < 0 }) { return nil }
+        for h in lineStarts { _ = begin(h) }
+        walk()
+        // Each cycle's area, twice, the way the outline walks: one round the outside of a web
+        // has none (the web encloses nothing) or less.
+        var size: [Int64] = []
+        func measure() {
+            size = [Int64](repeating: 0, count: starts.count)
+            for h in halves.indices where owner[h] >= 0 { size[find(owner[h])] = size[find(owner[h])] &+ halves[h].area2 &* sign }
+        }
+        // The cycles round webs clear of the outline, each with the walk of the cycle beyond it.
+        var holes: [(cycle: Int, beyond: Int)] = []
+        while true {
+            measure()
+            let done = Set(holes.map { find($0.cycle) }), beyond = Set(holes.map { find($0.beyond) })
+            // A web reached from a hole (between it and the face's outside) is a hole too, though
+            // it encloses nothing.
+            let open = starts.indices.filter {
+                find($0) == $0 && closed[$0] && !done.contains($0) && (size[$0] < 0 || (size[$0] == 0 && beyond.contains($0)))
+            }
+            if open.isEmpty { break }
+            for c in open {
+                guard let h = enclosing(cycle: c, owner: owner, find: find, sign: sign) else { return nil }
+                holes.append((c, begin(h)))
+            }
+            walk()
+        }
+        if starts.indices.contains(where: { find($0) == $0 && !closed[$0] }) { return nil }
+        // Each cycle's face: a hole's is the face beyond it.
+        var outward: [Int: Int] = [:]
+        for hole in holes { outward[find(hole.cycle)] = find(hole.beyond) }
+        func faceOf(_ c: Int) -> Int {
+            var f = find(c), steps = 0
+            while let o = outward[f], steps <= starts.count { f = o; steps += 1 }
+            return f
+        }
+        var area = [Int64](repeating: 0, count: starts.count)
+        for c in starts.indices where find(c) == c { area[faceOf(c)] += size[c] }
+        let faces = Set(starts.indices.filter { find($0) == $0 }.map(faceOf)).sorted()
+        if faces.contains(where: { area[$0] < 0 }) { return nil }
         // A face of no area is a web that encloses nothing (a line ending in the open, or on a
         // tail): it divides nothing.
-        var skip = Set(faces.filter { size[$0] == 0 })
-        let inner = faces.filter { size[$0] > 0 }.reduce(Int64(0)) { $0 + size[$1] }
+        var skip = Set(faces.filter { area[$0] == 0 })
+        let inner = faces.filter { area[$0] > 0 }.reduce(Int64(0)) { $0 + area[$1] }
+        var faceOfHalf = [Int](repeating: -1, count: halves.count)
+        for h in halves.indices where owner[h] >= 0 { faceOfHalf[h] = faceOf(owner[h]) }
         // Only a face that reaches the area's outer outline can be its rest: a line inside a
-        // closed web of strokes clear of the outline leaves the rest outside the web, where no
-        // walk goes, and every face beside the line is cut from it (a frame on a blank page).
+        // closed web of strokes clear of the outline leaves the rest outside the web, and every
+        // face beside the line is cut from it (a frame on a blank page).
         var reaches = Set<Int>()
-        for h in halves.indices where owner[h] >= 0 && halves[h].outer { reaches.insert(find(owner[h])) }
-        if let largest = faces.filter({ closed[$0] && size[$0] > 0 && reaches.contains($0) }).max(by: { size[$0] < size[$1] }) {
+        for h in halves.indices where faceOfHalf[h] >= 0 && halves[h].outer { reaches.insert(faceOfHalf[h]) }
+        if let largest = faces.filter({ area[$0] > 0 && reaches.contains($0) }).max(by: { area[$0] < area[$1] }) {
             // At least its own area less every other face and every hole.
-            let least = size[largest] - (inner - size[largest]) - holes2
+            let least = area[largest] - (inner - area[largest]) - holes2
             if least > 0, 2 * least > area2 { skip.insert(largest) }
         }
         var out = Set<Int>()
-        for h in halves.indices where owner[h] >= 0 && halves[h].stroke >= 0 && !skip.contains(find(owner[h])) {
+        for h in halves.indices where faceOfHalf[h] >= 0 && halves[h].stroke >= 0 && !skip.contains(faceOfHalf[h]) {
             // A piece of a stroke with the same face on both sides only hangs in it: it divides
             // nothing.
             let twin = halves[h].twin
-            if twin >= 0, owner[twin] >= 0, find(owner[twin]) == find(owner[h]) { continue }
+            if twin >= 0, faceOfHalf[twin] == faceOfHalf[h] { continue }
             out.insert(halves[h].stroke)
         }
         return out
+    }
+
+    /// The half edge that starts a walk round the face holding the web `cycle` goes round the
+    /// outside of: the first piece a ray meets going left from the web's leftmost point (lowest
+    /// of those), taken the way that has the face beside it. The ray runs a hair below that
+    /// point (+y), so a piece through a point at its height is met only if it runs below it, and
+    /// of those leaving one point, the one nearest the web. Nil where the side towards the web
+    /// has no half edge (an outline's other side).
+    func enclosing(cycle c: Int, owner: [Int], find: (Int) -> Int, sign: Int64) -> Int? {
+        var from: LatticePoint?
+        for h in halves.indices where owner[h] >= 0 && find(owner[h]) == c {
+            for q in pieces[halves[h].piece] where from.map({ q.x < $0.x || (q.x == $0.x && q.y < $0.y) }) ?? true { from = q }
+        }
+        guard let p = from else { return nil }
+        // a·b against c·d, exactly.
+        func less(_ a: Int64, _ b: Int64, _ c: Int64, _ d: Int64) -> Bool {
+            let l = a.multipliedFullWidth(by: b), r = c.multipliedFullWidth(by: d)
+            return l.high != r.high ? l.high < r.high : l.low < r.low
+        }
+        // The nearest crossing so far, at x = n / d, its piece's way up from below the ray
+        // (`up`), and the half edges along it with the way each runs in y.
+        var best: (n: Int64, d: Int64, up: LatticePoint)?
+        var met: [(half: Int, dy: Int64)] = []
+        for (k, piece) in pieces.enumerated() {
+            let (forward, backward) = pieceHalves[k]
+            for i in 0..<(piece.count - 1) {
+                let a = piece[i], b = piece[i + 1]
+                guard (a.y > p.y) != (b.y > p.y) else { continue }
+                let lo = a.y < b.y ? a : b, hi = a.y < b.y ? b : a
+                let d = hi.y - lo.y, n = lo.x * d + (p.y - lo.y) * (hi.x - lo.x), up = hi &- lo
+                guard less(n, 1, p.x, d) else { continue }
+                if let m = best {
+                    if less(n, m.d, m.n, d) { continue }
+                    if !less(m.n, d, n, m.d) {
+                        // Through the same point: the one nearer the web, a hair below it.
+                        let turn = up.x * m.up.y - up.y * m.up.x
+                        if turn < 0 { continue }
+                        if turn == 0 {
+                            met.append((forward, b.y - a.y))
+                            if backward >= 0 { met.append((backward, a.y - b.y)) }
+                            continue
+                        }
+                    }
+                }
+                best = (n, d, up)
+                met = [(forward, b.y - a.y)]
+                if backward >= 0 { met.append((backward, a.y - b.y)) }
+            }
+        }
+        // The face lies left of each half edge (`Lattice.area2`'s left) where the outline walks
+        // positive, right of it otherwise; the web lies at +x from the piece.
+        return met.first { $0.dy * sign < 0 }?.half
     }
 }

@@ -160,11 +160,13 @@ public enum TemplateEditor {
     /// strokes alone, judged when its last stroke was drawn, is not judged again by every line,
     /// and a piece it doesn't bound is not said to be too small; and an edit is checked where it
     /// changed the template (`EditWork.changesHold`), the whole template only where that finds
-    /// a fault (`Rules.localLines`, `Rules.checksChanges`). A line joined to a web clear of the
-    /// area's outline (a shape drawn in the open) meets what it met before. Where 11 lays a line
-    /// otherwise than 10, beyond the strokes it no longer meets: a far sliver 10 met and judged
-    /// no longer changes the piece beside the line, and in a dense web of tiny shapes a line
-    /// declined may let other pieces go than 10 let go; each a valid template.
+    /// a fault (`Rules.localLines`, `Rules.checksChanges`). A web the line closes clear of the
+    /// area's outline (a shape drawn in the open) has the face holding it walked too, so the
+    /// strokes round that face are met, though they reach neither the line nor the outline.
+    /// Where 11 lays a line otherwise than 10, beyond the strokes it no longer meets: a far
+    /// sliver 10 met and judged no longer changes the piece beside the line, and in a dense web
+    /// of tiny shapes a line declined may let other pieces go than 10 let go; each a valid
+    /// template.
     public static let version = 11
 
     /// The rules of laying that differ between editor versions, the one place a version gates

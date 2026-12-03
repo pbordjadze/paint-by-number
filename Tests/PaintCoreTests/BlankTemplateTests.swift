@@ -439,8 +439,12 @@ struct BlankTemplateTests {
     }
 
     /// Lines attached only to a web of strokes clear of the outline, or to one the outline
-    /// closes, cut the page as editor 10 cuts it: a bump on a frame inside a frame, a shape on an
-    /// island, a shape inside a diamond standing on its point, a tail from a frame.
+    /// closes, cut the page as editor 10 cuts it: a shape on an island, a shape inside a diamond
+    /// standing on its point, a tail from a frame. A bump on a frame inside a frame is cut as
+    /// before; the frames around it may be cut otherwise: inside a frame clear of the outline,
+    /// editor 11 walks the face between the frames and cuts the outer frame too, and inside one
+    /// the outline closes, it takes that face for the rest of the page and cuts neither frame,
+    /// strokes it doesn't bound.
     @Test func linesOnWebsClearOfTheOutlineCutAsBefore() throws {
         let page = try Self.blank()
         func frame(_ x0: Float, _ y0: Float, _ x1: Float, _ y1: Float) -> [[SIMD2<Float>]] {
@@ -448,9 +452,16 @@ struct BlankTemplateTests {
             return (0..<4).map { [c[$0], c[($0 + 1) % 4]] }
         }
         let bump: [SIMD2<Float>] = [SIMD2(50, 50), SIMD2(30, 50), SIMD2(30, 70), SIMD2(50, 70)]
+        for outer: Float in [10, 0] {
+            let t = Self.traced(page, frame(outer, 10, 150, 110) + frame(50, 40, 110, 80))
+            for editor in [10, 11] {
+                let made = try TemplateEditor.apply(.draw(points: bump), to: t, editor: editor).template
+                let inBump = try TemplateEditorTests.region(made, 40, 60)
+                #expect(made.regions[inBump].area == 400, "frame at \(outer), editor \(editor)")
+                #expect(try TemplateEditorTests.region(made, 20, 60) != inBump && TemplateEditorTests.region(made, 80, 60) != inBump)
+            }
+        }
         let cases: [(String, Template, Edit)] = [
-            ("bump on a frame in a frame", Self.traced(page, frame(10, 10, 150, 110) + frame(50, 40, 110, 80)), .draw(points: bump)),
-            ("bump on a frame in a frame on the outline", Self.traced(page, frame(0, 10, 150, 110) + frame(50, 40, 110, 80)), .draw(points: bump)),
             ("shape on an island", Self.traced(page, frame(0, 10, 100, 110) + frame(40, 50, 60, 70)),
              .draw(points: [SIMD2(60, 60), SIMD2(80, 50), SIMD2(80, 70)], closed: true)),
             ("shape in a diamond on its point", Self.traced(page, [
