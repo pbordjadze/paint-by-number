@@ -449,20 +449,24 @@ extension TemplateLineArt {
 
 // MARK: - Binary IO
 
+/// Bytes gathered in an array and made `Data` once: a `Data` grown a field at a time spent most
+/// of a big template's encoding (an undo stop's, every edit) in its appends.
 struct BinaryWriter {
-    var data = Data()
+    private var bytes: [UInt8] = []
+
+    var data: Data { Data(bytes) }
 
     mutating func write<T: BitwiseCopyable>(_ value: T) {
-        withUnsafeBytes(of: value) { data.append(contentsOf: $0) }
+        withUnsafeBytes(of: value) { bytes.append(contentsOf: $0) }
     }
 
-    mutating func write(bytes: Data) {
-        data.append(bytes)
+    mutating func write(bytes more: Data) {
+        bytes.append(contentsOf: more)
     }
 
     mutating func writeArray<T: BitwiseCopyable>(_ values: [T]) {
         write(UInt32(values.count))
-        values.withUnsafeBytes { data.append(contentsOf: $0) }
+        values.withUnsafeBytes { bytes.append(contentsOf: $0) }
     }
 }
 
