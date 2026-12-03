@@ -108,6 +108,10 @@ struct RefineReport: Codable {
         /// padded (the sheet's close-ups).
         var focus: [Float]?
         var milliseconds: Double
+        /// Of `milliseconds`, the edit's own: its photo's paints read (`TemplateEditor.painted`)
+        /// and its laying on the trail, as the app does once the finger lifts; nil for a gesture
+        /// that sent no edit.
+        var layMilliseconds: Double?
     }
     var width: Int
     var height: Int
@@ -334,12 +338,15 @@ func runRefine(_ options: Options) throws {
             try trail.move(to: target)
         } else if let edit {
             // As the app lays it (`CreateModel.laying`): a drawn line with the photo's colors.
+            let laying = ContinuousClock.now
             let painted = TemplateEditor.painted(edit, on: t, photo: photo, editor: trail.editor)
             step.edit = painted
             let before = trail.edits
             // The counts below are of this laying, the one that made the template, its colors
             // through the looks and repaints before it.
             let laid = trail.lay(painted)
+            let layTook = ContinuousClock.now - laying
+            step.layMilliseconds = Double(layTook.components.seconds) * 1000 + Double(layTook.components.attoseconds) / 1e15
             let outcome = laid.outcome
             switch laid.verdict {
             case .made(let tooSmall):

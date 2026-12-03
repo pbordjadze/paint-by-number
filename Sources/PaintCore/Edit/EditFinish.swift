@@ -9,6 +9,11 @@ extension EditWork {
         var touched: [Int]
         /// New indices of the pieces drawn lines cut.
         var pieces: [Int]
+        /// Each region's, edge's and stroke's new index (by its index in the work), -1 for one
+        /// the edit removed: what `changesHold` looks up.
+        var regionIndex: [Int] = []
+        var edgeIndex: [Int] = []
+        var strokeIndex: [Int] = []
     }
 
     /// The numbers of the regions that gained an outline vertex, checked against it: a radius
@@ -206,7 +211,9 @@ extension EditWork {
         var strokePoints: [SIMD2<Float>] = []
         var outStrokes: [InteriorStroke] = []
         var writingStrokes: [UInt32] = []
-        for s in strokes where s.alive {
+        var strokeNew = [Int](repeating: -1, count: strokes.count)
+        for (i, s) in strokes.enumerated() where s.alive {
+            strokeNew[i] = outStrokes.count
             guard newIndex[s.region] >= 0 else { throw EditFailure.invalid("a stroke lies in a region that was removed") }
             outStrokes.append(InteriorStroke(
                 pointStart: UInt32(strokePoints.count), pointCount: UInt32(s.points.count), layer: s.layer, weight: s.weight,
@@ -231,6 +238,8 @@ extension EditWork {
             continued[r] = newIndex[s]
         }
         func renumbered(_ regions: Set<Int>) -> [Int] { regions.compactMap { newIndex[$0] >= 0 ? newIndex[$0] : nil }.sorted() }
-        return (result, Mapping(continued: continued, touched: renumbered(summary.touched), pieces: renumbered(summary.pieces)))
+        return (result, Mapping(
+            continued: continued, touched: renumbered(summary.touched), pieces: renumbered(summary.pieces), regionIndex: newIndex,
+            edgeIndex: edgeNew, strokeIndex: strokeNew))
     }
 }

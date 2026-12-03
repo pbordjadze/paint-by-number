@@ -168,10 +168,14 @@ public enum TemplateEditor {
         /// A fill takes a paint within `paintTolerance` of its color, not a just-noticeable
         /// difference (editor 9 on).
         public let fillsWithinPaintTolerance: Bool
+        /// An edit is checked where it changed the template (`EditWork.changesHold`), and the
+        /// whole template only where that finds a fault (editor 11 on).
+        public let checksChanges: Bool
 
         public init(editor: Int) {
             declinesOpenSlivers = editor == 9
             fillsWithinPaintTolerance = editor >= 9
+            checksChanges = editor >= 11
         }
     }
 
@@ -544,7 +548,9 @@ public enum TemplateEditor {
         let s = work.summary
         guard s.changed else { return (template, unchanged(template)) }
         let (result, mapping) = try work.finish()
-        if verify {
+        let checked = verify && Rules(editor: work.editor).checksChanges
+            && work.changesHold(in: result, laidOn: template, mapping: mapping, minLabelRadius: LabelSizing.minimumRadius)
+        if verify, !checked {
             let report = result.validate(minLabelRadius: LabelSizing.minimumRadius)
             guard report.isValid else {
                 let why = "the result is not valid: \(report)"
