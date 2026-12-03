@@ -271,6 +271,7 @@ let resumed = args.contains("--resume") ? (try? JSONDecoder().decode(Resume.self
 let start = args.contains("--blank")
     ? try TemplateEditor.blank(width: base.width, height: base.height, photo: photo, colorSpace: base.colorSpace) : base
 var trail = EditTrail(base: start)
+try start.encoded().write(to: URL(fileURLWithPath: out + "/base.pbnt"))
 var drawn = 0
 var first = 0
 if let resumed {
@@ -327,7 +328,6 @@ let final = trail.template
 let report = final.validate(minLabelRadius: LabelSizing.minimumRadius)
 print("final: valid \(report.isValid), hash \(fnv(final.encoded()))")
 try final.encoded().write(to: URL(fileURLWithPath: out + "/final.pbnt"))
-try start.encoded().write(to: URL(fileURLWithPath: out + "/base.pbnt"))
 let list = trail.edits
 try JSONEncoder().encode(list).write(to: URL(fileURLWithPath: out + "/edits.json"))
 
