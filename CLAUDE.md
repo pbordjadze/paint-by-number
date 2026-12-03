@@ -112,6 +112,8 @@ before planning app work).
     coloring-book `Template` exactly and with no image processing (`Lattice` is its exact arithmetic;
     `docs/coloring-book.md` › Edits made to the template itself; a drawn line's paints, the
     photo's colors of the pieces it cuts, are read beforehand by `painted`);
+    from editor 11 a line's work stays near it (`EditLocal`: the strokes it meets; `EditCheck`: an edit
+    checked where it changed the template), so a page from scratch with 10,000 lines stays quick;
     `EditTrail`, a base with a list of edits laid on it, with undo and redo from kept templates;
     `EditCoding`, the shape of an edit in a file (the app's `refinements.json`).
   - `Refine/`: what Refine's screen makes of a gesture, shared by the app's `RefineView` and
