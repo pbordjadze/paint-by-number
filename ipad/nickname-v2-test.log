@@ -1,0 +1,152 @@
+Building for debugging...
+[Computing dependencies]
+[Pre-planning 1 / 561]
+[Planning 506 / 561]
+[Planning deferred tasks]
+[Starting]
+[56 / 266] MosaicEngineTests-product
+[120 / 266] MakingOf
+[125 / 266]
+[130 / 266]
+[132 / 268] MosaicKit
+[135 / 306]
+[138 / 314]
+[141 / 314]
+[142 / 314]
+[144 / 314]
+[149 / 314]
+[150 / 314]
+[151 / 314]
+[154 / 314]
+[155 / 314]
+[157 / 314]
+[158 / 314]
+[160 / 314]
+[163 / 314]
+[165 / 314]
+[166 / 314]
+[167 / 314]
+[171 / 314] PaintCore
+[172 / 314] MosaicKit
+[175 / 314] PaintCore
+[182 / 314] MosaicKit
+[185 / 314] MosaicKit
+[185 / 314] PaintCore
+[186 / 314] pbn-product
+[187 / 314] pbn-product
+[188 / 314] MosaicKit
+[189 / 314] MosaicKitTests-product
+[190 / 314] MosaicKit
+[197 / 315]
+[199 / 315]
+[200 / 316] MosaicKit
+[202 / 361]
+[204 / 361]
+[207 / 361]
+[213 / 365] PaintCore
+[214 / 365]
+[214 / 365] PaintCore
+[216 / 365]
+[219 / 365] MosaicEngine
+[224 / 365]
+[226 / 365]
+[228 / 365]
+[228 / 365] MosaicEngine
+[229 / 365] MosaicEngineTests-product
+[230 / 365] MosaicEngineTests-product
+[232 / 365]
+[233 / 365] MosaicEngine-product
+[234 / 365] MosaicEngine-product
+[235 / 365] MosaicEngine-product
+[238 / 365]
+[240 / 365]
+[242 / 365]
+[243 / 365]
+[244 / 365]
+[245 / 365]
+[246 / 365]
+[247 / 365]
+[248 / 365]
+[250 / 365]
+[252 / 365]
+[253 / 365]
+[258 / 365] pbn-product
+[259 / 365] pbn-product
+[260 / 365] pbn-product
+[261 / 366]
+[263 / 370] MosaicCore
+[264 / 370] MosaicEngine
+[267 / 370] MosaicCore
+[273 / 370] mosaic-product
+[277 / 370] PaintCoreTests-product
+[278 / 370] MakingOf
+[280 / 373] PaintCoreTests-product
+[280 / 375] PaintCoreTests-product
+[282 / 381] MakingOf
+[283 / 381]
+[285 / 385] pbn-product
+[286 / 385]
+[288 / 385] mosaic-product
+[295 / 385] MakingOf
+[299 / 385] PaintCoreTests-product
+[300 / 385] PaintCoreTests-product
+[301 / 385] PaintCoreTests-product
+[309 / 385] MakingOf
+[310 / 385] MakingOf
+[311 / 385] MakingOfTests-product
+[315 / 385] MosaicCore
+[316 / 385]
+[319 / 386] MosaicKitTests-product
+[321 / 390] MosaicKitTests-product
+[322 / 390] MosaicKitTests-product
+[324 / 390] MosaicKitTests-product
+[328 / 390] MosaicKitTests-product
+[330 / 390] PaintCoreTests-product
+[333 / 390]
+[334 / 390] PaintCoreTests-product
+[339 / 391] MosaicEngineTests-product
+[342 / 395] MosaicEngineTests-product
+[343 / 395] MosaicEngineTests-product
+[345 / 395] MosaicEngineTests-product
+[351 / 395] MosaicEngineTests-product
+[351 / 395] MosaicKitTests-product
+[353 / 395]
+[357 / 395] MosaicCoreTests-product
+[360 / 396] mosaic-product
+[361 / 400] mosaic-product
+[363 / 400] MosaicCoreTests-product
+[364 / 400] MosaicEngineTests-product
+[371 / 400] MosaicEngineTests-product
+[371 / 400]
+[373 / 400]
+[375 / 400]
+[377 / 400] MosaicCoreTests-product
+[379 / 400] MosaicCoreTests-product
+[381 / 400] MosaicCoreTests-product
+[383 / 400] MakingOf
+[387 / 400] MakingOf-product
+[390 / 401] MakingOfTests-product
+[394 / 405] MakingOfTests-product
+[395 / 405] MakingOfTests-product
+[399 / 405] MakingOfTests-product
+[401 / 405] MakingOfTests-product
+[403 / 405] MakingOfTests-product
+Build complete! (306.60 sec)
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "ColorNickname v2" started.
+◇ Test canonicalAnchorsAreFrozenAndMatchTheOriginalTable() started.
+◇ Test fallbackIsIntegerAndHandlesExhaustionAndExtremeInputs() started.
+◇ Test binary32QuantizationHasSpecifiedEdges() started.
+◇ Test integerDistanceWeightAndMappingBoundaries() started.
+◇ Test drawStaysNearAndUniqueWithVariedSeeds() started.
+◇ Test sharedPlatformPins() started.
+✔ Test binary32QuantizationHasSpecifiedEdges() passed after 0.012 seconds.
+✔ Test fallbackIsIntegerAndHandlesExhaustionAndExtremeInputs() passed after 0.012 seconds.
+✔ Test integerDistanceWeightAndMappingBoundaries() passed after 0.012 seconds.
+✔ Test canonicalAnchorsAreFrozenAndMatchTheOriginalTable() passed after 0.012 seconds.
+✔ Test sharedPlatformPins() passed after 0.022 seconds.
+✔ Test drawStaysNearAndUniqueWithVariedSeeds() passed after 0.081 seconds.
+✔ Suite "ColorNickname v2" passed after 0.081 seconds.
+✔ Test run with 6 tests in 1 suite passed after 0.082 seconds.
