@@ -400,6 +400,74 @@ struct BlankTemplateTests {
         }
     }
 
+    /// Strokes laid straight into the line art, as traced strokes are, each in the area under its
+    /// first segment's middle.
+    static func traced(_ t: Template, _ lines: [[SIMD2<Float>]]) -> Template {
+        var t = t
+        var art = t.lineArt!
+        for points in lines {
+            let q = points.map(TemplateEditorTests.quantized)
+            art.strokes.append(InteriorStroke(
+                pointStart: UInt32(art.strokePoints.count), pointCount: UInt32(q.count), layer: LineLayer.outline.rawValue,
+                weight: 255, region: UInt32(t.region(at: (q[0] + q[1]) / 2) ?? 0)))
+            art.strokePoints.append(contentsOf: q)
+        }
+        t.lineArt = art
+        return t
+    }
+
+    /// A shape drawn inside a U whose open side is the canvas edge, where the U's strokes don't
+    /// cut the page (a tail and a loop the eraser broke): the shape's outside walk goes round the
+    /// shape alone, clear of the outline, and the face it lies in, the U's inside, may be one
+    /// the shape's strokes now divide. Editor 11 lays it as editor 10 does, the U's inside its
+    /// own area (review, December 3: editor 11 skipped that walk, and the U's inside stayed with
+    /// the page around it).
+    @Test func aShapeInAWebTheLineDoesNotReachIsCutAsBefore() throws {
+        let edits: [Edit] = [
+            .draw(points: [SIMD2(0, 40), SIMD2(40, 40), SIMD2(40, 60), SIMD2(41.5, 61), SIMD2(38.5, 61), SIMD2(40, 59.5), SIMD2(40, 80), SIMD2(0, 80)]),
+            .eraseLine(at: SIMD2(41.2, 60.85), reach: 0.3),
+            .eraseLine(at: SIMD2(39, 61), reach: 0.3),
+            .draw(points: [SIMD2(10, 50), SIMD2(30, 50), SIMD2(30, 70), SIMD2(10, 70)], closed: true),
+        ]
+        var areas: [[Float]] = []
+        for editor in [10, 11] {
+            let made = try TemplateEditor.apply(edits, to: try Self.blank(), editor: editor)
+            areas.append(made.template.regions.map(\.area).sorted(by: >))
+            #expect(made.template.validate(minLabelRadius: LabelSizing.minimumRadius).isValid)
+        }
+        #expect(areas[0] == [17600, 1200, 400] && areas[1] == areas[0])
+    }
+
+    /// Lines attached only to a web of strokes clear of the outline, or to one the outline
+    /// closes, cut the page as editor 10 cuts it: a bump on a frame inside a frame, a shape on an
+    /// island, a shape inside a diamond standing on its point, a tail from a frame.
+    @Test func linesOnWebsClearOfTheOutlineCutAsBefore() throws {
+        let page = try Self.blank()
+        func frame(_ x0: Float, _ y0: Float, _ x1: Float, _ y1: Float) -> [[SIMD2<Float>]] {
+            let c: [SIMD2<Float>] = [SIMD2(x0, y0), SIMD2(x1, y0), SIMD2(x1, y1), SIMD2(x0, y1)]
+            return (0..<4).map { [c[$0], c[($0 + 1) % 4]] }
+        }
+        let bump: [SIMD2<Float>] = [SIMD2(50, 50), SIMD2(30, 50), SIMD2(30, 70), SIMD2(50, 70)]
+        let cases: [(String, Template, Edit)] = [
+            ("bump on a frame in a frame", Self.traced(page, frame(10, 10, 150, 110) + frame(50, 40, 110, 80)), .draw(points: bump)),
+            ("bump on a frame in a frame on the outline", Self.traced(page, frame(0, 10, 150, 110) + frame(50, 40, 110, 80)), .draw(points: bump)),
+            ("shape on an island", Self.traced(page, frame(0, 10, 100, 110) + frame(40, 50, 60, 70)),
+             .draw(points: [SIMD2(60, 60), SIMD2(80, 50), SIMD2(80, 70)], closed: true)),
+            ("shape in a diamond on its point", Self.traced(page, [
+                [SIMD2(80, 0), SIMD2(120, 40)], [SIMD2(120, 40), SIMD2(80, 80)], [SIMD2(80, 80), SIMD2(40, 40)], [SIMD2(40, 40), SIMD2(80, 0)],
+            ]), .draw(points: [SIMD2(70, 30), SIMD2(90, 30), SIMD2(90, 50), SIMD2(70, 50)], closed: true)),
+            ("tail from a frame", Self.traced(page, frame(16, 10, 150, 110)), .draw(points: [SIMD2(16, 60), SIMD2(5, 60)])),
+            ("shape on a frame's outside", Self.traced(page, frame(16, 10, 150, 110)),
+             .draw(points: [SIMD2(16, 60), SIMD2(2, 50), SIMD2(2, 70)], closed: true)),
+        ]
+        for (name, t, line) in cases {
+            let ten = try TemplateEditor.apply(line, to: t, editor: 10), eleven = try TemplateEditor.apply(line, to: t, editor: 11)
+            let sameMap = eleven.template.regionMap == ten.template.regionMap
+            #expect(sameMap, "\(name)")
+            #expect(eleven.template.regions.map(\.area) == ten.template.regions.map(\.area), "\(name)")
+        }
+    }
+
     /// Which versions share rules: a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`).
     @Test func editorsShareRulesOnlyWhereTheyLayAlike() throws {
         #expect(TemplateEditor.sameRules(0, 8) && TemplateEditor.sameRules(7, 8))

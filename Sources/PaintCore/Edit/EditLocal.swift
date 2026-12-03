@@ -16,11 +16,13 @@ extension EditWork {
     /// stroke, as a coloring book's traced strokes do, or crossing one, is a junction of the
     /// faces, as `node` makes it when the laying meets them. Each side of each
     /// of the line's chains starts a walk round its face (the turn `trace` takes); walks that meet
-    /// are one face, and every face is walked round. Its strokes are met but for two faces, which
-    /// need none: one walked round the outside of what the line is joined to (it reaches
-    /// nothing else, so nothing of it divides a piece the line bounds), and one that is surely
-    /// the rest of the area, more than half of it by area whatever else is cut
-    /// (`FaceWalker.strokesOfClosedFaces`). A piece the line bounds is met whole however large.
+    /// are one face, and every face is walked round. Its strokes are met but for one face that
+    /// is surely the rest of the area: it reaches the area's outline, and is more than half of
+    /// it by area whatever else is cut (`FaceWalker.strokesOfClosedFaces`). A piece the line
+    /// bounds is met whole however large. Where a walk goes round the outside of a web the line
+    /// is joined to clear of the outline (a shape drawn in the open, a line on an island of
+    /// strokes), the face the web lies in was walked by none, and the web may divide it with
+    /// strokes no walk met: nil, and the line meets every stroke editor 10 met.
     /// What is chosen is only what the laying then meets: it lays the line on them exactly.
     mutating func strokesBounding(
         _ run: [LatticePoint], touched given: [(index: Int, points: [LatticePoint])], shaped: [Bool]
@@ -269,9 +271,10 @@ struct FaceWalker {
 
     /// The strokes on the faces walked from `starts`, in an area of twice `area2` (its holes
     /// `holes2`), whose outline walks the way of `sign` (`Lattice.area2`'s). All but those of a
-    /// face walked the other way (round the outside of what the walks start from, which reaches
-    /// nothing else) and of a face that is surely the rest of the area: more than half of it
-    /// though every other face walked and every hole were cut from it.
+    /// face with no area (a line's two sides, where it divides nothing) and of a face that is
+    /// surely the rest of the area: it reaches the outline, and is more than half of the area
+    /// though every other face walked and every hole were cut from it. Nil where a face was
+    /// walked the other way, round the outside of a web clear of the outline, or not to its end.
     func strokesOfClosedFaces(from starts: [Int], area2: Int64, holes2: Int64, sign: Int64) -> Set<Int>? {
         guard !starts.isEmpty else { return [] }
         // Each half edge's walk, and each walk's face: walks that meet are joined.
@@ -321,6 +324,8 @@ struct FaceWalker {
         // a face no walk reached, which may be a shape of strokes the web now divides: the walks
         // can't tell, and the line meets what it met before (nil). One unfinished, likewise.
         if faces.contains(where: { !closed[$0] || size[$0] < 0 }) { return nil }
+        // A face of no area is a web that encloses nothing (a line ending in the open, or on a
+        // tail): it divides nothing.
         var skip = Set(faces.filter { size[$0] == 0 })
         let inner = faces.filter { size[$0] > 0 }.reduce(Int64(0)) { $0 + size[$1] }
         // Only a face that reaches the area's outer outline can be its rest: a line inside a
@@ -334,7 +339,6 @@ struct FaceWalker {
             if least > 0, 2 * least > area2 { skip.insert(largest) }
         }
         var out = Set<Int>()
-        // A face the walking didn't finish (none should) is met whole.
         for h in halves.indices where owner[h] >= 0 && halves[h].stroke >= 0 && !skip.contains(find(owner[h])) {
             // A piece of a stroke with the same face on both sides only hangs in it: it divides
             // nothing.
