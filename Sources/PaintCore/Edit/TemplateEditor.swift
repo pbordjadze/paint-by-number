@@ -153,12 +153,12 @@ public enum TemplateEditor {
     /// area, and a fill there flooded that whole area), so such a band is cut as a detail area
     /// again, as before 9; the fill's tolerance stays. A list keeps the rules of the editor it
     /// records (`Rules`), its new edits too, so a painting made before keeps its areas and paints
-    /// when it is made again. 11 (December 3, 2026): a line's work stays near the line, so a
-    /// template drawn from scratch with ten thousand lines lays each as fast as its hundredth.
+    /// when it is made again. 11 (December 3, 2026): a line's work stays nearer the line, so a
+    /// template drawn from scratch lays its thousandth line several times faster.
     /// A drawn line meets the strokes it touches and those bounding the faces it lies on but the
-    /// largest, where it met every stroke of every web it touched; a piece of an area it cuts
-    /// that it doesn't bound (a far shape of strokes alone, judged when its last stroke was
-    /// drawn) is not cut off again, nor said to be too small; and an edit is checked where it
+    /// rest of the area, where it met every stroke of every web it touched, so a far shape of
+    /// strokes alone, judged when its last stroke was drawn, is not judged again by every line,
+    /// and a piece it doesn't bound is not said to be too small; and an edit is checked where it
     /// changed the template (`EditWork.changesHold`), the whole template only where that finds
     /// a fault (`Rules.localLines`, `Rules.checksChanges`).
     public static let version = 11
@@ -179,10 +179,10 @@ public enum TemplateEditor {
         /// whole template only where that finds a fault (editor 11 on).
         public let checksChanges: Bool
         /// A drawn line meets, beyond the strokes it touches, only those on the outlines of the
-        /// faces it lies on but the largest (`EditWork.strokesBounding`), and cuts off only pieces
-        /// it bounds (`EditWork.splitRegion`): a shape closed by strokes alone, judged when its
-        /// last stroke was drawn, is not judged again by every line that meets the web it belongs
-        /// to (editor 11 on).
+        /// faces it lies on but the rest of the area (`EditWork.strokesBounding`), and says
+        /// nothing of a piece it doesn't bound (`EditWork.splitRegion`): a shape closed by strokes
+        /// alone, judged when its last stroke was drawn, is not judged again by every line that
+        /// meets the web it belongs to (editor 11 on).
         public let localLines: Bool
 
         public init(editor: Int) {
