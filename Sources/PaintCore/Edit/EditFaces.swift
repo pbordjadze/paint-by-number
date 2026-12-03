@@ -242,7 +242,7 @@ extension EditWork {
         }
 
         if live.isEmpty {
-            let outline = [(id: r, rings: original.map { polygon($0) })]
+            let outline = Areas([(id: r, rings: [])])
             for e in pruned.sorted() { release(e, among: outline) }
             return
         }
@@ -277,7 +277,7 @@ extension EditWork {
             remesh.insert(id)
             regionTouched[id] = true
         }
-        let shapes = pieces.indices.map { (id: ids[$0], rings: pieces[$0].rings) }
+        let shapes = Areas(pieces.indices.map { (id: ids[$0], rings: pieces[$0].rings) })
         distribute(
             region: r, among: pieces.indices.map { (id: ids[$0], rings: pieces[$0].rings, pole: pieces[$0].plan!.labels[0].position) })
         for e in pruned.sorted() { release(e, among: shapes) }
@@ -289,7 +289,7 @@ extension EditWork {
     }
 
     /// Turns a chain edge that bounds nothing back into a stroke of the area it lies in.
-    mutating func release(_ e: Int, among areas: [(id: Int, rings: [[LatticePoint]])]) {
+    mutating func release(_ e: Int, among areas: Areas) {
         let points = lattice(of: e)
         let layer = layers[e], weight = weights[e]
         kill(e)
@@ -305,21 +305,33 @@ extension EditWork {
         return SIMD2<Float>(sum / Double(max(ring.count, 1)))
     }
 
+    /// The areas a region was cut into, each with its rings, made ready to say which one a
+    /// polyline lies in (`areaContaining`) for every line it is asked of.
+    struct Areas {
+        let ids: [Int]
+        /// Each area's rings, doubled (a step's midpoint is a sum), filed; none for one area.
+        let rings: [Lattice.RingIndex]
+
+        init(_ areas: [(id: Int, rings: [[LatticePoint]])]) {
+            ids = areas.map(\.id)
+            rings = areas.count == 1 ? [] : areas.map { Lattice.RingIndex($0.rings.map { ring in ring.map { $0 &* 2 } }) }
+        }
+    }
+
     /// The area of `areas` a polyline lies in, judged by the midpoints of its steps (the first
     /// that is not on an outline); the first area if none decides.
-    func areaContaining(_ points: [LatticePoint], among areas: [(id: Int, rings: [[LatticePoint]])]) -> Int {
-        if areas.count == 1 { return areas[0].id }
-        let doubled = areas.map { $0.rings.map { ring in ring.map { $0 &* 2 } } }
+    func areaContaining(_ points: [LatticePoint], among areas: Areas) -> Int {
+        if areas.ids.count == 1 { return areas.ids[0] }
         for (a, b) in zip(points, points.dropFirst()) {
-            for (k, rings) in doubled.enumerated() where Lattice.contains(rings, a &+ b) == .inside { return areas[k].id }
+            for (k, rings) in areas.rings.enumerated() where rings.contains(a &+ b) == .inside { return areas.ids[k] }
         }
-        return areas[0].id
+        return areas.ids[0]
     }
 
     /// Gives the strokes `indices` (of the region just cut) to the area they lie in, cutting a
     /// stroke that crosses or touches the new boundary `cutters` where it does (writing, which a
     /// drawn line never joins, meets the line it lies across this way).
-    mutating func reassign(strokes indices: [Int], among areas: [(id: Int, rings: [[LatticePoint]])], cutters: [Int]) {
+    mutating func reassign(strokes indices: [Int], among areas: Areas, cutters: [Int]) {
         let boundaries = cutters.map { lattice(of: $0) }
         for i in indices {
             let points = strokes[i].points.map(Lattice.point)
