@@ -127,6 +127,11 @@ struct EditWork {
     /// A reshape's bend ends on a junction as a rod pinned there bends, at a slant (`falloff`),
     /// rather than along the line: Bend Line's first try (`TemplateEditor.apply`).
     var roundedBows = false
+    /// A line laid without its nudge (`drawRun`) would have been laid the same with it: no run of
+    /// it passes beside a junction it would move to (`throughJunctions` changes none). Nudged, the
+    /// line would then be drawn just as it was, so a laying of it nudged (`EditTrail`'s telling of a
+    /// graze) makes what this one makes.
+    var nudgeIdle = true
 
     init(_ template: Template, snapRadius: Int64 = 1) throws {
         self.snapRadius = snapRadius

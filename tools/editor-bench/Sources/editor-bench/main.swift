@@ -12,7 +12,7 @@
 // --line-style coloringBook --edges <contours.pgm> --lines <drawing.pgm>` writes them (the
 // corpus's maps are in tools/baseline/lines; a photo scaled up makes a bigger canvas).
 //
-//   editor-bench run <template.pbnt> <working.ppm> <N> <seed> <outdir> [draw|all|merge|trace] [--undo] [--resume]
+//   editor-bench run <template.pbnt> <working.ppm> <N> <seed> <outdir> [draw|all|merge|trace] [--undo] [--resume] [--blank]
 //       lays N edits made up by a seeded generator on the template before each (pen lines from
 //       ink to ink and free ones, shapes, fills, merges, rubs, brushes, reshapes, cell edges,
 //       repaints and looks; `draw` pen lines only, `merge` merges only, `trace`
@@ -22,6 +22,7 @@
 //       and an FNV-1a hash of the encoded template), edits.json (the list made), base.pbnt and
 //       final.pbnt, then checks the list laid again from the base (`move(to:)`) makes the same
 //       template, and with --undo times taking edits back past the kept snapshots.
+//       --blank lays them on a blank page over the photo instead of the template (From Scratch).
 //   editor-bench replay <template.pbnt> <edits.json> <out.csv>
 //       lays a list edit by edit with `TemplateEditor.apply`, timing it with and without its
 //       check, and `validate` alone (the fixed cost of an edit), with the hash of each result.
@@ -33,6 +34,9 @@
 //       first N edits, timed, each template checked byte for byte (Trail.swift's header).
 //   editor-bench probe <template.pbnt> <edits.json> [every]
 //       what a kept template costs: decoded, encoded, the time to encode and decode it.
+//   editor-bench state <template.pbnt> <edits.json> <N> <out.pbnt>
+//       the template the list's first N edits make (laid as `EditTrail` lays them), written out:
+//       a run's state partway, to start another run on (a profile of one edit at N lines).
 //   tools/editor-bench/compare.py <before-dir> <after-dir> compares two runs' steps.csv.
 import Foundation
 import PaintCore
@@ -140,6 +144,15 @@ if args[1] == "probe" {
     exit(0)
 }
 
+if args[1] == "state" {
+    guard args.count == 6, let n = Int(args[4]) else { fail("editor-bench state <template.pbnt> <edits.json> <N> <out.pbnt>") }
+    let list = try JSONDecoder().decode([TemplateEditor.Edit].self, from: Data(contentsOf: URL(fileURLWithPath: args[3])))
+    let (laid, ms) = try timed { try TemplateEditor.apply(Array(list.prefix(n)), to: base) }
+    try laid.template.encoded().write(to: URL(fileURLWithPath: args[5]))
+    print("\(min(n, list.count)) edits laid in \(Int(ms)) ms: \(laid.template.regions.count) regions, \(laid.template.edges.count) edges, \(laid.template.lineArt?.strokes.count ?? 0) strokes")
+    exit(0)
+}
+
 if args[1] == "history" {
     try historyBench(args)
     exit(0)
@@ -151,7 +164,7 @@ if args[1] == "trail" {
 }
 
 guard args[1] == "run", args.count >= 7 else {
-    fail("editor-bench run <template.pbnt> <working.ppm> <N> <seed> <outdir> [draw|all|merge|trace] [--undo] [--resume]")
+    fail("editor-bench run <template.pbnt> <working.ppm> <N> <seed> <outdir> [draw|all|merge|trace] [--undo] [--resume] [--blank]")
 }
 let photo = try Netpbm.read(try Data(contentsOf: URL(fileURLWithPath: args[3])))
 guard let count = Int(args[4]), let seed = UInt64(args[5]) else { fail("N and seed are whole numbers") }
@@ -266,7 +279,11 @@ func makeEdit(_ t: Template) -> TemplateEditor.Edit {
 struct Resume: Codable { var next: Int; var state: UInt64; var drawn: Int }
 let resumeURL = URL(fileURLWithPath: out + "/resume.json"), editsURL = URL(fileURLWithPath: out + "/edits.json")
 let resumed = args.contains("--resume") ? (try? JSONDecoder().decode(Resume.self, from: Data(contentsOf: resumeURL))) : nil
-var trail = EditTrail(base: base)
+// --blank starts from a blank page on the photo (Refine's Start From › Blank, From Scratch).
+let start = args.contains("--blank")
+    ? try TemplateEditor.blank(width: base.width, height: base.height, photo: photo, colorSpace: base.colorSpace) : base
+var trail = EditTrail(base: start)
+try start.encoded().write(to: URL(fileURLWithPath: out + "/base.pbnt"))
 var drawn = 0
 var first = 0
 if let resumed {
@@ -290,7 +307,7 @@ if resumed == nil {
 }
 var tally: [String: (made: Int, nothing: Int, declined: Int)] = [:]
 var totals = (add: 0.0, paint: 0.0)
-print("base: \(base.width)×\(base.height), \(base.regions.count) regions, \(base.edges.count) edges, \(base.points.count) points")
+print("base: \(start.width)×\(start.height), \(start.regions.count) regions, \(start.edges.count) edges, \(start.points.count) points")
 for i in first..<count {
     let t = trail.template
     let (edit, paint) = timed { TemplateEditor.painted(makeEdit(t), on: t, photo: photo) }
@@ -323,11 +340,10 @@ let final = trail.template
 let report = final.validate(minLabelRadius: LabelSizing.minimumRadius)
 print("final: valid \(report.isValid), hash \(fnv(final.encoded()))")
 try final.encoded().write(to: URL(fileURLWithPath: out + "/final.pbnt"))
-try base.encoded().write(to: URL(fileURLWithPath: out + "/base.pbnt"))
 let list = trail.edits
 try JSONEncoder().encode(list).write(to: URL(fileURLWithPath: out + "/edits.json"))
 
-var again = EditTrail(base: base)
+var again = EditTrail(base: start)
 let (replayed, replayMs) = try timed { try again.move(to: list) }
 print("laid again from the base: \(Int(replayMs)) ms, made \(replayed.made), left \(replayed.left), same \(again.template == final)")
 if timesUndo {

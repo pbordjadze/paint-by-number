@@ -503,13 +503,16 @@ public struct EditTrail: Sendable {
         _ edit: TemplateEditor.Edit, on template: Template, after recolors: [TemplateEditor.Edit], editor: Int, tellingGrazes: Bool
     ) -> (Template, Laid) {
         do {
-            let (next, outcome) = try TemplateEditor.apply(TemplateEditor.recolored(edit, by: recolors), to: template, editor: editor)
+            let watch = NudgeWatch()
+            let (next, outcome) = try TemplateEditor.apply(
+                TemplateEditor.recolored(edit, by: recolors), to: template, verify: true, reading: false, editor: editor, watch: watch)
             if let declined = outcome.declined { return (template, Laid(verdict: .declined(declined.reason), outcome: outcome)) }
             guard outcome.changed else { return (template, Laid(verdict: .nothing, outcome: outcome)) }
             var tooSmall = !outcome.tooSmall.isEmpty && outcome.regionsSplit == 0
             // A line laid as drawn that only grazed a corner closed a sliver there, which the
-            // nudge it no longer takes would have spared: no shape the painter meant.
-            if tooSmall, tellingGrazes, case .draw(let points, let closed, let paints?, true) = edit,
+            // nudge it no longer takes would have spared: no shape the painter meant. A line the
+            // nudge would not have moved is laid nudged just as it was (`NudgeWatch`), too small.
+            if tooSmall, tellingGrazes, !watch.idle, case .draw(let points, let closed, let paints?, true) = edit,
                let (_, nudged) = try? TemplateEditor.apply(
                    TemplateEditor.recolored(.draw(points: points, closed: closed, paints: paints), by: recolors), to: template,
                    editor: editor),

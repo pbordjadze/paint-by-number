@@ -374,11 +374,11 @@ public enum TemplateEditor {
     /// `reading`: the edit is laid only to read its pieces (`painted`), so a split is not yet held
     /// to having different paints on its two sides.
     static func apply(
-        _ edit: Edit, to template: Template, verify: Bool, reading: Bool, editor: Int = version
+        _ edit: Edit, to template: Template, verify: Bool, reading: Bool, editor: Int = version, watch: NudgeWatch? = nil
     ) throws -> (template: Template, outcome: Outcome) {
         let ink: Bool
         if case .reshape(_, _, _, .ink) = edit { ink = true } else { ink = false }
-        let laid = try lay(edit, on: template, verify: verify, reading: reading, rounded: ink, editor: editor)
+        let laid = try lay(edit, on: template, verify: verify, reading: reading, rounded: ink, editor: editor, watch: watch)
         guard ink, case .reshape(let from, let to, let reach, _) = edit, let declined = laid.outcome.declined,
               declined.reason != .noLineNear, declined.reason != .lineHeldThere
         else { return laid }
@@ -409,7 +409,8 @@ public enum TemplateEditor {
     }
 
     private static func lay(
-        _ edit: Edit, on template: Template, verify: Bool, reading: Bool, rounded: Bool = false, editor: Int
+        _ edit: Edit, on template: Template, verify: Bool, reading: Bool, rounded: Bool = false, editor: Int,
+        watch: NudgeWatch? = nil
     ) throws -> (template: Template, outcome: Outcome) {
         // A line that meets others closer than the lattice can tell apart is made again with ends
         // and crossings snapped to vertices farther off, up to a few hundredths of a unit.
@@ -417,7 +418,8 @@ public enum TemplateEditor {
         for (k, radius) in radii.enumerated() {
             do {
                 return try apply(
-                    edit, to: template, verify: verify, snapRadius: radius, reading: reading, rounded: rounded, editor: editor)
+                    edit, to: template, verify: verify, snapRadius: radius, reading: reading, rounded: rounded, editor: editor,
+                    watch: watch)
             } catch EditFailure.collision(let why) {
                 if k == radii.count - 1 {
                     var outcome = unchanged(template)
@@ -438,17 +440,56 @@ public enum TemplateEditor {
     }
 
     private static func apply(
+        _ edit: Edit, to template: Template, verify: Bool, snapRadius: Int64, reading: Bool, rounded: Bool, editor: Int,
+        watch: NudgeWatch? = nil
+    ) throws -> (template: Template, outcome: Outcome) {
+        guard case .draw(let points, let closed, let paints, let asDrawn) = edit else {
+            watch?.idle = false
+            return try applyOther(edit, to: template, verify: verify, snapRadius: snapRadius, reading: reading, rounded: rounded, editor: editor)
+        }
+        // The line as drawn, before its paints: what `painted` laid to read the pieces, when it is
+        // this line on this template (`ReadLines`).
+        let key = ReadLines.Key(
+            points: points, closed: closed, nudging: paints != nil && !asDrawn, snapRadius: snapRadius, rounded: rounded,
+            editor: editor)
+        var work: EditWork
+        if !reading, let kept = ReadLines.shared.take(key, on: template) {
+            do {
+                work = try kept.get()
+            } catch {
+                // Whether its nudge would have moved the line is not kept with a failure.
+                watch?.idle = false
+                throw error
+            }
+        } else {
+            work = try EditWork(template, snapRadius: snapRadius)
+            work.roundedBows = rounded
+            work.editor = editor
+            work.closedDraw = closed
+            work.openDraw = !closed
+            do {
+                try work.draw(points, closed: closed, nudging: key.nudging)
+                if reading { ReadLines.shared.keep(.success(work), for: key, on: template) }
+            } catch let failure as EditFailure {
+                if let watch { watch.idle = watch.idle && work.nudgeIdle && !key.nudging }
+                if reading { ReadLines.shared.keep(.failure(failure), for: key, on: template) }
+                throw failure
+            }
+        }
+        if let watch { watch.idle = watch.idle && work.nudgeIdle && !key.nudging }
+        if let paints { try work.paint(Array(paints.prefix(maximumPoints))) }
+        return try finished(work, template: template, verify: verify)
+    }
+
+    private static func applyOther(
         _ edit: Edit, to template: Template, verify: Bool, snapRadius: Int64, reading: Bool, rounded: Bool, editor: Int
     ) throws -> (template: Template, outcome: Outcome) {
         var work = try EditWork(template, snapRadius: snapRadius)
         work.roundedBows = rounded
         work.editor = editor
         switch edit {
-        case .draw(let points, let closed, let paints, let asDrawn):
-            work.closedDraw = closed
-            work.openDraw = !closed
-            try work.draw(points, closed: closed, nudging: paints != nil && !asDrawn)
-            if let paints { try work.paint(Array(paints.prefix(maximumPoints))) }
+        case .draw:
+            break  // laid in `apply`
         case .split(let points, let closed, let paints):
             work.splitting = true
             try work.draw(points, closed: closed, nudging: true)
@@ -494,6 +535,12 @@ public enum TemplateEditor {
         case .look, .repaint:
             try work.recolor(edit)
         }
+        return try finished(work, template: template, verify: verify)
+    }
+
+    /// The template an edit's work makes, checked with `verify`, and its outcome.
+    private static func finished(_ work: EditWork, template: Template, verify: Bool) throws -> (template: Template, outcome: Outcome) {
+        var work = work
         let s = work.summary
         guard s.changed else { return (template, unchanged(template)) }
         let (result, mapping) = try work.finish()
@@ -577,3 +624,80 @@ public enum TemplateEditor {
         return (trail.template, outcomes)
     }
 }
+
+/// Whether a draw laid as drawn would have been laid the same way nudged
+/// (`EditWork.nudgeIdle`, in every laying of it tried): then the nudged draw makes what it made.
+final class NudgeWatch {
+    var idle = true
+}
+
+/// The lines `TemplateEditor.painted` laid to read their pieces, as drawn and before their paints,
+/// kept for the laying of the same line on the same template that follows it (Refine's line read
+/// for its colors and then added to the trail, `EditTrail.add`): the work a line's drawing takes is
+/// the same in both, so it is done once. A line is taken once, by the first laying that is not a
+/// reading; one kept for another template or another line is dropped as the next is read. The same
+/// template is the same bytes (`Template.isIdentical(to:)`), so the result is the one laying it
+/// again makes, byte for byte.
+final class ReadLines: @unchecked Sendable {
+    static let shared = ReadLines()
+
+    /// What the drawing of a line depends on besides the template.
+    struct Key: Equatable {
+        var points: [SIMD2<Float>]
+        var closed: Bool
+        var nudging: Bool
+        var snapRadius: Int64
+        var rounded: Bool
+        var editor: Int
+    }
+
+    private let lock = NSLock()
+    private var template: Template?
+    private var kept: [(key: Key, work: Result<EditWork, EditFailure>)] = []
+
+    func keep(_ work: Result<EditWork, EditFailure>, for key: Key, on template: Template) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let held = self.template, held.isIdentical(to: template), kept.allSatisfy({ $0.key.points == key.points }) {
+            kept.removeAll { $0.key == key }
+        } else {
+            kept = []
+            self.template = template
+        }
+        kept.append((key, work))
+    }
+
+    /// Forgets the line kept (a test's laying without it).
+    func drop() {
+        lock.lock()
+        defer { lock.unlock() }
+        kept = []
+        template = nil
+    }
+
+    func take(_ key: Key, on template: Template) -> Result<EditWork, EditFailure>? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let held = self.template, let k = kept.firstIndex(where: { $0.key == key }), held.isIdentical(to: template)
+        else { return nil }
+        let work = kept.remove(at: k).work
+        if kept.isEmpty { self.template = nil }
+        return work
+    }
+}
+
+extension Template {
+    /// Equal, and equal bit for bit where floats could be equal without (a zero's sign): the same
+    /// bytes. Cheap for a template sharing its arrays with this one.
+    func isIdentical(to other: Template) -> Bool {
+        func same<T>(_ a: [T], _ b: [T]) -> Bool {
+            a.count == b.count && a.withUnsafeBytes { x in b.withUnsafeBytes { y in
+                x.baseAddress == y.baseAddress || x.count == 0 || memcmp(x.baseAddress!, y.baseAddress!, x.count) == 0
+            } }
+        }
+        return self == other && same(palette, other.palette) && same(regions, other.regions) && same(points, other.points)
+            && same(labels, other.labels) && same(mesh.vertices, other.mesh.vertices)
+            && same(lineArt?.strokePoints ?? [], other.lineArt?.strokePoints ?? [])
+    }
+}
+
