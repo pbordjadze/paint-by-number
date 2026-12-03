@@ -206,14 +206,25 @@ extension EditWork {
             }
             let freshLines = splitting ? [] : pruned.filter { fresh.contains($0) }.map { lattice(of: $0).map(Lattice.position) }
             let faintRule = TemplateEditor.Rules(editor: editor).declinesOpenSlivers && openDraw && !wasDetail
+            let localRule = TemplateEditor.Rules(editor: editor).localLines
             let usualRoom = LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
             let detailRoom = Double(LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color), detail: true))
+            var unseen = Set<Int>()
+            // The largest piece is what remains of the area, judged as ever.
+            let rest = pieces.indices.max { pieces[$0].area2 < pieces[$1].area2 }
             for i in pieces.indices {
                 // A piece judged below and thin for any room it could have is a sliver whatever its
                 // numbers would be: a band between a frame's parallel lines, met again by every line
                 // the strokes round it join, is told without looking for its pole.
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
+                if drawn == 0, localRule, i != rest {
+                    // A shape the line drew none of was judged when its last line was drawn: it
+                    // stays with the area beside it, and nothing is said of it.
+                    pieces[i].plan = nil
+                    unseen.insert(i)
+                    continue
+                }
                 let bound = Self.roomBound(pieces[i].rings[0])
                 if bound < detailRoom {
                     // No spot in it holds even a detail area's number (`labelPlan`).
@@ -248,6 +259,7 @@ extension EditWork {
                 }
             }
             let failing = pieces.filter { $0.plan == nil }
+            let noted = pieces.indices.filter { pieces[$0].plan == nil && !unseen.contains($0) }.map { pieces[$0] }
             if failing.isEmpty { break }
             var removed = false
             for piece in failing {
@@ -258,7 +270,7 @@ extension EditWork {
                 }
             }
             guard removed else { throw EditFailure.invalid("an area the lines left has no room for its number") }
-            for piece in failing { summary.declined.append(Self.centre(of: piece.rings[0])) }
+            for piece in noted { summary.declined.append(Self.centre(of: piece.rings[0])) }
         }
 
         if live.isEmpty {

@@ -171,11 +171,18 @@ public enum TemplateEditor {
         /// An edit is checked where it changed the template (`EditWork.changesHold`), and the
         /// whole template only where that finds a fault (editor 11 on).
         public let checksChanges: Bool
+        /// A drawn line meets, beyond the strokes it touches, only those on the outlines of the
+        /// faces it lies on but the largest (`EditWork.strokesBounding`), and cuts off only pieces
+        /// it bounds (`EditWork.splitRegion`): a shape closed by strokes alone, judged when its
+        /// last stroke was drawn, is not judged again by every line that meets the web it belongs
+        /// to (editor 11 on).
+        public let localLines: Bool
 
         public init(editor: Int) {
             declinesOpenSlivers = editor == 9
             fillsWithinPaintTolerance = editor >= 9
             checksChanges = editor >= 11
+            localLines = editor >= 11
         }
     }
 

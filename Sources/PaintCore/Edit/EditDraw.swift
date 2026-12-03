@@ -292,24 +292,38 @@ extension EditWork {
         for (i, box) in boxes.enumerated() { strokeGrid.file(i, box.lo, box.hi) }
         var taken = [Bool](repeating: false, count: strokes.count)
         for i in strokeGrid.edges(meeting: lo, hi) where meets(i, run, within: lo, hi) { taken[i] = true }
-        // And the strokes of the regions the line runs through that touch those regions'
-        // outlines: two of them can close a shape between them without meeting at all, as two
-        // lines drawn from one shape to another do round the strip between (a stem from a flower
-        // to its pot, QA, November 5: the second line closed nothing).
-        var crossed = Set<Int>()
-        for (a, b) in zip(run, run.dropFirst()) {
-            if let r = locate(a &+ b, scale: 2) { crossed.insert(r) }
-        }
-        for i in strokes.indices where !taken[i] && hasShape(i) && crossed.contains(strokes[i].region) {
-            let verdict = judge(i)
-            if verdict.ok && verdict.touchesOutline { taken[i] = true }
-        }
-        var frontier = strokes.indices.filter { taken[$0] }
-        while let a = frontier.popLast() {
-            let shape = points(of: a), box = boxes[a]
-            for b in strokeGrid.edges(meeting: box.lo, box.hi) where !taken[b] && meets(b, shape, within: box.lo, box.hi) {
-                taken[b] = true
-                frontier.append(b)
+        if TemplateEditor.Rules(editor: editor).localLines, !splitting {
+            // The strokes on the outlines of the faces the line lies on, but the rest of the area
+            // (`strokesBounding`), which reach as far as those shapes' outlines run.
+            let touched = strokes.indices.filter { taken[$0] }
+            let given = touched.map { (index: $0, points: points(of: $0)) }
+            let shaped = boxes.indices.map(hasShape)
+            let more = try strokesBounding(run, touched: given, shaped: shaped)
+            // `strokesBounding` cut the edges where the line meets them: what the strokes meet of
+            // them is found again.
+            grid = nil
+            judgedContacts = [[Contact]?](repeating: nil, count: strokes.count)
+            for i in more where isCandidate(i) { taken[i] = true }
+        } else {
+            // And the strokes of the regions the line runs through that touch those regions'
+            // outlines: two of them can close a shape between them without meeting at all, as two
+            // lines drawn from one shape to another do round the strip between (a stem from a flower
+            // to its pot, QA, November 5: the second line closed nothing).
+            var crossed = Set<Int>()
+            for (a, b) in zip(run, run.dropFirst()) {
+                if let r = locate(a &+ b, scale: 2) { crossed.insert(r) }
+            }
+            for i in strokes.indices where !taken[i] && hasShape(i) && crossed.contains(strokes[i].region) {
+                let verdict = judge(i)
+                if verdict.ok && verdict.touchesOutline { taken[i] = true }
+            }
+            var frontier = strokes.indices.filter { taken[$0] }
+            while let a = frontier.popLast() {
+                let shape = points(of: a), box = boxes[a]
+                for b in strokeGrid.edges(meeting: box.lo, box.hi) where !taken[b] && meets(b, shape, within: box.lo, box.hi) {
+                    taken[b] = true
+                    frontier.append(b)
+                }
             }
         }
         // In the strokes' order, as they were when the box held them all.
