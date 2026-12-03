@@ -453,6 +453,101 @@ public struct SnapLines: Sendable {
             }
             return Line(points: points, bounds: CGRect(x: low.x, y: low.y, width: high.x - low.x, height: high.y - low.y))
         }
+        cells = Cells(lines.map(\.bounds))
+    }
+
+    /// The lines by the cells of a grid their bounds meet: a question near a point asks only the
+    /// lines of the cells near it, not each of the ten thousand lines of a page drawn from scratch.
+    /// Every question still asks each of those lines all it asked before, in their order, so
+    /// the answers are what they were.
+    private let cells: Cells
+
+    struct Cells: Sendable {
+        let origin: CGPoint
+        let side: CGFloat
+        let columns: Int, rows: Int
+        /// Each cell's lines are `items[starts[c]..<starts[c + 1]]`, in order; nil: every line.
+        let starts: [Int32]?
+        let items: [Int32]
+        let count: Int
+
+        init(_ bounds: [CGRect]) {
+            count = bounds.count
+            var low = CGPoint(x: CGFloat.infinity, y: .infinity), high = CGPoint(x: -CGFloat.infinity, y: -.infinity)
+            for b in bounds {
+                low = CGPoint(x: min(low.x, b.minX), y: min(low.y, b.minY))
+                high = CGPoint(x: max(high.x, b.maxX), y: max(high.y, b.maxY))
+            }
+            let w = high.x - low.x, h = high.y - low.y
+            // Few lines, or bounds that aren't numbers: every question asks every line.
+            guard count >= 64, w.isFinite, h.isFinite, w < 1e7, h < 1e7 else {
+                origin = .zero; side = 1; columns = 0; rows = 0; starts = nil; items = []
+                return
+            }
+            let side = max(8, ((w * h) / CGFloat(count)).squareRoot().rounded(.up))
+            let columns = Int(w / side) + 1, rows = Int(h / side) + 1
+            origin = low
+            self.side = side
+            self.columns = columns
+            self.rows = rows
+            func range(_ b: CGRect) -> (x: ClosedRange<Int>, y: ClosedRange<Int>) {
+                let x0 = min(columns - 1, max(0, Int(((b.minX - low.x) / side).rounded(.down))))
+                let x1 = min(columns - 1, max(x0, Int(((b.maxX - low.x) / side).rounded(.down))))
+                let y0 = min(rows - 1, max(0, Int(((b.minY - low.y) / side).rounded(.down))))
+                let y1 = min(rows - 1, max(y0, Int(((b.maxY - low.y) / side).rounded(.down))))
+                return (x0...x1, y0...y1)
+            }
+            var counts = [Int32](repeating: 0, count: columns * rows + 1)
+            for b in bounds {
+                let r = range(b)
+                for y in r.y { for x in r.x { counts[y * columns + x + 1] += 1 } }
+            }
+            for c in 0..<(columns * rows) { counts[c + 1] += counts[c] }
+            var fill = counts
+            var items = [Int32](repeating: 0, count: Int(counts[columns * rows]))
+            for (k, b) in bounds.enumerated() {
+                let r = range(b)
+                for y in r.y {
+                    for x in r.x {
+                        items[Int(fill[y * columns + x])] = Int32(k)
+                        fill[y * columns + x] += 1
+                    }
+                }
+            }
+            starts = counts
+            self.items = items
+        }
+
+        /// The lines whose bounds may meet `box` (and others), in order, each once.
+        func near(_ box: CGRect) -> [Int] {
+            guard let starts, box.minX.isFinite, box.maxX.isFinite, box.minY.isFinite, box.maxY.isFinite else {
+                return Array(0..<count)
+            }
+            let x0 = min(columns - 1, max(0, Int(((box.minX - origin.x) / side).rounded(.down)) - 1))
+            let x1 = min(columns - 1, max(x0, Int(((box.maxX - origin.x) / side).rounded(.down)) + 1))
+            let y0 = min(rows - 1, max(0, Int(((box.minY - origin.y) / side).rounded(.down)) - 1))
+            let y1 = min(rows - 1, max(y0, Int(((box.maxY - origin.y) / side).rounded(.down)) + 1))
+            if (x1 - x0 + 1) * (y1 - y0 + 1) * 4 > columns * rows { return Array(0..<count) }
+            var out: [Int] = []
+            for y in y0...y1 {
+                for x in x0...x1 {
+                    for k in starts[y * columns + x]..<starts[y * columns + x + 1] { out.append(Int(items[Int(k)])) }
+                }
+            }
+            out.sort()
+            var unique = 0
+            for k in out.indices where k == 0 || out[k] != out[k - 1] {
+                out[unique] = out[k]
+                unique += 1
+            }
+            out.removeLast(out.count - unique)
+            return out
+        }
+
+        /// The lines that may lie within `reach` of `p`.
+        func near(_ p: CGPoint, within reach: CGFloat) -> [Int] {
+            near(CGRect(x: p.x - reach, y: p.y - reach, width: 2 * reach, height: 2 * reach))
+        }
     }
 
     /// The free tips of the lines within `within` of `path`, each with the way its line runs into
@@ -467,7 +562,7 @@ public struct SnapLines: Sendable {
             box.contains(p) && zip(path, path.dropFirst()).contains { PenPath.distance(p, Self.closest(p, $0, $1)) <= within }
         }
         func loose(_ end: CGPoint, of k: Int) -> Bool {
-            !lines.indices.contains { j in
+            !cells.near(end, within: touch + 1).contains { j in
                 j != k && lines[j].bounds.insetBy(dx: -touch - 1e-6, dy: -touch - 1e-6).contains(end)
                     && zip(lines[j].points, lines[j].points.dropFirst()).contains { PenPath.distance(end, Self.closest(end, $0, $1)) <= touch }
             }
@@ -480,8 +575,8 @@ public struct SnapLines: Sendable {
             return d > 1e-9 ? CGPoint(x: (end.x - from.x) / d, y: (end.y - from.y) / d) : nil
         }
         var out: [(point: CGPoint, heading: CGPoint)] = []
-        for (k, line) in lines.enumerated() {
-            let b = line.bounds
+        for k in cells.near(box) {
+            let line = lines[k], b = line.bounds
             // By coordinates: a straight line's bounds have no width or height.
             guard b.minX <= box.maxX, b.maxX >= box.minX, b.minY <= box.maxY, b.maxY >= box.minY,
                   let first = line.points.first, let last = line.points.last, PenPath.distance(first, last) > touch else { continue }
@@ -507,7 +602,8 @@ public struct SnapLines: Sendable {
     /// `other`: where an end lands on another line than the one it crossed at `other`.
     public func nearestPoint(to p: CGPoint, within reach: CGFloat, awayFrom other: CGPoint) -> CGPoint? {
         var best: (point: CGPoint, distance: CGFloat)?
-        for line in lines where line.bounds.insetBy(dx: -reach - 1e-6, dy: -reach - 1e-6).contains(p) {
+        for k in cells.near(p, within: reach + 1) where lines[k].bounds.insetBy(dx: -reach - 1e-6, dy: -reach - 1e-6).contains(p) {
+            let line = lines[k]
             let passes = zip(line.points, line.points.dropFirst()).contains { PenPath.distance(other, Self.closest(other, $0, $1)) <= reach }
             guard !passes else { continue }
             for (a, b) in zip(line.points, line.points.dropFirst()) {
@@ -581,7 +677,8 @@ public struct SnapLines: Sendable {
         let box = CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
         var best: CGFloat?
         let d = CGPoint(x: b.x - a.x, y: b.y - a.y)
-        for line in lines where line.bounds.insetBy(dx: -1e-6, dy: -1e-6).intersects(box) {
+        for k in cells.near(box.insetBy(dx: -1, dy: -1)) where lines[k].bounds.insetBy(dx: -1e-6, dy: -1e-6).intersects(box) {
+            let line = lines[k]
             for (p, q) in zip(line.points, line.points.dropFirst()) {
                 let e = CGPoint(x: q.x - p.x, y: q.y - p.y)
                 let denominator = d.x * e.y - d.y * e.x
@@ -600,7 +697,8 @@ public struct SnapLines: Sendable {
         var best: (point: CGPoint, distance: CGFloat)?
         // A hair past the reach: a rect's far edges are outside it, and a point exactly a reach
         // from a straight line's box fell out.
-        for line in lines where line.bounds.insetBy(dx: -reach - 1e-6, dy: -reach - 1e-6).contains(p) {
+        for k in cells.near(p, within: reach + 1) where lines[k].bounds.insetBy(dx: -reach - 1e-6, dy: -reach - 1e-6).contains(p) {
+            let line = lines[k]
             for (a, b) in zip(line.points, line.points.dropFirst()) {
                 let q = Self.closest(p, a, b)
                 let d = PenPath.distance(p, q)
