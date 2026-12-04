@@ -1,0 +1,82 @@
+{
+  "name": "Paint by Moonlight (CI builds)",
+  "identifier": "com.pbordjadze.paintbynumber.source",
+  "subtitle": "Automatic builds",
+  "iconURL": "https://raw.githubusercontent.com/pbordjadze/paint-by-number/sidestore/icon.png",
+  "website": "https://github.com/pbordjadze/paint-by-number",
+  "tintColor": "#7B3F7E",
+  "apps": [
+    {
+      "name": "Paint by Moonlight",
+      "bundleIdentifier": "com.pbordjadze.paintbynumber",
+      "developerName": "pbordjadze",
+      "subtitle": "Turn any photo into a painting",
+      "localizedDescription": "Turn your photos into paint-by-numbers canvases, entirely on device, and paint them with a finger or Apple Pencil. Built for iPad, works on iPhone.",
+      "iconURL": "https://raw.githubusercontent.com/pbordjadze/paint-by-number/sidestore/icon.png",
+      "tintColor": "#7B3F7E",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "1.0.1514",
+          "buildVersion": "1514",
+          "date": "2026-12-03T21:50:07Z",
+          "localizedDescription": "Merge Refine's editor: a line costs a third at 3,000 lines, output byte for byte the same",
+          "downloadURL": "https://github.com/pbordjadze/paint-by-number/releases/download/build-1514/PaintByNumber.ipa",
+          "size": 69565629,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.0.1508",
+          "buildVersion": "1508",
+          "date": "2026-12-03T07:21:57Z",
+          "localizedDescription": "Refine keeps 3,000 edits a painting, up from 2,000",
+          "downloadURL": "https://github.com/pbordjadze/paint-by-number/releases/download/build-1508/PaintByNumber.ipa",
+          "size": 69559693,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.0.1506",
+          "buildVersion": "1506",
+          "date": "2026-12-02T20:18:17Z",
+          "localizedDescription": "Merge Refine at 3,000 lines: pen lines and take-backs stay quick",
+          "downloadURL": "https://github.com/pbordjadze/paint-by-number/releases/download/build-1506/PaintByNumber.ipa",
+          "size": 69559692,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.0.1503",
+          "buildVersion": "1503",
+          "date": "2026-12-02T13:40:35Z",
+          "localizedDescription": "Merge Refine second pass: an independent re-audit's fixes",
+          "downloadURL": "https://github.com/pbordjadze/paint-by-number/releases/download/build-1503/PaintByNumber.ipa",
+          "size": 69555467,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.0.1501",
+          "buildVersion": "1501",
+          "date": "2026-12-02T10:09:51Z",
+          "localizedDescription": "Merge Refine at scale: the audit's fixes for a painter tracing thousands of lines",
+          "downloadURL": "https://github.com/pbordjadze/paint-by-number/releases/download/build-1501/PaintByNumber.ipa",
+          "size": 69554801,
+          "minOSVersion": "26.0"
+        }
+      ],
+      "version": "1.0.1514",
+      "versionDate": "2026-12-03T21:50:07Z",
+      "versionDescription": "Merge Refine's editor: a line costs a third at 3,000 lines, output byte for byte the same",
+      "downloadURL": "https://github.com/pbordjadze/paint-by-number/releases/download/build-1514/PaintByNumber.ipa",
+      "size": 69565629,
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {
+          "NSCameraUsageDescription": "Paint by Moonlight uses the camera to take a photo you can turn into a paint-by-numbers picture. The photo stays on your device.",
+          "NSPhotoLibraryAddUsageDescription": "Paint by Moonlight saves a painting or its time-lapse to your photo library when you choose Save Image or Save Video as you share it."
+        }
+      }
+    }
+  ],
+  "news": []
+}

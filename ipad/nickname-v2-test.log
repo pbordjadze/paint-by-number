@@ -1,0 +1,163 @@
+Building for debugging...
+[Computing dependencies]
+[Pre-planning 1 / 561]
+[Planning 299 / 561]
+[Planning deferred tasks]
+[Constructing 1011 / 1202]
+[24 / 266] PaintCore_PaintCoreTests
+[85 / 266] MosaicCoreTests-product
+[122 / 266]
+[125 / 266]
+[128 / 266]
+[130 / 266]
+[132 / 268] MosaicKit
+[135 / 306]
+[136 / 314]
+[139 / 314]
+[141 / 314]
+[142 / 314]
+[144 / 314]
+[147 / 314]
+[149 / 314]
+[150 / 314]
+[151 / 314]
+[154 / 314]
+[155 / 314]
+[156 / 314]
+[157 / 314]
+[158 / 314]
+[160 / 314]
+[163 / 314]
+[165 / 314]
+[166 / 314]
+[167 / 314]
+[171 / 314] PaintCore
+[175 / 314] PaintCore
+[180 / 314] MosaicKit
+[185 / 314] PaintCore
+[186 / 314] pbn-product
+[187 / 314] pbn-product
+[189 / 314] MosaicKit
+[190 / 314] MosaicKitTests-product
+[196 / 315]
+[198 / 360]
+[199 / 360]
+[201 / 360]
+[202 / 360]
+[203 / 360]
+[206 / 360]
+[209 / 360] MosaicKitTests-product
+[212 / 361]
+[213 / 361]
+[214 / 361]
+[215 / 361]
+[216 / 361]
+[218 / 365]
+[219 / 365]
+[220 / 365]
+[221 / 365] MosaicEngine
+[222 / 365] MosaicEngine
+[224 / 365] MosaicEngine
+[230 / 365]
+[231 / 365]
+[232 / 365]
+[233 / 365]
+[234 / 365] MosaicEngine
+[235 / 365]
+[235 / 365] MosaicEngine
+[237 / 365]
+[237 / 365] MosaicEngineTests-product
+[239 / 365]
+[240 / 365]
+[241 / 365]
+[242 / 365]
+[243 / 365]
+[243 / 365] MosaicEngineTests-product
+[244 / 365] MosaicEngine-product
+[245 / 365] MosaicEngine-product
+[247 / 365]
+[247 / 365] MosaicEngine-product
+[249 / 365]
+[252 / 365] PaintCore
+[253 / 365]
+[255 / 365] pbn-product
+[256 / 365] pbn-product
+[257 / 365] pbn-product
+[258 / 365]
+[262 / 365] MosaicEngine
+[263 / 366] MosaicKitTests-product
+[265 / 372]
+[266 / 372]
+[268 / 372] MosaicKitTests-product
+[272 / 372] MosaicKitTests-product
+[276 / 372] MosaicKitTests-product
+[277 / 372] MosaicKitTests-product
+[282 / 373] PaintCoreTests-product
+[284 / 373] MosaicKitTests-product
+[286 / 373]
+[287 / 373]
+[290 / 373]
+[292 / 375] MakingOf
+[294 / 383] PaintCoreTests-product
+[295 / 387] MakingOf
+[296 / 387] MosaicCore
+[298 / 387] MosaicCore
+[305 / 387] MakingOf
+[316 / 387] MosaicEngine
+[317 / 387] MosaicEngine
+[318 / 387] MosaicEngine
+[318 / 387] MosaicCore
+[319 / 387] mosaic-product
+[320 / 387] mosaic-product
+[323 / 387] PaintCoreTests-product
+[324 / 387] PaintCoreTests-product
+[326 / 387] MosaicCore
+[331 / 387]
+[333 / 388] MosaicCore
+[335 / 390] mosaic-product
+[336 / 390] mosaic-product
+[339 / 390] MosaicEngine
+[344 / 391] MosaicEngineTests-product
+[347 / 395] MosaicEngineTests-product
+[350 / 395] MosaicEngineTests-product
+[355 / 395] MakingOf
+[357 / 395] MosaicCore
+[359 / 395] MosaicCoreTests-product
+[361 / 396] mosaic-product
+[363 / 396] MosaicCore-product
+[366 / 396]
+[368 / 397] MakingOfTests-product
+[370 / 401] MosaicCoreTests-product
+[371 / 405] MakingOfTests-product
+[372 / 405] MosaicCoreTests-product
+[374 / 405] MosaicCoreTests-product
+[385 / 405] MakingOfTests-product
+[385 / 405] MosaicEngineTests-product
+[386 / 405] MosaicEngineTests-product
+[389 / 405] MakingOfTests-product
+[390 / 405] MosaicCoreTests-product
+[392 / 405] MosaicEngineTests-product
+[393 / 405]
+[395 / 405] MosaicCoreTests-product
+[399 / 405] MakingOfTests-product
+[401 / 405] MakingOfTests-product
+[404 / 405] MakingOfTests-product
+Build complete! (384.42 sec)
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "ColorNickname v2" started.
+◇ Test sharedPlatformPins() started.
+◇ Test binary32QuantizationHasSpecifiedEdges() started.
+◇ Test drawStaysNearAndUniqueWithVariedSeeds() started.
+◇ Test fallbackIsIntegerAndHandlesExhaustionAndExtremeInputs() started.
+◇ Test canonicalAnchorsAreFrozenAndMatchTheOriginalTable() started.
+◇ Test integerDistanceWeightAndMappingBoundaries() started.
+✔ Test binary32QuantizationHasSpecifiedEdges() passed after 0.024 seconds.
+✔ Test canonicalAnchorsAreFrozenAndMatchTheOriginalTable() passed after 0.024 seconds.
+✔ Test fallbackIsIntegerAndHandlesExhaustionAndExtremeInputs() passed after 0.024 seconds.
+✔ Test sharedPlatformPins() passed after 0.024 seconds.
+✔ Test integerDistanceWeightAndMappingBoundaries() passed after 0.060 seconds.
+✔ Test drawStaysNearAndUniqueWithVariedSeeds() passed after 0.146 seconds.
+✔ Suite "ColorNickname v2" passed after 0.147 seconds.
+✔ Test run with 6 tests in 1 suite passed after 0.147 seconds.
