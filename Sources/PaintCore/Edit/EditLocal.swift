@@ -366,7 +366,6 @@ struct FaceWalker {
             }
             walk()
         }
-        let away = Set(outside.map(find))
         // Each cycle's face: a hole's is the face beyond it.
         var outward: [Int: Int] = [:]
         for hole in holes { outward[find(hole.cycle)] = find(hole.beyond) }
@@ -377,13 +376,30 @@ struct FaceWalker {
         }
         // A face the walking didn't finish (a line along a stroke or an edge can leave a walk
         // that never comes back to its start) is met as far as it was walked, never left out.
-        var area = [Int64](repeating: 0, count: starts.count), finished = [Bool](repeating: true, count: starts.count)
-        for c in starts.indices where find(c) == c {
-            area[faceOf(c)] += size[c]
-            if !closed[c] { finished[faceOf(c)] = false }
+        var area: [Int64] = [], finished: [Bool] = []
+        func total() {
+            area = [Int64](repeating: 0, count: starts.count)
+            finished = [Bool](repeating: true, count: starts.count)
+            for c in starts.indices where find(c) == c {
+                area[faceOf(c)] += size[c]
+                if !closed[c] { finished[faceOf(c)] = false }
+            }
         }
+        total()
+        // A hole is smaller than the face round it: a walk that leaves the face with less than
+        // no area went round the outside of the area itself, along strokes on its outline, and
+        // the ray from it set out from the outline.
+        while let bad = starts.indices.first(where: {
+            find($0) == $0 && !outside.contains($0) && faceOf($0) == $0 && finished[$0] && area[$0] < 0
+        }) {
+            guard let worst = starts.indices.filter({ find($0) == $0 && outward[$0] != nil && faceOf($0) == bad })
+                .min(by: { size[$0] < size[$1] }) else { return nil }
+            outward[worst] = nil
+            outside.insert(worst)
+            total()
+        }
+        let away = Set(outside.map(find))
         let faces = Set(starts.indices.filter { find($0) == $0 }.map(faceOf)).sorted()
-        if faces.contains(where: { finished[$0] && area[$0] < 0 && !away.contains($0) }) { return nil }
         // A face of no area is a web that encloses nothing (a line ending in the open, or on a
         // tail): it divides nothing.
         var skip = Set(faces.filter { finished[$0] && area[$0] == 0 }).union(away)
