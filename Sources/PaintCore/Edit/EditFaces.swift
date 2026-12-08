@@ -81,12 +81,20 @@ extension EditWork {
     static func roomBound(_ ring: [LatticePoint]) -> Double {
         guard ring.count >= 3 else { return 0 }
         var directions: [SIMD2<Double>] = [SIMD2(1, 0), SIMD2(0, 1), SIMD2(1, 1), SIMD2(1, -1)]
+        // The four longest steps, the first of equals first, kept as a sort of them all would
+        // give them.
         var steps: [(length: Int64, index: Int)] = []
-        for i in ring.indices {
-            steps.append((Lattice.distanceSquared(ring[i], ring[(i + 1) % ring.count]), i))
+        func before(_ a: (length: Int64, index: Int), _ b: (length: Int64, index: Int)) -> Bool {
+            a.length != b.length ? a.length > b.length : a.index < b.index
         }
-        steps.sort { $0.length != $1.length ? $0.length > $1.length : $0.index < $1.index }
-        for step in steps.prefix(4) where step.length > 0 {
+        for i in ring.indices {
+            let step = (length: Lattice.distanceSquared(ring[i], ring[(i + 1) % ring.count]), index: i)
+            guard steps.count < 4 || before(step, steps[3]) else { continue }
+            var k = min(steps.count, 3)
+            if steps.count < 4 { steps.append(step) } else { steps[3] = step }
+            while k > 0, before(steps[k], steps[k - 1]) { steps.swapAt(k, k - 1); k -= 1 }
+        }
+        for step in steps where step.length > 0 {
             let d = Lattice.double(ring[(step.index + 1) % ring.count]) - Lattice.double(ring[step.index])
             directions.append(SIMD2(-d.y, d.x))
         }
@@ -140,14 +148,17 @@ extension EditWork {
         var live = Set(chains)
         var pruned: [Int] = []
         var pieces: [Piece] = []
+        // Every half edge a round may trace, in the order a round lays them out (the rings', then
+        // each live chain's both ways, by edge), measured once: the edges stand still while the
+        // region is cut, and each round traces those still live (`FaceTracer`).
+        var tracer = FaceTracer(self, rings: ringHalves, chains: chains.sorted())
         while true {
             if live.isEmpty { break }
-            let cycles = try trace(ringHalves + live.sorted().flatMap { [HalfEdge(edge: $0, reversed: false), HalfEdge(edge: $0, reversed: true)] })
-            var cycleOf: [HalfEdge: Int] = [:]
-            for (k, cycle) in cycles.enumerated() { for h in cycle { cycleOf[h] = k } }
-            let loose = live.filter { cycleOf[HalfEdge(edge: $0, reversed: false)] == cycleOf[HalfEdge(edge: $0, reversed: true)] }
+            let (cycles, cycleOf) = try tracer.trace()
+            let loose = live.filter { tracer.isLoose($0, cycleOf) }
             if !loose.isEmpty {
                 live.subtract(loose)
+                for c in loose { tracer.drop(c) }
                 pruned.append(contentsOf: loose.sorted())
                 continue
             }
@@ -155,20 +166,28 @@ extension EditWork {
             // Faces (counter-clockwise cycles) and the holes in them.
             struct Cycle { var halves: [HalfEdge]; var polygon: [LatticePoint]; var area2: Int64 }
             var faces: [Cycle] = [], holes: [Cycle] = []
-            func sort(_ halves: [HalfEdge]) throws {
-                let polygon = self.polygon(halves)
+            func sort(_ halves: [HalfEdge], _ polygon: [LatticePoint]) throws {
                 let area2 = Lattice.area2(polygon)
                 guard area2 != 0 else { throw EditFailure.collision("an outline encloses nothing") }
                 if area2 > 0 { faces.append(Cycle(halves: halves, polygon: polygon, area2: area2)) }
                 else { holes.append(Cycle(halves: halves, polygon: polygon, area2: area2)) }
             }
-            for cycle in cycles { try sort(cycle) }
-            for (k, ring) in original.enumerated() where !seeded.contains(k) { try sort(halves(ring)) }
+            for cycle in cycles { try sort(cycle.map { tracer.halves[$0] }, tracer.polygon(cycle)) }
+            for (k, ring) in original.enumerated() where !seeded.contains(k) { try sort(halves(ring), polygon(ring)) }
 
             var held = [[Cycle]](repeating: [], count: faces.count)
+            // A hole's first vertex outside a face's box is outside the face, and decides.
+            let boxes = faces.map { face in
+                var lo = LatticePoint(repeating: .max), hi = LatticePoint(repeating: .min)
+                for p in face.polygon { lo = pointwiseMin(lo, p); hi = pointwiseMax(hi, p) }
+                return (lo: lo, hi: hi)
+            }
             for hole in holes {
                 var home: Int?
+                let first = hole.polygon[0]
                 for (f, face) in faces.enumerated() where home == nil || face.area2 < faces[home!].area2 {
+                    let box = boxes[f]
+                    guard first.x >= box.lo.x, first.x <= box.hi.x, first.y >= box.lo.y, first.y <= box.hi.y else { continue }
                     // A hole that is a face's own far side has every vertex on its outline.
                     for p in hole.polygon {
                         let place = Lattice.contains([face.polygon], p)
@@ -234,6 +253,7 @@ extension EditWork {
             for piece in failing {
                 for h in piece.outer + piece.holes.flatMap({ $0 }) where live.remove(h.edge) != nil {
                     pruned.append(h.edge)
+                    tracer.drop(h.edge)
                     removed = true
                 }
             }
@@ -242,7 +262,7 @@ extension EditWork {
         }
 
         if live.isEmpty {
-            let outline = [(id: r, rings: original.map { polygon($0) })]
+            let outline = Areas([(id: r, rings: [])])
             for e in pruned.sorted() { release(e, among: outline) }
             return
         }
@@ -277,7 +297,7 @@ extension EditWork {
             remesh.insert(id)
             regionTouched[id] = true
         }
-        let shapes = pieces.indices.map { (id: ids[$0], rings: pieces[$0].rings) }
+        let shapes = Areas(pieces.indices.map { (id: ids[$0], rings: pieces[$0].rings) })
         distribute(
             region: r, among: pieces.indices.map { (id: ids[$0], rings: pieces[$0].rings, pole: pieces[$0].plan!.labels[0].position) })
         for e in pruned.sorted() { release(e, among: shapes) }
@@ -289,7 +309,7 @@ extension EditWork {
     }
 
     /// Turns a chain edge that bounds nothing back into a stroke of the area it lies in.
-    mutating func release(_ e: Int, among areas: [(id: Int, rings: [[LatticePoint]])]) {
+    mutating func release(_ e: Int, among areas: Areas) {
         let points = lattice(of: e)
         let layer = layers[e], weight = weights[e]
         kill(e)
@@ -305,21 +325,33 @@ extension EditWork {
         return SIMD2<Float>(sum / Double(max(ring.count, 1)))
     }
 
+    /// The areas a region was cut into, each with its rings, made ready to say which one a
+    /// polyline lies in (`areaContaining`) for every line it is asked of.
+    struct Areas {
+        let ids: [Int]
+        /// Each area's rings, doubled (a step's midpoint is a sum), filed; none for one area.
+        let rings: [Lattice.RingIndex]
+
+        init(_ areas: [(id: Int, rings: [[LatticePoint]])]) {
+            ids = areas.map(\.id)
+            rings = areas.count == 1 ? [] : areas.map { Lattice.RingIndex($0.rings.map { ring in ring.map { $0 &* 2 } }) }
+        }
+    }
+
     /// The area of `areas` a polyline lies in, judged by the midpoints of its steps (the first
     /// that is not on an outline); the first area if none decides.
-    func areaContaining(_ points: [LatticePoint], among areas: [(id: Int, rings: [[LatticePoint]])]) -> Int {
-        if areas.count == 1 { return areas[0].id }
-        let doubled = areas.map { $0.rings.map { ring in ring.map { $0 &* 2 } } }
+    func areaContaining(_ points: [LatticePoint], among areas: Areas) -> Int {
+        if areas.ids.count == 1 { return areas.ids[0] }
         for (a, b) in zip(points, points.dropFirst()) {
-            for (k, rings) in doubled.enumerated() where Lattice.contains(rings, a &+ b) == .inside { return areas[k].id }
+            for (k, rings) in areas.rings.enumerated() where rings.contains(a &+ b) == .inside { return areas.ids[k] }
         }
-        return areas[0].id
+        return areas.ids[0]
     }
 
     /// Gives the strokes `indices` (of the region just cut) to the area they lie in, cutting a
     /// stroke that crosses or touches the new boundary `cutters` where it does (writing, which a
     /// drawn line never joins, meets the line it lies across this way).
-    mutating func reassign(strokes indices: [Int], among areas: [(id: Int, rings: [[LatticePoint]])], cutters: [Int]) {
+    mutating func reassign(strokes indices: [Int], among areas: Areas, cutters: [Int]) {
         let boundaries = cutters.map { lattice(of: $0) }
         for i in indices {
             let points = strokes[i].points.map(Lattice.point)
@@ -350,5 +382,102 @@ extension EditWork {
                     region: areaContaining(part, among: areas), writing: stroke.writing))
             }
         }
+    }
+}
+
+/// The faces a region's rings and the chains cut into it bound, traced round after round as
+/// `EditWork.trace` traces the half edges still live, laid out as `splitRegion` lays them out:
+/// each half edge's ends and directions measured once, and the half edges leaving each vertex
+/// filed once, in that order.
+struct FaceTracer {
+    /// The rings' half edges, then each chain's forwards and backwards, chains by edge.
+    let halves: [HalfEdge]
+    private let ringCount: Int
+    private let chains: [Int]
+    private let heads: [LatticePoint]
+    private let backs: [LatticePoint]
+    /// Each half edge's points, walked.
+    private let walks: [[LatticePoint]]
+    /// The half edges leaving each vertex, in order, and the vertex each half edge ends at.
+    private let leaving: [[Int]]
+    private let endsAt: [Int]
+    private var live: [Bool]
+    private var chainAt: [Int: Int] = [:]
+
+    init(_ work: EditWork, rings: [HalfEdge], chains: [Int]) {
+        var halves = rings
+        for c in chains {
+            halves.append(HalfEdge(edge: c, reversed: false))
+            halves.append(HalfEdge(edge: c, reversed: true))
+        }
+        self.halves = halves
+        ringCount = rings.count
+        self.chains = chains
+        for (k, c) in chains.enumerated() { chainAt[c] = k }
+        heads = halves.map(work.heading)
+        backs = halves.map(work.arrival)
+        walks = halves.map(work.walk)
+        var vertex: [LatticePoint: Int] = [:]
+        var leaving: [[Int]] = []
+        for (i, walk) in walks.enumerated() {
+            let p = walk[0]
+            if let v = vertex[p] {
+                leaving[v].append(i)
+            } else {
+                vertex[p] = leaving.count
+                leaving.append([i])
+            }
+        }
+        self.leaving = leaving
+        endsAt = walks.map { vertex[$0[$0.count - 1]] ?? -1 }
+        live = Array(repeating: true, count: halves.count)
+    }
+
+    /// Takes a chain out of the rounds to come.
+    mutating func drop(_ chain: Int) {
+        guard let k = chainAt[chain] else { return }
+        live[ringCount + 2 * k] = false
+        live[ringCount + 2 * k + 1] = false
+    }
+
+    /// The live half edges' cycles (`EditWork.trace`), as indices into `halves`, and each half
+    /// edge's cycle (-1 for one not live).
+    func trace() throws -> (cycles: [[Int]], cycleOf: [Int]) {
+        var used = [Bool](repeating: false, count: halves.count)
+        var cycleOf = [Int](repeating: -1, count: halves.count)
+        var cycles: [[Int]] = []
+        for first in halves.indices where live[first] && !used[first] {
+            var cycle: [Int] = []
+            var current = first
+            repeat {
+                used[current] = true
+                cycleOf[current] = cycles.count
+                cycle.append(current)
+                var best = -1
+                if endsAt[current] >= 0 {
+                    for c in leaving[endsAt[current]] where live[c] {
+                        if best < 0 || Lattice.clockwiseBefore(from: backs[current], heads[c], heads[best]) { best = c }
+                    }
+                }
+                guard best >= 0 else { throw EditFailure.collision("an outline is open") }
+                current = best
+                if used[current] && current != first { throw EditFailure.collision("outlines share a half edge") }
+            } while current != first
+            cycles.append(cycle)
+        }
+        return (cycles, cycleOf)
+    }
+
+    /// Whether a live chain has the same cycle on both sides.
+    func isLoose(_ chain: Int, _ cycleOf: [Int]) -> Bool {
+        let k = ringCount + 2 * chainAt[chain]!
+        return cycleOf[k] == cycleOf[k + 1]
+    }
+
+    /// A cycle as a polygon (`EditWork.polygon`).
+    func polygon(_ cycle: [Int]) -> [LatticePoint] {
+        var out: [LatticePoint] = []
+        for i in cycle { out.append(contentsOf: walks[i].dropLast()) }
+        return out
     }
 }

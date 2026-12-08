@@ -181,6 +181,57 @@ enum Lattice {
         return inside ? .inside : .outside
     }
 
+    /// Rings taken together as `contains(_:_:)` takes them, their steps filed by the rows of the
+    /// canvas they span: a point is judged against the steps level with it alone, which are the
+    /// only ones that can have it on them or cross its row, so the answer is the walk's, found
+    /// without walking every ring (an outline of thousands of steps judged for thousands of points).
+    struct RingIndex {
+        private var starts: [LatticePoint] = []
+        private var ends: [LatticePoint] = []
+        private var rows: [[Int32]] = []
+        private var top: Int64 = 0
+        private var rowHeight: Int64 = 1
+
+        init(_ rings: [[LatticePoint]]) {
+            var lowY = Int64.max, highY = Int64.min
+            for ring in rings where ring.count >= 2 {
+                var j = ring.count - 1
+                for i in 0..<ring.count {
+                    starts.append(ring[j])
+                    ends.append(ring[i])
+                    lowY = min(lowY, ring[i].y)
+                    highY = max(highY, ring[i].y)
+                    j = i
+                }
+            }
+            guard !starts.isEmpty else { return }
+            let count = max(1, min(4096, starts.count / 4))
+            top = lowY
+            rowHeight = max(1, (highY - lowY) / Int64(count) + 1)
+            rows = Array(repeating: [], count: count)
+            for k in starts.indices {
+                let (y0, y1) = (min(starts[k].y, ends[k].y), max(starts[k].y, ends[k].y))
+                for r in row(y0)...row(y1) { rows[r].append(Int32(k)) }
+            }
+        }
+
+        private func row(_ y: Int64) -> Int { Int((y - top) / rowHeight) }
+
+        /// `Lattice.contains(rings, p)`.
+        func contains(_ p: LatticePoint) -> Containment {
+            guard !starts.isEmpty, p.y >= top, row(p.y) < rows.count else { return .outside }
+            var inside = false
+            for k in rows[row(p.y)] {
+                let a = starts[Int(k)], b = ends[Int(k)]
+                guard min(a.y, b.y) <= p.y, max(a.y, b.y) >= p.y else { continue }
+                let o = orient(a, b, p)
+                if o == 0 && between(a, b, p) { return .boundary }
+                if (a.y > p.y) != (b.y > p.y), b.y > a.y ? o > 0 : o < 0 { inside.toggle() }
+            }
+            return inside ? .inside : .outside
+        }
+    }
+
     /// Twice the signed shoelace area of a ring (positive for an outer ring: counter-clockwise
     /// in raw coordinates, as `BoundaryEdge` defines). Wrapping: the sum is exact whenever its
     /// result fits, whatever the partial sums.

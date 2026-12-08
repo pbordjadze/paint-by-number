@@ -207,7 +207,11 @@ extension EditWork {
         }
         run = Self.dedupe(run)
         guard run.count >= 2, Set(run).count >= 2 else { return }
-        if nudging { run = throughJunctions(run) }
+        if nudging {
+            run = throughJunctions(run)
+        } else if ink == nil, nudgeIdle, throughJunctions(run) != run {
+            nudgeIdle = false
+        }
 
         // The strokes the line might meet: simple ones that stay clear of every outline, those
         // it touches and those touching them, however far the chain of them runs. Each was
@@ -224,9 +228,9 @@ extension EditWork {
             for p in pts { slo = pointwiseMin(slo, p); shi = pointwiseMax(shi, p) }
             return (pts, slo, shi)
         }
-        var judged: [Int: (ok: Bool, touchesOutline: Bool)] = [:]
+        var judged = [(ok: Bool, touchesOutline: Bool)?](repeating: nil, count: strokes.count)
         // What each stroke judged meets of the edges, which noding meets again first.
-        var judgedContacts: [Int: [Contact]] = [:]
+        var judgedContacts = [[Contact]?](repeating: nil, count: strokes.count)
         // The edges stand still while the strokes are judged: one grid serves every stroke.
         var grid: EdgeGrid?
         func judge(_ i: Int) -> (ok: Bool, touchesOutline: Bool) {
@@ -318,30 +322,25 @@ extension EditWork {
         }
 
         // Where two chains are the same line (or one is an edge already), it is there once.
-        struct Key: Hashable {
-            var points: [LatticePoint]
-            init(_ p: [LatticePoint]) { points = p.reversed().lexicographicallyPrecedes(p, by: Lattice.lexicographicallyBefore) ? p.reversed() : p }
-        }
-        var chosen: [Key: Int] = [:]
+        var chosen = SameLines()
         var dropped = Set<Int>()
         for (i, c) in all.enumerated() {
-            let key = Key(c.points)
-            if let j = chosen[key] {
+            if let j = chosen[c.points] {
                 if all[j].fresh && !c.fresh {
                     dropped.insert(j)
-                    chosen[key] = i
+                    chosen[c.points] = i
                 } else {
                     dropped.insert(i)
                 }
             } else {
-                chosen[key] = i
+                chosen[c.points] = i
             }
         }
         let ends = Set(all.flatMap { [$0.points[0], $0.points[$0.points.count - 1]] })
         for e in t.edges.indices where !edgeDead[e] {
             let n = Int(t.edges[e].pointCount)
             guard ends.contains(latticePoint(e, 0)), ends.contains(latticePoint(e, n - 1)),
-                  let i = chosen[Key(lattice(of: e))], !dropped.contains(i) else { continue }
+                  let i = chosen[lattice(of: e)], !dropped.contains(i) else { continue }
             dropped.insert(i)
             if !isInked(e) {
                 layers[e] = all[i].layer
@@ -406,7 +405,8 @@ extension EditWork {
 
     /// `points` cut into chains at the vertices in `nodes`: a loop is cut at its first node,
     /// or is one chain when it has none.
-    static func chains(of points: [LatticePoint], nodes: Set<LatticePoint>) -> [[LatticePoint]] {
+    static func chains(of points: [LatticePoint], nodes given: [LatticePoint]) -> [[LatticePoint]] {
+        let nodes = Nodes(given)
         var sequence = points
         if points.first == points.last, points.count >= 3 {
             let body = Array(points.dropLast())
@@ -427,10 +427,76 @@ extension EditWork {
     }
 }
 
+/// A line's nodes looked up: most lines have a few, read in place; the line laid has many.
+struct Nodes {
+    private let few: [LatticePoint]
+    private let many: Set<LatticePoint>?
+
+    init(_ nodes: [LatticePoint]) {
+        few = nodes
+        many = nodes.count > 16 ? Set(nodes) : nil
+    }
+
+    func contains(_ p: LatticePoint) -> Bool { many?.contains(p) ?? few.contains(p) }
+}
+
 /// A polyline being brought to meet the drawing, with the vertices where it meets it.
 struct NodedLine {
     var points: [LatticePoint]
-    var nodes: Set<LatticePoint> = []
+    /// The vertices it is cut at, each as often as it was met there.
+    var nodes: [LatticePoint] = []
+}
+
+/// Lines told apart by their points, a line and its reverse the same (`drawRun`'s chains that are
+/// one line): an index by line, kept by the line's ends and length and found by its points.
+struct SameLines {
+    private struct Ends: Hashable {
+        var first: LatticePoint
+        var last: LatticePoint
+        var count: Int
+    }
+    private var lines: [Ends: [(points: [LatticePoint], reversed: Bool, value: Int)]] = [:]
+
+    /// Whether `p` is taken backwards: its reverse comes first, point by point.
+    private static func reversed(_ p: [LatticePoint]) -> Bool {
+        var a = 0, b = p.count - 1
+        while a < p.count {
+            if Lattice.lexicographicallyBefore(p[b], p[a]) { return true }
+            if Lattice.lexicographicallyBefore(p[a], p[b]) { return false }
+            a += 1
+            b -= 1
+        }
+        return false
+    }
+
+    private static func ends(_ p: [LatticePoint], _ reversed: Bool) -> Ends {
+        reversed ? Ends(first: p[p.count - 1], last: p[0], count: p.count) : Ends(first: p[0], last: p[p.count - 1], count: p.count)
+    }
+
+    private static func same(_ p: [LatticePoint], _ pr: Bool, _ q: [LatticePoint], _ qr: Bool) -> Bool {
+        let n = p.count
+        guard q.count == n else { return false }
+        for k in 0..<n where p[pr ? n - 1 - k : k] != q[qr ? n - 1 - k : k] { return false }
+        return true
+    }
+
+    subscript(_ p: [LatticePoint]) -> Int? {
+        get {
+            let r = Self.reversed(p)
+            return lines[Self.ends(p, r)]?.first { Self.same($0.points, $0.reversed, p, r) }?.value
+        }
+        set {
+            let r = Self.reversed(p)
+            let key = Self.ends(p, r)
+            var bucket = lines[key] ?? []
+            if let k = bucket.firstIndex(where: { Self.same($0.points, $0.reversed, p, r) }) {
+                if let newValue { bucket[k].value = newValue } else { bucket.remove(at: k) }
+            } else if let newValue {
+                bucket.append((p, r, newValue))
+            }
+            lines[key] = bucket
+        }
+    }
 }
 
 extension EditWork {
@@ -455,7 +521,7 @@ extension EditWork {
             var edgeInserts: [Int: [(segment: Int, point: LatticePoint)]] = [:]
             var grew = false
             func mark(_ i: Int, _ segment: Int, _ p: LatticePoint) {
-                lines[i].nodes.insert(p)
+                lines[i].nodes.append(p)
                 if p != lines[i].points[segment], p != lines[i].points[segment + 1] {
                     inserts[i].append((segment, p))
                     grew = true
