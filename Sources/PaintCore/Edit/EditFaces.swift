@@ -215,6 +215,7 @@ extension EditWork {
             let usualRoom = LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
             let detailRoom = Double(LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color), detail: true))
             var unseen = Set<Int>()
+            var drawnBy = [Int](repeating: 0, count: pieces.count)
             // The largest piece is what remains of the area, judged as ever.
             let rest = pieces.indices.max { pieces[$0].area2 < pieces[$1].area2 }
             for i in pieces.indices {
@@ -223,6 +224,7 @@ extension EditWork {
                 // the strokes round it join, is told without looking for its pole.
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
+                drawnBy[i] = drawn
                 if drawn == 0, localRule, i != rest {
                     // A shape the line drew none of was told when its last line was drawn: it is
                     // judged as ever (left whole, its strokes would leave a piece the line does
@@ -265,6 +267,20 @@ extension EditWork {
             let failing = pieces.filter { $0.plan == nil }
             let noted = pieces.indices.filter { pieces[$0].plan == nil && !unseen.contains($0) }.map { pieces[$0] }
             if failing.isEmpty { break }
+            if layingLocally {
+                // A stroke between a piece cut away and one the line drew opens that piece onto
+                // what lies beyond the cut one, which a laying near the line may not have met.
+                var drawnOn: [Int: [Int]] = [:]
+                for j in pieces.indices where drawnBy[j] > 0 {
+                    for h in pieces[j].outer + pieces[j].holes.flatMap({ $0 }) { drawnOn[h.edge, default: []].append(j) }
+                }
+                for i in pieces.indices where pieces[i].plan == nil {
+                    for h in pieces[i].outer + pieces[i].holes.flatMap({ $0 })
+                    where live.contains(h.edge) && !fresh.contains(h.edge) && drawnOn[h.edge, default: []].contains(where: { $0 != i }) {
+                        throw LocalLayingOpened()
+                    }
+                }
+            }
             var removed = false
             for piece in failing {
                 for h in piece.outer + piece.holes.flatMap({ $0 }) where live.remove(h.edge) != nil {

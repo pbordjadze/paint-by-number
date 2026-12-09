@@ -223,7 +223,29 @@ extension EditWork {
         } else if ink == nil, nudgeIdle, throughJunctions(run) != run {
             nudgeIdle = false
         }
+        guard TemplateEditor.Rules(editor: editor).localLines, !splitting else {
+            try lay(run, ink: ink, local: false)
+            return
+        }
+        // A laying near the line (`strokesBounding`) is laid again with every stroke of the web
+        // where cutting a piece away opens a piece the line bounds onto strokes it didn't meet
+        // (`EditWork.LocalLayingOpened`).
+        let before = self
+        do {
+            try lay(run, ink: ink, local: true)
+        } catch is LocalLayingOpened {
+            self = before
+            try lay(run, ink: ink, local: false)
+        }
+    }
 
+    /// A piece too small for a number, cut from one the line bounds in a laying near the line,
+    /// took a stroke of that piece's outline with it: what lay beyond the stroke wasn't met.
+    struct LocalLayingOpened: Error {}
+
+    /// The rest of `drawRun`: the line `run` laid on the strokes it may meet, near it (`local`,
+    /// `strokesBounding`) or every stroke of the webs it touches.
+    private mutating func lay(_ run: [LatticePoint], ink: (layer: UInt8, weight: UInt8)?, local mayBeLocal: Bool) throws {
         // The strokes the line might meet: simple ones that stay clear of every outline, those
         // it touches and those touching them, however far the chain of them runs. Each was
         // looked for only inside the line's own box, so a lip drawn in pieces, some wholly above
@@ -296,7 +318,7 @@ extension EditWork {
         var taken = [Bool](repeating: false, count: strokes.count)
         for i in strokeGrid.edges(meeting: lo, hi) where meets(i, run, within: lo, hi) { taken[i] = true }
         var local = false
-        if TemplateEditor.Rules(editor: editor).localLines, !splitting {
+        if mayBeLocal {
             // The strokes on the outlines of the faces the line lies on, but the rest of the area
             // (`strokesBounding`), which reach as far as those shapes' outlines run; where it
             // can't tell (a web the line closes clear of the outline), all of them, as before.
@@ -408,6 +430,8 @@ extension EditWork {
                 lineEdges.append(e)
             }
         }
+        layingLocally = local
+        defer { layingLocally = false }
         for r in byRegion.keys.sorted() { try splitRegion(r, chains: byRegion[r]!, fresh: fresh) }
         summary.lines += 1
     }
