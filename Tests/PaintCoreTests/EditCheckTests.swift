@@ -47,7 +47,7 @@ struct EditCheckTests {
     /// passed, and those it sent to the whole check.
     static func watched(_ edits: [TemplateEditor.Edit], on base: Template) throws -> CheckWatch {
         let watch = CheckWatch()
-        try CheckWatch.$current.withValue(watch) {
+        CheckWatch.$current.withValue(watch) {
             var trail = EditTrail(base: base)
             for edit in edits { trail.add(edit) }
         }
