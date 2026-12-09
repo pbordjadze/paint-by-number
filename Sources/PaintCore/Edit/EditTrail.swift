@@ -235,6 +235,44 @@ public struct EditTrail: Sendable {
     /// The trail as it stands.
     public var kept: Kept { Kept(base: base, edits: edits, made: made, template: template, editor: editor) }
 
+    /// How many of the first edits could be folded into the base now (`kept(foldedAt:)`): the
+    /// most, at most `edits.count - keeping`, whose template the trail has at hand (the base
+    /// itself for none, a template it keeps for more); nil when that is none. A page drawn from
+    /// scratch is saved so (the app's blank start): its painting and the last few hundred edits,
+    /// not every line from the first.
+    public func foldPoint(keeping: Int) -> Int? {
+        let most = edits.count - max(keeping, 0)
+        guard most > 0 else { return nil }
+        if most == edits.count { return most }
+        let best = stops.lazy.filter { $0.count <= most && $0.count > 0 && $0.key == self.prints[$0.count] }.map(\.count).max()
+        return best
+    }
+
+    /// The trail as it stands with its first `count` edits folded into its base: the base the
+    /// template they made, and the rest of the edits, as they were laid, on it. Taken up again
+    /// (`init(base:resuming:editor:)`) it lays nothing; the template is the same. Nil when the
+    /// trail keeps no template of those edits (`foldPoint(keeping:)` says which it does).
+    ///
+    /// The colors an edit brings are those the looks and repaints before it make them
+    /// (`TemplateEditor.recolored`): the edits kept bring theirs through the ones folded already,
+    /// so laid again on the folded base, by the recolors kept alone, each lays as it did.
+    public func kept(foldedAt count: Int) -> Kept? {
+        guard count >= 0, count <= edits.count else { return nil }
+        let folded: Template?
+        if count == 0 {
+            folded = base
+        } else if count == edits.count {
+            folded = template
+        } else {
+            folded = stops.first { $0.count == count && $0.key == prints[count] }?.template()
+        }
+        guard let folded else { return nil }
+        let recolors = recolors(before: count)
+        return Kept(
+            base: folded, edits: edits[count...].map { TemplateEditor.recolored($0, by: recolors) }, made: Array(made[count...]),
+            template: template, editor: editor)
+    }
+
     /// The trail `kept` was, taken up again with nothing laid: when it was laid on `base` (equal
     /// to it, as the same photo, settings and inputs make it) and its edits are `edits`. Nil
     /// otherwise (the base was made differently, the edits changed), when the edits are laid

@@ -375,6 +375,45 @@ struct EditTrailTests {
         #expect(EditTrail(base: try Self.laid([Self.edits[0]]), resuming: trail.kept) == nil)
     }
 
+    /// A trail's first edits folded into its base (a page drawn from scratch saved as its
+    /// painting and its last edits): taken up again it lays nothing, and its edits laid afresh on
+    /// the folded base make the same template, byte for byte, a repaint folded away included,
+    /// whose colors the edits kept bring with them.
+    @Test func editsFoldedIntoTheBaseLayAsTheyDid() throws {
+        let scene = TemplateEditorTests.scene
+        let from = scene.palette[0].oklab, to = SIMD3<Float>(0.45, 0.12, 0.06)
+        let repaint = Edit.repaint(from: from, to: to, family: false)
+        let list: [Edit] = [repaint, Self.edits[0], Self.edits[1], .fill(at: SIMD2(140, 55), color: from), Self.edits[4]]
+        var trail = EditTrail(base: scene)
+        for edit in list { #expect(trail.add(edit).isMade) }
+        #expect(trail.foldPoint(keeping: list.count) == nil)
+        #expect(trail.foldPoint(keeping: 2) == 3)
+        #expect(trail.foldPoint(keeping: 0) == list.count)
+        for count in 0...list.count {
+            let kept = try #require(trail.kept(foldedAt: count), "\(count) folded")
+            #expect(kept.edits.count == list.count - count && kept.made.count == kept.edits.count)
+            // Before the fill, whose color the repaint changes as the trail lays it, the editor's own.
+            if count <= 3 { #expect(kept.base.encoded() == (try Self.laid(Array(list.prefix(count)), on: scene)).encoded()) }
+            let resumed = try #require(EditTrail(base: kept.base, resuming: kept))
+            #expect(resumed.template == trail.template)
+            var fresh = EditTrail(base: kept.base)
+            try fresh.move(to: kept.edits)
+            #expect(fresh.template.encoded() == trail.template.encoded(), "\(count) folded, laid afresh")
+        }
+        // The fill kept after the repaint folded brings the repainted color.
+        let folded = try #require(trail.kept(foldedAt: 1))
+        #expect(folded.edits[2] == .fill(at: SIMD2(140, 55), color: TemplateEditor.recolor(from, by: repaint)))
+        #expect(trail.kept(foldedAt: list.count + 1) == nil)
+        // Only a template the trail keeps can be folded to: none past the Undo window.
+        let rubs: [Edit] = (0..<500).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
+        var long = EditTrail(base: scene)
+        try long.move(to: rubs)
+        #expect(long.foldPoint(keeping: 450) == nil)
+        let point = try #require(long.foldPoint(keeping: 300))
+        #expect(point <= 200 && point > 124)
+        #expect(long.kept(foldedAt: 10) == nil && long.kept(foldedAt: point) != nil)
+    }
+
     /// Prefixes' prints: equal lists are equal prints, and the stretch two lists share is found.
     @Test func printsTellAListsPrefix() {
         typealias Print = EditTrail.Print

@@ -150,6 +150,119 @@ struct DraftTests {
         #expect(try empty.read() == nil)
     }
 
+    /// A page from scratch's draft of `trail`'s edits, its first ones folded as Drafts saves it
+    /// (painting-company row 405).
+    private func foldedDraft(_ trail: EditTrail) -> (draft: CreateDraft, saved: TemplateRefinements.Saved) {
+        var refinements = TemplateRefinements()
+        refinements.start = .blank
+        refinements.edits = trail.edits
+        let saved = refinements.saving(trail: trail)
+        let draft = CreateDraft(
+            photoID: UUID(), title: "", defaultTitle: "Drawing, March 3", settings: GenerationSettings(), lines: 0.5,
+            sampleName: nil, refinements: saved.refinements, scratch: true)
+        return (draft, saved)
+    }
+
+    /// A draft that folds edits keeps the base they made beside it, given or carried over from the
+    /// draft on disk that folds as many, and a write with neither leaves the disk as it was. Its
+    /// base is read back with or without the trail that laid its edits.
+    @Test func aFoldedDraftKeepsItsBase() throws {
+        let store = store
+        let (folded, saved) = try foldedDraft(TemplateRefinementsTests.scratchTrail(rubs: 500))
+        let base = try #require(saved.base)
+        #expect(folded.refinements.folded > 0)
+        #expect(try store.write(folded, photo: try photo(), kept: nil, base: base) == false)
+        #expect(store.foldedBase() == base && store.kept(refinements: folded.refinements) == nil)
+        // Written again with no base: the one on disk folds as many, and stays.
+        var renamed = folded
+        renamed.title = "Moon"
+        try store.write(renamed, photo: nil)
+        #expect(try store.read() == renamed && store.foldedBase() == base)
+        // Its trail kept: the trail's base is the folded base.
+        #expect(try store.write(renamed, photo: nil, kept: saved.trail))
+        #expect(store.foldedBase() == base && store.kept(refinements: renamed.refinements) == saved.trail)
+        // Folding more with no base to give is refused, and the disk is as it was.
+        var further = renamed
+        further.refinements.folded += 10
+        further.refinements.edits.removeFirst(10)
+        #expect(throws: DraftStore.StoreError.missingBase) { try store.write(further, photo: nil) }
+        #expect(try store.read() == renamed && store.foldedBase() == base)
+    }
+
+    /// Opened, a folded draft gives the flow its base to lay its edits on, its kept trail
+    /// with it; its base lost, the template its edits made stands for it with every edit folded;
+    /// with neither, it is damaged and removed.
+    @Test func aFoldedDraftOpensOnItsBase() async throws {
+        let store = store
+        let trail = try TemplateRefinementsTests.scratchTrail(rubs: 500)
+        let (folded, saved) = foldedDraft(trail)
+        let base = try #require(saved.base)
+        try store.write(folded, photo: try photo(), base: base)
+        let opened = try #require(await Drafts(store: store).open())
+        #expect(opened.draft == folded)
+        #expect(opened.kept == EditTrail.Kept(base: base, edits: [], made: [], template: base, editor: folded.refinements.editorVersion))
+
+        try store.write(folded, photo: nil, kept: saved.trail)
+        try FileManager.default.removeItem(at: store.url(DraftStore.KeptFile.base))
+        let lost = try #require(await Drafts(store: store).open())
+        #expect(lost.draft.refinements == folded.refinements.foldingAll())
+        #expect(lost.kept?.base == trail.template && lost.kept?.edits.isEmpty == true)
+
+        try FileManager.default.removeItem(at: store.url(DraftStore.KeptFile.laid))
+        #expect(await Drafts(store: store).open() == nil)
+        #expect(try store.read() == nil, "a folded draft with no base is removed")
+    }
+
+    /// Drafts saves a page from scratch folded from the trail on screen, and the flow's own
+    /// draft, unfolded, is what it compares with: handed over again unchanged, nothing is
+    /// written; a flow resumes the folded draft on its base, showing the same template with
+    /// nothing made from the photo.
+    @Test func aPageFromScratchIsSavedFoldedAndResumes() async throws {
+        // The settings and paper a page from scratch has.
+        let page = CreateModel()
+        page.loadScratch()
+        try await waitUntil { page.isFinal }
+        let paper = try #require(page.source?.preview)
+        page.cancelAll()
+        let trail = try TemplateRefinementsTests.scratchTrail(rubs: 500)
+        var refinements = TemplateRefinements()
+        refinements.start = .blank
+        refinements.edits = trail.edits
+        let live = CreateDraft(
+            photoID: UUID(), title: "", defaultTitle: "Drawing, March 3", settings: page.settings, lines: page.lines,
+            sampleName: nil, refinements: refinements, scratch: true)
+        let drafts = Drafts(store: store)
+        drafts.keep(live, photo: paper, trail: trail)
+        await drafts.flush()
+        let current = try #require(drafts.current)
+        #expect(current.refinements.folded > 0 && current.refinements.folded + current.refinements.edits.count == trail.edits.count)
+        #expect(store.foldedBase() != nil && store.kept(refinements: current.refinements)?.template == trail.template)
+        let modified = try FileManager.default.attributesOfItem(atPath: store.url(.refinements).path)[.modificationDate] as? Date
+        drafts.keep(live, photo: paper, trail: trail)
+        await drafts.flush()
+        #expect(try FileManager.default.attributesOfItem(atPath: store.url(.refinements).path)[.modificationDate] as? Date == modified)
+
+        let opened = try #require(await drafts.open())
+        let model = CreateModel()
+        model.load(draft: opened.draft, photo: opened.photo, kept: opened.kept)
+        try await waitUntil { model.isFinal }
+        // Its paints pinned as any refined base's are (`takePin`); its edits and fold as saved.
+        #expect(model.isScratch && model.isBlankStart)
+        #expect(model.refinements.edits == current.refinements.edits && model.refinements.folded == current.refinements.folded)
+        #expect(model.preview?.template == trail.template)
+        model.cancelAll()
+
+        // Handed a trail of other edits (one undone, not yet laid): it is not kept, and nothing
+        // is folded by it.
+        var undone = live
+        undone.refinements.edits.removeLast()
+        drafts.keep(undone, photo: paper, trail: trail)
+        await drafts.flush()
+        let unlaid = try #require(drafts.current)
+        #expect(unlaid.refinements.folded == 0 && unlaid.refinements.edits == undone.refinements.edits)
+        #expect(store.kept(refinements: unlaid.refinements) == nil)
+    }
+
     // MARK: Keeping it
 
     @Test func writesAtOnceOnDemandAndSurvivesALaunch() async throws {
@@ -555,8 +668,10 @@ struct DraftTests {
         let model = CreateModel()
         model.load(sample: try #require(Sample.named("red-fox")))
         try await waitUntil { model.isFinal }
+        #expect(!model.isBlankStart)
         model.start(from: .blank)
         try await waitUntil { model.refinements.start == .blank && model.isFinal }
+        #expect(model.isBlankStart, "Blank's base is the photo as one area: no sliders")
         let saved = try #require(model.draft, "A blank start left no draft")
         #expect(saved.refinements.start == .blank && saved.refinements.edits.isEmpty)
 

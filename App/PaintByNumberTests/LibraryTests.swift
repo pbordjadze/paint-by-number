@@ -27,8 +27,9 @@ struct LibraryTests {
         #expect(library.artworks.map(\.id) == [artwork.id])
         #expect(artwork.regionCount == 3 && artwork.colorCount == 3)
         #expect(artwork.width == 60 && artwork.height == 40)
-        // Every file but the refinements, which only a refined painting has.
-        for file in ArtworkStore.File.allCases where file != .refinements && file != .change {
+        // Every file but the refinements, which only a refined painting has, and the folded base,
+        // which only a page from scratch that folded its first edits has.
+        for file in ArtworkStore.File.allCases where file != .refinements && file != .change && file != .base {
             #expect(FileManager.default.fileExists(atPath: library.store.url(file, of: artwork.id).path), "\(file.rawValue)")
         }
         #expect(!FileManager.default.fileExists(atPath: library.store.url(.refinements, of: artwork.id).path))
@@ -863,6 +864,168 @@ struct LibraryTests {
         #expect(library.artworks.map(\.title) == [glories.title])
         #expect(defaults.bool(forKey: Library.seededKey))
         #expect(defaults.object(forKey: Library.seedFailuresKey) == nil)
+    }
+
+    // MARK: A page from scratch, folded
+
+    /// A page from scratch saved folded (painting-company row 405): its last edits and the base
+    /// its first ones made.
+    private func foldedDraft() throws -> (draft: ArtworkDraft, trail: EditTrail) {
+        let trail = try TemplateRefinementsTests.scratchTrail(rubs: 500)
+        var refinements = TemplateRefinements()
+        refinements.start = .blank
+        refinements.edits = trail.edits
+        let saved = refinements.saving(trail: trail)
+        var draft = ArtworkDraft(title: "Drawing", template: trail.template, settings: GenerationSettings())
+        draft.refinements = saved.refinements
+        draft.trail = saved.trail
+        draft.base = saved.base
+        return (draft, trail)
+    }
+
+    /// The base a page from scratch's folded edits made is kept beside it, and the painting is
+    /// made again from it, never from the photo (it has none to make it from here); its ✎ Change
+    /// is given it. Without it the painting can't be made again, and says so.
+    @Test func aFoldedPaintingIsMadeAgainFromItsBase() async throws {
+        let library = makeLibrary()
+        let (draft, trail) = try foldedDraft()
+        #expect(draft.refinements.folded > 0)
+        let artwork = try await library.create(draft)
+        let store = library.store
+        #expect(store.readFoldedBase(artwork.id) == draft.base)
+        #expect(try store.readRefinements(artwork.id) == draft.refinements)
+        #expect(store.readKeptTrail(artwork.id, refinements: draft.refinements)?.base == draft.base)
+        #expect(!store.hasSource(artwork.id) && ArtworkFactory.canRegenerate(artwork, store: store))
+
+        let document = try await library.regenerate(artwork: artwork.id, settings: artwork.settings)
+        #expect(document.template.encoded() == trail.template.encoded() && document.startsBlank)
+        #expect(store.readFoldedBase(artwork.id) == draft.base, "made again, it keeps its base")
+
+        try FileManager.default.removeItem(at: store.url(ArtworkStore.File.base, of: artwork.id))
+        #expect(!ArtworkFactory.canRegenerate(artwork, store: store))
+        await #expect(throws: ArtworkFactory.FactoryError.sourceUnavailable) {
+            try await library.regenerate(artwork: artwork.id, settings: artwork.settings)
+        }
+        // Nor does the photo make it: generating from it refuses folded edits.
+        let paper = RGBAImage(width: 64, height: 64, fill: SIMD4(255, 255, 255, 255))
+        await #expect(throws: ArtworkFactory.FactoryError.foldedBaseNeeded) {
+            try await ArtworkFactory.template(from: paper, settings: artwork.settings, refinements: draft.refinements, progress: nil)
+        }
+    }
+
+    /// ✎ Change's Done keeps the folded base on disk when its refinements fold as many and give
+    /// none, writes the one they give, and with neither folds every edit into the painting's
+    /// template: whole, only its steps lost. Refinements that fold nothing leave no base behind.
+    @Test func adoptingKeepsOrReplacesTheFoldedBase() async throws {
+        let library = makeLibrary()
+        let (draft, trail) = try foldedDraft()
+        let artwork = try await library.create(draft)
+        let store = library.store
+        let base = try #require(draft.base)
+
+        var same = draft
+        same.base = nil
+        same.trail = nil
+        _ = try await library.adopt(same, into: artwork.id)
+        #expect(try store.readRefinements(artwork.id) == draft.refinements && store.readFoldedBase(artwork.id) == base)
+
+        var further = same
+        further.refinements.folded += 10
+        further.refinements.edits.removeFirst(10)
+        _ = try await library.adopt(further, into: artwork.id)
+        let all = try store.readRefinements(artwork.id)
+        #expect(all == further.refinements.foldingAll() && all.edits.isEmpty)
+        #expect(store.readFoldedBase(artwork.id) == trail.template)
+        let document = try await library.regenerate(artwork: artwork.id, settings: artwork.settings)
+        #expect(document.template.encoded() == trail.template.encoded())
+
+        var unfolded = same
+        unfolded.refinements = TemplateRefinements()
+        unfolded.refinements.start = .blank
+        _ = try await library.adopt(unfolded, into: artwork.id)
+        #expect(!store.hasFoldedBase(artwork.id))
+    }
+
+    /// A folded painting's ✎ Change lays its last edits on the base their folded ones made, the
+    /// painting shown as it is with nothing made from the photo; with that base lost, the
+    /// painting stands for it, every edit folded.
+    @Test func aFoldedPaintingsChangeOpensOnItsBase() async throws {
+        let library = makeLibrary()
+        let (draft, trail) = try foldedDraft()
+        let page = CreateModel()
+        page.loadScratch()
+        try await waitUntil { page.isFinal }
+        let paper = try #require(page.source?.preview)
+        page.cancelAll()
+        var made = draft
+        made.settings = page.settings
+        made.photo = paper
+        let artwork = try await library.create(made)
+        let base = try #require(draft.base)
+
+        let inputs = try await library.changeInputs(for: artwork.id)
+        #expect(inputs.base == base)
+        let model = CreateModel(previewStyle: .painting)
+        model.load(artwork: artwork, photo: inputs.photo, template: trail.template, refinements: inputs.refinements, base: inputs.base)
+        try await waitUntil { model.isFinal }
+        #expect(model.isBlankStart)
+        #expect(model.refinements.edits == draft.refinements.edits && model.refinements.folded == draft.refinements.folded)
+        #expect(model.preview?.template == trail.template)
+        model.cancelAll()
+
+        let lost = CreateModel(previewStyle: .painting)
+        lost.load(artwork: artwork, photo: inputs.photo, template: trail.template, refinements: inputs.refinements)
+        try await waitUntil { lost.isFinal }
+        #expect(lost.refinements.edits.isEmpty && lost.refinements.folded == draft.refinements.foldingAll().folded)
+        #expect(lost.preview?.template == trail.template)
+        // Every edit folded, none left: Start From can't choose a base again (Generated would make
+        // one from the photo and drop them all).
+        #expect(!lost.canChooseStart)
+        lost.start(from: .generated)
+        await lost.editsLaid()
+        await lost.settled()
+        #expect(lost.refinements.start == .blank && lost.preview?.template == trail.template)
+        lost.cancelAll()
+    }
+
+    /// A folded painting whose refinements are damaged is never taken for one made from its
+    /// photo: it can't be made again (its base alone isn't its painting), and its ✎ Change opens
+    /// on the painting as it is, a blank start with its edits folded.
+    @Test func aFoldedPaintingsLostRefinementsKeepItAsItIs() async throws {
+        let library = makeLibrary()
+        let (draft, trail) = try foldedDraft()
+        let page = CreateModel()
+        page.loadScratch()
+        try await waitUntil { page.isFinal }
+        let paper = try #require(page.source?.preview)
+        page.cancelAll()
+        var made = draft
+        made.settings = page.settings
+        made.photo = paper
+        let artwork = try await library.create(made)
+        let store = library.store
+        #expect(!store.refinementsAreLost(artwork.id))
+
+        try Data("{ not json".utf8).write(to: store.url(.refinements, of: artwork.id))
+        #expect(store.refinementsAreLost(artwork.id))
+        let read = try store.readRefinements(artwork.id)
+        #expect(read.start == .blank && read.folded > 0 && read.edits.isEmpty)
+        #expect(!ArtworkFactory.canRegenerate(artwork, store: store))
+        await #expect(throws: ArtworkFactory.FactoryError.sourceUnavailable) {
+            try await library.regenerate(artwork: artwork.id, settings: artwork.settings)
+        }
+
+        let inputs = try await library.changeInputs(for: artwork.id)
+        #expect(inputs.base == nil && inputs.refinements.folded > 0 && inputs.refinements.edits.isEmpty)
+        let model = CreateModel(previewStyle: .painting)
+        model.load(artwork: artwork, photo: inputs.photo, template: trail.template, refinements: inputs.refinements, base: inputs.base)
+        try await waitUntil { model.isFinal }
+        #expect(model.isBlankStart && !model.canChooseStart && model.preview?.template == trail.template)
+        model.cancelAll()
+
+        // Missing reads the same.
+        try FileManager.default.removeItem(at: store.url(.refinements, of: artwork.id))
+        #expect(store.refinementsAreLost(artwork.id) && !ArtworkFactory.canRegenerate(artwork, store: store))
     }
 
     // MARK: Write failures

@@ -7,8 +7,19 @@ import os
 nonisolated enum ArtworkFactory {
     enum FactoryError: Error, Equatable {
         case missingSample
-        /// Neither the stored photo nor the library picture an artwork was made from is available.
+        /// Neither the stored photo nor the library picture an artwork was made from is available
+        /// (for a page from scratch that folded its first edits, the base they made).
         case sourceUnavailable
+        /// A page from scratch that folded its first edits into its base
+        /// (`TemplateRefinements.folded`) is made from that base alone: the photo doesn't make it.
+        case foldedBaseNeeded
+    }
+
+    /// What a painting is made again from: its photo, or the base a page from scratch folded its
+    /// first edits into (`TemplateRefinements.folded`).
+    enum Source: Sendable {
+        case photo(RGBAImage)
+        case folded(Template)
     }
 
     @concurrent
@@ -73,6 +84,8 @@ nonisolated enum ArtworkFactory {
         from photo: RGBAImage, image: CGImage?, settings: GenerationSettings,
         refinements: TemplateRefinements = TemplateRefinements(), progress: (@Sendable (Float) -> Void)?
     ) async throws -> Template {
+        // Folded edits are in a base the photo doesn't make.
+        guard refinements.folded == 0 else { throw FactoryError.foldedBaseNeeded }
         // The photo as one area needs neither Vision nor the line-art models.
         if refinements.start == .blank {
             return try laying(refinements, on: blank(from: photo, settings: settings), settings: settings)
@@ -197,6 +210,14 @@ nonisolated enum ArtworkFactory {
         return (made, settings)
     }
 
+    /// A page from scratch's painting made again from the base its folded edits made (`base`,
+    /// `ArtworkStore.File.base`): its last edits laid on it, as they were when it was saved.
+    @concurrent
+    static func template(folded base: Template, refinements: TemplateRefinements) async throws -> Template {
+        // No slider moves a blank start's base, so its edits are in its units and paints already.
+        try laying(refinements.edits, on: base, editor: refinements.editorVersion)
+    }
+
     private static func subject(of image: CGImage?) async -> SubjectImportance.Analysis? {
         guard let image else { return nil }
         return await SubjectImportance.analyze(image)
@@ -249,8 +270,14 @@ nonisolated enum ArtworkFactory {
     }
 
     /// Whether `sourcePhoto(of:in:)` has a photo to regenerate the artwork from.
+    /// A page from scratch that folded its first edits is made again from the base they made, and
+    /// only with the edits after them (`ArtworkStore.refinementsAreLost`). Reads files: off the
+    /// main actor.
     static func canRegenerate(_ artwork: Artwork, store: ArtworkStore) -> Bool {
-        store.hasSource(artwork.id) || sampleURL(of: artwork) != nil
+        if let refinements = try? store.readRefinements(artwork.id), refinements.folded > 0 {
+            return store.hasFoldedBase(artwork.id) && !store.refinementsAreLost(artwork.id)
+        }
+        return store.hasSource(artwork.id) || sampleURL(of: artwork) != nil
     }
 
     private static func sampleURL(of artwork: Artwork) -> URL? {

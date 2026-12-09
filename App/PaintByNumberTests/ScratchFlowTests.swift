@@ -16,6 +16,7 @@ struct ScratchFlowTests {
         model.loadScratch()
         try await waitUntil { model.isFinal }
         #expect(model.isScratch)
+        #expect(model.isBlankStart, "no sliders: nothing changes a blank page's base (painting-company row 405)")
         #expect(!model.isDrawing)
         #expect(model.refinements.start == .blank)
         #expect(model.refinements.edits.isEmpty)
@@ -67,6 +68,7 @@ struct ScratchFlowTests {
         resumed.cancelAll()
 
         let draft = try await model.makeDraft()
+        #expect(draft.refinements.folded == 0 && draft.base == nil, "one line folds nothing")
         #expect(draft.title == CreateModel.scratchTitle())
         #expect(draft.sampleName == nil)
         #expect(model.makingOfSource(for: draft, artworkID: UUID()) == nil, "no show for a blank start")

@@ -215,7 +215,7 @@ final class Library {
             }
             try store.create(
                 artwork, template: draft.template, progress: progress, sourceJPEG: source, thumbnailPNG: thumbnail,
-                refinements: draft.refinements, trail: draft.trail)
+                refinements: draft.refinements, trail: draft.trail, base: draft.base)
         }
         insert(artwork)
         return artwork
@@ -658,8 +658,8 @@ final class Library {
             }
         }
         let store = self.store
-        let (old, savedProgress, photo, refinements) = try await Background.run {
-            () throws -> (Template?, ArtworkStore.SavedProgress, RGBAImage, TemplateRefinements) in
+        let (old, savedProgress, source, refinements) = try await Background.run {
+            () throws -> (Template?, ArtworkStore.SavedProgress, ArtworkFactory.Source, TemplateRefinements) in
             let old = try Library.readTemplate(id, from: store)
             // Progress from a newer app is never overwritten, even when the template is damaged.
             let saved = try Library.readProgress(id, regionCount: old?.regions.count ?? 0, from: store)
@@ -670,9 +670,23 @@ final class Library {
                 Log.library.error("Refinements of \(id.uuidString, privacy: .public) can't be read: \(String(describing: error), privacy: .public)")
                 throw OpenError.unreadable
             }
-            return (old, saved, try ArtworkFactory.sourcePhoto(of: artwork, in: store), refinements)
+            // A page drawn from scratch that folded its first edits is made from the base they
+            // made, never from the photo (`TemplateRefinements.folded`).
+            if refinements.folded > 0 {
+                guard !store.refinementsAreLost(id), let base = store.readFoldedBase(id) else {
+                    throw ArtworkFactory.FactoryError.sourceUnavailable
+                }
+                return (old, saved, .folded(base), refinements)
+            }
+            return (old, saved, .photo(try ArtworkFactory.sourcePhoto(of: artwork, in: store)), refinements)
         }
-        let template = try await ArtworkFactory.template(from: photo, settings: settings, refinements: refinements, progress: report)
+        let template: Template
+        switch source {
+        case .photo(let photo):
+            template = try await ArtworkFactory.template(from: photo, settings: settings, refinements: refinements, progress: report)
+        case .folded(let base):
+            template = try await ArtworkFactory.template(folded: base, refinements: refinements)
+        }
         let withoutLines = artwork.paintsWithoutLines
         let (progress, thumbnail, hasPhoto) = await Background.run { () -> (PaintProgress, Data?, Bool) in
             let progress = old.map { savedProgress.progress.remapped(from: $0, to: template) }
@@ -706,14 +720,16 @@ final class Library {
     /// read off the main actor, and the edits an earlier ✎ Change left unsaved (`keepChange`), if
     /// any, and the trail its last Done kept (`ArtworkStore.KeptTrail`), if it fits the painting.
     /// Throws `ArtworkFactory.FactoryError.sourceUnavailable` without a photo.
+    /// A page drawn from scratch that folded its first edits comes with the base they made
+    /// (`base`, `ArtworkStore.File.base`), nil when it has none it can read.
     func changeInputs(for id: UUID) async throws -> (
-        photo: Data, refinements: TemplateRefinements, unsaved: TemplateRefinements?, trail: ArtworkStore.KeptTrail?
+        photo: Data, refinements: TemplateRefinements, unsaved: TemplateRefinements?, trail: ArtworkStore.KeptTrail?, base: Template?
     ) {
         guard let artwork = artwork(with: id) else { throw ArtworkStore.StoreError.notFound }
         _ = await writes[id]?.value
         let store = self.store
         return try await Background.run { () throws -> (
-            photo: Data, refinements: TemplateRefinements, unsaved: TemplateRefinements?, trail: ArtworkStore.KeptTrail?
+            photo: Data, refinements: TemplateRefinements, unsaved: TemplateRefinements?, trail: ArtworkStore.KeptTrail?, base: Template?
         ) in
             let photo: Data
             if store.hasSource(id) {
@@ -731,7 +747,10 @@ final class Library {
                 "change vault \(id.uuidString): saves \(store.vaulted(id, kind: ArtworkStore.Vault.save).map(\.lastPathComponent)), "
                     + "let go \(store.vaulted(id, kind: ArtworkStore.Vault.letGo).map(\.lastPathComponent))")
             let trail = store.readKeptTrail(id, refinements: refinements)
-            return (photo, refinements, unsaved, trail)
+            // Lost refinements (`refinementsAreLost`) open on the painting itself, not on the base
+            // the edits after it were laid on.
+            let base = refinements.folded > 0 && !store.refinementsAreLost(id) ? store.readFoldedBase(id) : nil
+            return (photo, refinements, unsaved, trail, base)
         }
     }
 
@@ -771,10 +790,11 @@ final class Library {
         updated.format = Artwork.currentFormat
         updated.record(progress)
         updated.thumbnailVersion += 1
-        let snapshot = updated, refinements = draft.refinements, trail = draft.trail
+        let snapshot = updated, refinements = draft.refinements, trail = draft.trail, base = draft.base
         let saved = await enqueue(id) { store in
             try store.replaceContents(
-                of: snapshot, template: template, progress: progress, thumbnailPNG: thumbnail, refinements: refinements, trail: trail)
+                of: snapshot, template: template, progress: progress, thumbnailPNG: thumbnail, refinements: refinements, trail: trail,
+                base: base)
         }.value
         guard saved else { throw RegenerationError.saveFailed }
         unsavedProgress[id] = nil

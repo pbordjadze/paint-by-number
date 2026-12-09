@@ -261,9 +261,11 @@ final class RefineModel {
     var isCovered: Bool { guide != nil || trial != nil }
 
     /// Start From is asked until the first edit, on a template with a photo to generate from
-    /// (out of the way while a note shows at the top: `RefineStartChooser.atTop`).
+    /// (out of the way while a note shows at the top: `RefineStartChooser.atTop`), never on one
+    /// whose edits are folded into its base (`TemplateRefinements.folded`, `canChooseStart`).
     var showsStartFrom: Bool {
         model.refinements.edits.isEmpty && submitted.isEmpty && model.hasLineArtInput && !model.isScratch
+            && model.canChooseStart
     }
 
     // MARK: What shows until an edit lands

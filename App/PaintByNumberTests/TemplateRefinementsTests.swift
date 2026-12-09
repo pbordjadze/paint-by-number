@@ -292,6 +292,112 @@ struct TemplateRefinementsTests {
         #expect(wrong.start == .generated && wrong.isEmpty)
     }
 
+    /// A page from scratch's trail (painting-company row 405): a box drawn on a small blank page,
+    /// then `rubs` passes of the eraser over bare paper, which change nothing but are steps of
+    /// the list, as many as a long sitting's lines.
+    static func scratchTrail(rubs: Int) throws -> EditTrail {
+        let paper = RGBAImage(width: 200, height: 200, fill: SIMD4(255, 255, 255, 255))
+        let page = try TemplateEditor.blank(width: 200, height: 200, photo: paper, colorSpace: .sRGB)
+        let box = TemplateEditor.Edit.draw(
+            points: [SIMD2(60, 60), SIMD2(140, 60), SIMD2(140, 140), SIMD2(60, 140)], closed: true)
+        let passes = (0..<rubs).map { TemplateEditor.Edit.erase(path: [SIMD2(20, 20 + Float($0) / 1000)], radius: 2) }
+        var trail = EditTrail(base: page)
+        try trail.move(to: [box] + passes)
+        return trail
+    }
+
+    /// `folded` is written only by a blank start that folds some, so every other file is what it
+    /// was; it reads back as written (the literal is its first shape, which every later build
+    /// reads), and a generated start's, a negative or an impossible count reads 0. It is a
+    /// generator input and counts as changes. A blank start keeps far more edits than a
+    /// generated one, and is full only there; its base reads no text, so a correction on it
+    /// makes nothing again.
+    @Test func foldedIsWrittenOnlyForABlankStartThatFolds() throws {
+        let draw = TemplateEditor.Edit.draw(points: [SIMD2(1, 2), SIMD2(3, 4)], closed: false)
+        var blank = TemplateRefinements()
+        blank.start = .blank
+        blank.edits = [draw]
+        #expect(!String(decoding: try JSONEncoder().encode(blank), as: UTF8.self).contains("folded"))
+        var folded = blank
+        folded.folded = 1200
+        #expect(folded.changeCount == 1201 && folded.generatorInputs != blank.generatorInputs)
+        #expect(try JSONDecoder().decode(TemplateRefinements.self, from: JSONEncoder().encode(folded)) == folded)
+        let first = #"{"start":"blank","folded":1200,"lines":[],"edits":[{"kind":"draw","points":[[1,2],[3,4]]}],"editorVersion":"#
+            + "\(TemplateEditor.version)" + #","strokes":[],"hiddenText":[],"addedText":[]}"#
+        #expect(try JSONDecoder().decode(TemplateRefinements.self, from: Data(first.utf8)) == folded)
+        for wrong in [#"{"folded":5}"#, #"{"start":"blank","folded":-5}"#, #"{"start":"blank","folded":1e12}"#, #"{"start":"blank","folded":"?"}"#] {
+            #expect(try JSONDecoder().decode(TemplateRefinements.self, from: Data(wrong.utf8)).folded == 0, "\(wrong)")
+        }
+
+        let many = Array(repeating: #"{"kind":"draw","points":[[1,2],[3,4]]}"#, count: TemplateRefinements.maximumEdits + 50).joined(separator: ",")
+        let long = try JSONDecoder().decode(TemplateRefinements.self, from: Data((#"{"start":"blank","edits":["# + many + "]}").utf8))
+        #expect(long.edits.count == TemplateRefinements.maximumEdits + 50 && !long.isFull)
+        var generated = long
+        generated.start = .generated
+        #expect(generated.isFull && generated.editLimit == TemplateRefinements.maximumEdits)
+
+        var corrected = blank
+        corrected.addedText = [TemplateRefinements.textLine(from: SIMD2(0.1, 0.1), to: SIMD2(0.4, 0.2))]
+        #expect(corrected.generatorInputs == blank.generatorInputs)
+        generated = corrected
+        generated.start = .generated
+        #expect(generated.generatorInputs.addedText == corrected.addedText)
+    }
+
+    /// Saved (`saving(trail:)`), a blank start's edits but its last few hundred are folded into
+    /// the template the trail kept for them: the base and the edits left lay exactly the template
+    /// on screen, nothing is counted lost, and saved again from where it is it folds on. A
+    /// generated start, a short list or no trail laid is saved as it is.
+    @Test func aBlankStartIsSavedFoldedAndLaysAsItDid() throws {
+        let trail = try Self.scratchTrail(rubs: 500)
+        var refinements = TemplateRefinements()
+        refinements.start = .blank
+        refinements.edits = trail.edits
+        let saved = refinements.saving(trail: trail)
+        let count = saved.refinements.folded
+        #expect(count > 124 && count <= 200)
+        #expect(saved.refinements.edits == Array(trail.edits.dropFirst(count)))
+        #expect(saved.refinements.edits.count >= TemplateRefinements.editsKept)
+        #expect(saved.refinements.changeCount == refinements.changeCount)
+        let base = try #require(saved.base)
+        #expect(base.regions.count == 2, "the box is in the base")
+        #expect(saved.trail?.base == base && saved.trail?.template == trail.template && saved.trail?.edits == saved.refinements.edits)
+        let laid = try ArtworkFactory.laying(saved.refinements.edits, on: base, editor: saved.refinements.editorVersion)
+        #expect(laid.encoded() == trail.template.encoded())
+        // Taken up again, it keeps no template among the edits it resumed: a sitting of a few
+        // edits more folds nothing, and once the list is past twice the edits kept it folds on,
+        // however few that leaves.
+        func resumed(adding count: Int) throws -> (refinements: TemplateRefinements, trail: EditTrail) {
+            let kept = try #require(saved.trail)
+            var trail = try #require(EditTrail(base: base, resuming: kept))
+            var next = saved.refinements
+            next.edits += (0..<count).map { TemplateEditor.Edit.erase(path: [SIMD2(30, 30 + Float($0) / 1000)], radius: 2) }
+            try trail.move(to: next.edits)
+            return (next, trail)
+        }
+        let sitting = try resumed(adding: 100)
+        #expect(sitting.refinements.saving(trail: sitting.trail).refinements == sitting.refinements)
+        let longer = try resumed(adding: 2 * TemplateRefinements.editsKept + 10 - saved.refinements.edits.count)
+        let again = longer.refinements.saving(trail: longer.trail)
+        #expect(again.refinements.folded > count && again.refinements.changeCount == longer.refinements.changeCount)
+        let againBase = try #require(again.base)
+        #expect(try ArtworkFactory.laying(again.refinements.edits, on: againBase).encoded() == longer.trail.template.encoded())
+
+        var generated = refinements
+        generated.start = .generated
+        let same = generated.saving(trail: trail)
+        #expect(same.refinements == generated && same.base == nil && same.trail?.edits == trail.edits)
+        let short = try Self.scratchTrail(rubs: 10)
+        var few = refinements
+        few.edits = short.edits
+        let unfolded = few.saving(trail: short)
+        #expect(unfolded.refinements == few && unfolded.base == nil && unfolded.trail?.edits == short.edits)
+        #expect(refinements.saving(trail: nil).refinements == refinements)
+        // Every edit folded: the template is the base, nothing left to lay.
+        let all = saved.refinements.foldingAll()
+        #expect(all.edits.isEmpty && all.folded == refinements.edits.count && all.changeCount == refinements.changeCount)
+    }
+
     /// The pin (`TemplateRefinements.Pin`, painting-company row 278) is written only with one, so
     /// refinements without it write as they did, reads back as written (the literal is its first
     /// shape, which every later build reads), and one that doesn't hold up is left out, never the
