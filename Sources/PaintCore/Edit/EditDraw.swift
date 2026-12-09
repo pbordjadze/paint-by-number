@@ -227,11 +227,11 @@ extension EditWork {
             try lay(run, ink: ink, local: nil)
             return
         }
-        // A laying near the line (`strokesBounding`) is laid again a ring of faces wider where
-        // cutting a piece away leaves a stroke hanging on one it didn't meet
-        // (`LocalLayingOpened`), and at last on every stroke of the web.
+        // A laying near the line (`strokesBounding`, a ring of faces round the strokes it meets
+        // wider) is laid again a ring wider where cutting a piece away opens a piece the line
+        // drew (`LocalLayingOpened`), and at last on every stroke of the web.
         let before = self
-        for rings in 0...Self.localRings {
+        for rings in 1...Self.localRings {
             do {
                 try lay(run, ink: ink, local: rings)
                 return
@@ -243,11 +243,14 @@ extension EditWork {
     }
 
     /// How many rings of faces round the strokes it meets a laying near the line widens by
-    /// before it meets every stroke of the web.
+    /// before it meets every stroke of the web. It starts a ring wide: on a page traced from
+    /// scratch, cutting a sliver away opened a piece the line drew on most lines at 10,000, and
+    /// the ring closed it again.
     static let localRings = 2
 
-    /// Cutting away a piece too small for a number, in a laying near the line, left a stroke
-    /// hanging where one the laying didn't meet goes on: that one may close it again.
+    /// Cutting away a piece too small for a number, in a laying near the line, left a stroke of a
+    /// piece the line drew hanging that, with every stroke of the area, still lies between two
+    /// faces: laid on more strokes, the piece may close again.
     struct LocalLayingOpened: Error {}
 
     /// The rest of `drawRun`: the line `run` laid on the strokes it may meet, near it (`local`,
