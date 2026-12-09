@@ -103,6 +103,11 @@ extension Template {
 
     public func encoded() -> Data {
         var w = BinaryWriter()
+        w.reserve(
+            64 + palette.count * 24 + regions.count * 52 + points.count * 8 + edges.count * 16 + ringEdges.count * 4
+                + rings.count * 9 + labels.count * 16 + mesh.vertices.count * 12 + mesh.indices.count * 4
+                + (lineArt.map { $0.strokePoints.count * 8 + $0.strokes.count * 16 + $0.edgeLayers.count * 2 } ?? 0)
+                + 8 * (width + height))
         w.write(Template.magic)
         w.write(Template.formatVersion)
         writePayloadV1(&w)
@@ -409,6 +414,7 @@ extension TemplateLineArt {
     /// The `LINE` chunk's payload.
     func encoded() -> Data {
         var w = BinaryWriter()
+        w.reserve(16 + edgeLayers.count * 2 + strokePoints.count * 8 + strokes.count * 14)
         w.write(UInt32(edgeLayers.count))
         w.write(bytes: Data(edgeLayers))
         w.write(bytes: Data(edgeWeights))
@@ -449,20 +455,31 @@ extension TemplateLineArt {
 
 // MARK: - Binary IO
 
+/// Bytes gathered in an array and made `Data` once: a `Data` grown a field at a time spent most
+/// of a big template's encoding (an undo stop's, every edit) in its appends.
 struct BinaryWriter {
-    var data = Data()
+    private var bytes: [UInt8] = []
 
-    mutating func write<T: BitwiseCopyable>(_ value: T) {
-        withUnsafeBytes(of: value) { data.append(contentsOf: $0) }
+    var data: Data { Data(bytes) }
+
+    /// Room for `count` more bytes, written without growing the array.
+    mutating func reserve(_ count: Int) {
+        bytes.reserveCapacity(bytes.count + count)
     }
 
-    mutating func write(bytes: Data) {
-        data.append(bytes)
+    mutating func write<T: BitwiseCopyable>(_ value: T) {
+        // Byte by byte: a value's few bytes appended as a buffer cost a call each, and an
+        // encoding writes a few hundred thousand of them.
+        withUnsafeBytes(of: value) { raw in for b in raw { bytes.append(b) } }
+    }
+
+    mutating func write(bytes more: Data) {
+        bytes.append(contentsOf: more)
     }
 
     mutating func writeArray<T: BitwiseCopyable>(_ values: [T]) {
         write(UInt32(values.count))
-        values.withUnsafeBytes { data.append(contentsOf: $0) }
+        values.withUnsafeBytes { bytes.append(contentsOf: $0) }
     }
 }
 

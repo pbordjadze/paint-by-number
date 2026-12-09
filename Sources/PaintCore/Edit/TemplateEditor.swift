@@ -153,8 +153,23 @@ public enum TemplateEditor {
     /// area, and a fill there flooded that whole area), so such a band is cut as a detail area
     /// again, as before 9; the fill's tolerance stays. A list keeps the rules of the editor it
     /// records (`Rules`), its new edits too, so a painting made before keeps its areas and paints
-    /// when it is made again.
-    public static let version = 10
+    /// when it is made again. 11 (December 3, 2026): a line's work stays nearer the line, so a
+    /// template drawn from scratch lays its thousandth line several times faster.
+    /// A drawn line meets the strokes it touches and those bounding the faces it lies on but the
+    /// rest of the area, where it met every stroke of every web it touched, so a far shape of
+    /// strokes alone, judged when its last stroke was drawn, is not judged again by every line,
+    /// and a piece it doesn't bound is not said to be too small; and an edit is checked where it
+    /// changed the template (`EditWork.changesHold`), the whole template only where that finds
+    /// a fault (`Rules.localLines`, `Rules.checksChanges`). A web the line closes clear of the
+    /// area's outline (a shape drawn in the open) has the face holding it walked too, so the
+    /// strokes round that face are met, though they reach neither the line nor the outline; and
+    /// where cutting away a piece too small for a number would take a stroke from a piece the
+    /// line drew, opening it onto strokes not met, the line is laid again on every stroke, as 10
+    /// lays it. Where 11 lays a line otherwise than 10, beyond the strokes it no longer meets: a far
+    /// sliver 10 met and judged no longer changes the piece beside the line, and in a dense web
+    /// of tiny shapes a line declined may let other pieces go than 10 let go; each a valid
+    /// template.
+    public static let version = 11
 
     /// The rules of laying that differ between editor versions, the one place a version gates
     /// what an edit makes: a list laid with an `editor` (`apply(_:to:verify:editor:)`,
@@ -168,10 +183,21 @@ public enum TemplateEditor {
         /// A fill takes a paint within `paintTolerance` of its color, not a just-noticeable
         /// difference (editor 9 on).
         public let fillsWithinPaintTolerance: Bool
+        /// An edit is checked where it changed the template (`EditWork.changesHold`), and the
+        /// whole template only where that finds a fault (editor 11 on).
+        public let checksChanges: Bool
+        /// A drawn line meets, beyond the strokes it touches, only those on the outlines of the
+        /// faces it lies on but the rest of the area (`EditWork.strokesBounding`), and says
+        /// nothing of a piece it doesn't bound (`EditWork.splitRegion`): a shape closed by strokes
+        /// alone, judged when its last stroke was drawn, is not judged again by every line that
+        /// meets the web it belongs to (editor 11 on).
+        public let localLines: Bool
 
         public init(editor: Int) {
             declinesOpenSlivers = editor == 9
             fillsWithinPaintTolerance = editor >= 9
+            checksChanges = editor >= 11
+            localLines = editor >= 11
         }
     }
 
@@ -544,7 +570,12 @@ public enum TemplateEditor {
         let s = work.summary
         guard s.changed else { return (template, unchanged(template)) }
         let (result, mapping) = try work.finish()
-        if verify {
+        let checked = verify && Rules(editor: work.editor).checksChanges
+            && work.changesHold(in: result, laidOn: template, mapping: mapping, minLabelRadius: LabelSizing.minimumRadius)
+        if verify, Rules(editor: work.editor).checksChanges, let watch = CheckWatch.current {
+            watch.record(held: checked, valid: result.validate(minLabelRadius: LabelSizing.minimumRadius).isValid)
+        }
+        if verify, !checked {
             let report = result.validate(minLabelRadius: LabelSizing.minimumRadius)
             guard report.isValid else {
                 let why = "the result is not valid: \(report)"
@@ -622,6 +653,31 @@ public enum TemplateEditor {
             outcomes.append(laid.outcome)
         }
         return (trail.template, outcomes)
+    }
+}
+
+/// What editor 11's check where an edit changed the template (`EditWork.changesHold`) said of
+/// each edit laid while one is `current`, beside what the whole check said: its tests' view, so
+/// they can tell the check is taken and never passes what `validate` would not.
+final class CheckWatch: @unchecked Sendable {
+    @TaskLocal static var current: CheckWatch?
+
+    private let lock = NSLock()
+    /// Edits the check passed, and of those the ones `validate` found faults in (none, ever).
+    private(set) var held = 0, heldInvalid = 0
+    /// Edits the check sent to the whole check, and of those the ones that were valid.
+    private(set) var sent = 0, sentValid = 0
+
+    func record(held: Bool, valid: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        if held {
+            self.held += 1
+            if !valid { heldInvalid += 1 }
+        } else {
+            sent += 1
+            if valid { sentValid += 1 }
+        }
     }
 }
 

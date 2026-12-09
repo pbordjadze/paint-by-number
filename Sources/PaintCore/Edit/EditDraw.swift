@@ -92,6 +92,7 @@ extension EditWork {
             }
         }
         let reach = TemplateEditor.reach
+        let near = Lattice.position(p), farF = Float(Double(reach) / Double(Lattice.unit)) + 1
         for e in t.edges.indices where !edgeDead[e] && (isFrame(e) || isInked(e) || splitting) {
             let b = box(of: e)
             guard p.x >= b.lo.x - reach, p.x <= b.hi.x + reach, p.y >= b.lo.y - reach, p.y <= b.hi.y + reach else { continue }
@@ -99,8 +100,18 @@ extension EditWork {
             for j in 0..<(pts.count - 1) { offer(Lattice.nearest(to: p, on: pts[j], pts[j + 1]), edge: e, stroke: nil, segment: j) }
         }
         for (i, stroke) in strokes.enumerated() where stroke.joinsLines && !splitting {
-            let pts = stroke.points.map(Lattice.point)
-            for j in 0..<(pts.count - 1) { offer(Lattice.nearest(to: p, on: pts[j], pts[j + 1]), edge: nil, stroke: i, segment: j) }
+            // A step whose box is more than the reach from the point offers nothing: only those
+            // near it are measured (a tracing's strokes run to tens of thousands of steps).
+            // Told first in canvas units, a unit wider than the reach (a point's lattice rounding).
+            for j in 0..<(stroke.points.count - 1) {
+                let u = stroke.points[j], v = stroke.points[j + 1]
+                guard near.x >= min(u.x, v.x) - farF, near.x <= max(u.x, v.x) + farF,
+                      near.y >= min(u.y, v.y) - farF, near.y <= max(u.y, v.y) + farF else { continue }
+                let a = Lattice.point(u), b = Lattice.point(v)
+                guard p.x >= min(a.x, b.x) - reach, p.x <= max(a.x, b.x) + reach,
+                      p.y >= min(a.y, b.y) - reach, p.y <= max(a.y, b.y) + reach else { continue }
+                offer(Lattice.nearest(to: p, on: a, b), edge: nil, stroke: i, segment: j)
+            }
         }
         guard let best else { return p }
         let a: LatticePoint, b: LatticePoint
@@ -212,7 +223,39 @@ extension EditWork {
         } else if ink == nil, nudgeIdle, throughJunctions(run) != run {
             nudgeIdle = false
         }
+        guard TemplateEditor.Rules(editor: editor).localLines, !splitting else {
+            try lay(run, ink: ink, local: nil)
+            return
+        }
+        // A laying near the line (`strokesBounding`, a ring of faces round the strokes it meets
+        // wider) is laid again a ring wider where cutting a piece away opens a piece the line
+        // drew (`LocalLayingOpened`), and at last on every stroke of the web.
+        let before = self
+        for rings in 1...Self.localRings {
+            do {
+                try lay(run, ink: ink, local: rings)
+                return
+            } catch is LocalLayingOpened {
+                self = before
+            }
+        }
+        try lay(run, ink: ink, local: nil)
+    }
 
+    /// How many rings of faces round the strokes it meets a laying near the line widens by
+    /// before it meets every stroke of the web. It starts a ring wide: on a page traced from
+    /// scratch, cutting a sliver away opened a piece the line drew on most lines at 10,000, and
+    /// the ring closed it again.
+    static let localRings = 2
+
+    /// Cutting away a piece too small for a number, in a laying near the line, left a stroke of a
+    /// piece the line drew hanging that, with every stroke of the area, still lies between two
+    /// faces: laid on more strokes, the piece may close again.
+    struct LocalLayingOpened: Error {}
+
+    /// The rest of `drawRun`: the line `run` laid on the strokes it may meet, near it (`local`,
+    /// `strokesBounding`) or every stroke of the webs it touches.
+    private mutating func lay(_ run: [LatticePoint], ink: (layer: UInt8, weight: UInt8)?, local rings: Int?) throws {
         // The strokes the line might meet: simple ones that stay clear of every outline, those
         // it touches and those touching them, however far the chain of them runs. Each was
         // looked for only inside the line's own box, so a lip drawn in pieces, some wholly above
@@ -220,13 +263,28 @@ extension EditWork {
         var lo = LatticePoint(repeating: .max), hi = LatticePoint(repeating: .min)
         for p in run { lo = pointwiseMin(lo, p); hi = pointwiseMax(hi, p) }
         // A split divides paint, not ink: the drawing's strokes are no part of it.
-        let shapes: [(points: [LatticePoint], lo: LatticePoint, hi: LatticePoint)?] = strokes.map { stroke in
-            guard stroke.joinsLines, !splitting else { return nil }
-            let pts = Self.dedupe(stroke.points.map(Lattice.point))
-            guard pts.count >= 2 else { return nil }
+        // Each stroke's box (empty for one that is no shape: not part of the drawing, or a
+        // point), measured in place; its points are made only for the strokes looked at.
+        let boxes: [(lo: LatticePoint, hi: LatticePoint)] = strokes.map { stroke in
             var slo = LatticePoint(repeating: .max), shi = LatticePoint(repeating: .min)
-            for p in pts { slo = pointwiseMin(slo, p); shi = pointwiseMax(shi, p) }
-            return (pts, slo, shi)
+            guard stroke.joinsLines, !splitting, let first = stroke.points.first else { return (slo, shi) }
+            let p0 = Lattice.point(first)
+            var distinct = false
+            for p in stroke.points {
+                let q = Lattice.point(p)
+                if q != p0 { distinct = true }
+                slo = pointwiseMin(slo, q)
+                shi = pointwiseMax(shi, q)
+            }
+            return distinct ? (slo, shi) : (LatticePoint(repeating: .max), LatticePoint(repeating: .min))
+        }
+        func hasShape(_ i: Int) -> Bool { boxes[i].lo.x <= boxes[i].hi.x }
+        var shapePoints = [[LatticePoint]?](repeating: nil, count: strokes.count)
+        func points(of i: Int) -> [LatticePoint] {
+            if let known = shapePoints[i] { return known }
+            let pts = Self.dedupe(strokes[i].points.map(Lattice.point))
+            shapePoints[i] = pts
+            return pts
         }
         var judged = [(ok: Bool, touchesOutline: Bool)?](repeating: nil, count: strokes.count)
         // What each stroke judged meets of the edges, which noding meets again first.
@@ -235,7 +293,7 @@ extension EditWork {
         var grid: EdgeGrid?
         func judge(_ i: Int) -> (ok: Bool, touchesOutline: Bool) {
             if let known = judged[i] { return known }
-            let pts = shapes[i]!.points
+            let pts = points(of: i)
             if grid == nil { grid = edgeGrid() }
             let found = contacts(of: pts, near: grid)
             let verdict = (
@@ -257,13 +315,10 @@ extension EditWork {
             }
             return false
         }
-        // Each stroke's box on its own (an empty one for a stroke with no shape): following the
-        // chain reads them for every pair of strokes.
-        let boxes = shapes.map { $0.map { (lo: $0.lo, hi: $0.hi) } ?? (lo: LatticePoint(repeating: .max), hi: LatticePoint(repeating: .min)) }
-        func meets(_ i: Int, _ points: [LatticePoint], within lo: LatticePoint, _ hi: LatticePoint) -> Bool {
+        func meets(_ i: Int, _ line: [LatticePoint], within lo: LatticePoint, _ hi: LatticePoint) -> Bool {
             let box = boxes[i]
-            guard box.lo.x <= hi.x, box.hi.x >= lo.x, box.lo.y <= hi.y, box.hi.y >= lo.y, let shape = shapes[i] else { return false }
-            return meet(points, shape.points) && isCandidate(i)
+            guard box.lo.x <= hi.x, box.hi.x >= lo.x, box.lo.y <= hi.y, box.hi.y >= lo.y, hasShape(i) else { return false }
+            return meet(line, points(of: i)) && isCandidate(i)
         }
         // The strokes filed by their boxes: following the chain looks up, for each stroke taken,
         // only those whose boxes may meet its own (a tracing's strokes, touching end to end, make
@@ -272,28 +327,48 @@ extension EditWork {
         for (i, box) in boxes.enumerated() { strokeGrid.file(i, box.lo, box.hi) }
         var taken = [Bool](repeating: false, count: strokes.count)
         for i in strokeGrid.edges(meeting: lo, hi) where meets(i, run, within: lo, hi) { taken[i] = true }
-        // And the strokes of the regions the line runs through that touch those regions'
-        // outlines: two of them can close a shape between them without meeting at all, as two
-        // lines drawn from one shape to another do round the strip between (a stem from a flower
-        // to its pot, QA, November 5: the second line closed nothing).
-        var crossed = Set<Int>()
-        for (a, b) in zip(run, run.dropFirst()) {
-            if let r = locate(a &+ b, scale: 2) { crossed.insert(r) }
+        var local = false
+        if let rings {
+            // The strokes on the outlines of the faces the line lies on, but the rest of the area
+            // (`strokesBounding`), which reach as far as those shapes' outlines run; where it
+            // can't tell (a web the line closes clear of the outline), all of them, as before.
+            let touched = strokes.indices.filter { taken[$0] }
+            let given = touched.map { (index: $0, points: points(of: $0)) }
+            let shaped = boxes.indices.map(hasShape)
+            let more = try strokesBounding(run, touched: given, shaped: shaped, rings: rings)
+            // `strokesBounding` cut the edges where the line meets them: what the strokes meet of
+            // them is found again.
+            grid = nil
+            judgedContacts = [[Contact]?](repeating: nil, count: strokes.count)
+            if let more {
+                for i in more where isCandidate(i) { taken[i] = true }
+                local = true
+            }
         }
-        for i in strokes.indices where !taken[i] && shapes[i] != nil && crossed.contains(strokes[i].region) {
-            let verdict = judge(i)
-            if verdict.ok && verdict.touchesOutline { taken[i] = true }
-        }
-        var frontier = strokes.indices.filter { taken[$0] }
-        while let a = frontier.popLast() {
-            let shape = shapes[a]!
-            for b in strokeGrid.edges(meeting: shape.lo, shape.hi) where !taken[b] && meets(b, shape.points, within: shape.lo, shape.hi) {
-                taken[b] = true
-                frontier.append(b)
+        if !local {
+            // And the strokes of the regions the line runs through that touch those regions'
+            // outlines: two of them can close a shape between them without meeting at all, as two
+            // lines drawn from one shape to another do round the strip between (a stem from a flower
+            // to its pot, QA, November 5: the second line closed nothing).
+            var crossed = Set<Int>()
+            for (a, b) in zip(run, run.dropFirst()) {
+                if let r = locate(a &+ b, scale: 2) { crossed.insert(r) }
+            }
+            for i in strokes.indices where !taken[i] && hasShape(i) && crossed.contains(strokes[i].region) {
+                let verdict = judge(i)
+                if verdict.ok && verdict.touchesOutline { taken[i] = true }
+            }
+            var frontier = strokes.indices.filter { taken[$0] }
+            while let a = frontier.popLast() {
+                let shape = points(of: a), box = boxes[a]
+                for b in strokeGrid.edges(meeting: box.lo, box.hi) where !taken[b] && meets(b, shape, within: box.lo, box.hi) {
+                    taken[b] = true
+                    frontier.append(b)
+                }
             }
         }
         // In the strokes' order, as they were when the box held them all.
-        let candidates = strokes.indices.filter { taken[$0] }.map { (index: $0, points: shapes[$0]!.points) }
+        let candidates = strokes.indices.filter { taken[$0] }.map { (index: $0, points: points(of: $0)) }
         let members = Array(candidates.indices)
 
         var lines = [NodedLine(points: run)] + members.map { NodedLine(points: candidates[$0].points) }
@@ -365,6 +440,8 @@ extension EditWork {
                 lineEdges.append(e)
             }
         }
+        layingLocally = local
+        defer { layingLocally = false }
         for r in byRegion.keys.sorted() { try splitRegion(r, chains: byRegion[r]!, fresh: fresh) }
         summary.lines += 1
     }

@@ -99,82 +99,17 @@ extension Template {
         var totalArea = 0.0
         var used: [UInt64] = []
         for r in 0..<regions.count {
-            let region = regions[r]
-            var ringsOK = region.ringCount >= 1
-            var polygons: [[SIMD2<Float>]] = []
-            var polygonPoints = 0
-            for k in 0..<Int(region.ringCount) {
-                guard work.consume(1) else { return exceeded("region ring spans") }
-                let ring = rings[Int(region.ringStart) + k]
-                if ring.edgeCount == 0 || (k == 0) == ring.isHole { ringsOK = false; continue }
-                for q in 0..<Int(ring.edgeCount) {
-                    let ref = ringEdges[Int(ring.edgeStart) + q]
-                    let next = ringEdges[Int(ring.edgeStart) + (q + 1) % Int(ring.edgeCount)]
-                    let e = edges[Int(ref.edge)], n = edges[Int(next.edge)]
-                    // Charge before polygon(of:) expands references, including repeated edges.
-                    guard work.consume(Int(e.pointCount)) else { return exceeded("ring point spans") }
-                    polygonPoints += Int(e.pointCount) - 1
-                    if (ref.reversed ? e.right : e.left) != UInt32(r) { ringsOK = false }
-                    let end = ref.reversed ? points[Int(e.pointStart)] : points[Int(e.pointStart) + Int(e.pointCount) - 1]
-                    let start = next.reversed ? points[Int(n.pointStart) + Int(n.pointCount) - 1] : points[Int(n.pointStart)]
-                    if end != start { ringsOK = false }
-                }
-                let poly = polygon(of: ring)
-                let a = Template.signedArea(poly)
-                if ring.isHole ? a >= 0 : a <= 0 { ringsOK = false }
-                polygons.append(poly)
+            let check = checkRegion(r, minLabelRadius: minLabelRadius, work: &work, scratch: &used)
+            if let stage = check.exceeded {
+                if check.meshChecked && !check.meshOK { report.badMeshRegions.append(r) }
+                return exceeded(stage)
             }
-            if !ringsOK { report.badRingRegions.append(r); continue }
-
-            let area = polygons.reduce(0.0) { $0 + Template.signedArea($1) }
-            totalArea += area
-            var meshArea = 0.0
-            var meshOK = region.indexCount % 3 == 0
-            let lo = Int(region.indexStart), hi = Int(region.indexStart) + Int(region.indexCount)
-            guard work.consume(Int(region.indexCount)) else { return exceeded("region mesh spans") }
-            used.removeAll(keepingCapacity: true)
-            for t in stride(from: lo, to: hi, by: 3) where meshOK {
-                let a = mesh.vertices[Int(mesh.indices[t])], b = mesh.vertices[Int(mesh.indices[t + 1])]
-                let c = mesh.vertices[Int(mesh.indices[t + 2])]
-                for v in 0..<3 where mesh.vertexRegion[Int(mesh.indices[t + v])] != UInt32(r) { meshOK = false }
-                let ta = Template.signedArea([a, b, c])
-                if ta < 0 { meshOK = false }
-                meshArea += ta
-                if let k = Self.vertexKey(a) { used.append(k) }
-                if let k = Self.vertexKey(b) { used.append(k) }
-                if let k = Self.vertexKey(c) { used.append(k) }
-            }
-            // Watertight: every boundary vertex is a triangle vertex (no T-junctions against
-            // the neighbouring region's triangles). Sorted keys, not a set: hashing every
-            // vertex of every region was a third of an edit's validation.
-            used.sort()
-            if polygons.contains(where: { $0.contains { !Self.sortedKeys(used, contain: $0) } }) { meshOK = false }
-            if !meshOK || abs(meshArea - area) > 1e-4 * max(1, abs(area)) || abs(Double(region.area) - area) > 1e-3 * max(1, abs(area)) {
-                report.badMeshRegions.append(r)
-            }
-
-            var labelOK = true, roomOK = true
-            let digits = LabelSizing.digitCount(colorIndex: region.colorIndex)
-            let detail = LabelSizing.detailMinimumRadius / LabelSizing.minimumRadius
-            let floor = isDetailRegion(r) ? detail : 1
-            // Each label scans all polygon points, twice when measuring outline distance.
-            guard work.consume(max(1, polygonPoints), times: Int(region.labelCount)),
-                  minLabelRadius == nil || work.consume(polygonPoints, times: Int(region.labelCount))
-            else { return exceeded("label polygon checks") }
-            for label in labels(ofRegion: r) {
-                var inside = false
-                for poly in polygons where Template.contains(poly, label.position) { inside.toggle() }
-                if !inside || label.region != UInt32(r) { labelOK = false }
-                guard let minLabelRadius else { continue }
-                let free = Template.outlineDistance(polygons, label.position)
-                // The stored radius may exceed the measured one only by Float rounding.
-                if Double(label.radius) > free + 2e-3 { labelOK = false }
-                let factor = LabelSizing.roomFactor(digits: digits)
-                report.minLabelRoom = min(report.minLabelRoom, Float(free) / factor / floor)
-                if free < Double(minLabelRadius * floor * factor) - 1e-3 { roomOK = false }
-            }
-            if !labelOK { report.badLabelRegions.append(r) }
-            if !roomOK { report.crampedLabelRegions.append(r) }
+            if !check.ringsOK { report.badRingRegions.append(r); continue }
+            totalArea += check.area
+            if !check.meshOK { report.badMeshRegions.append(r) }
+            report.minLabelRoom = min(report.minLabelRoom, check.minLabelRoom)
+            if !check.labelOK { report.badLabelRegions.append(r) }
+            if !check.roomOK { report.crampedLabelRegions.append(r) }
         }
         report.canvasAreaError = abs(totalArea - Double(width * height))
         if let lineArt {
@@ -187,9 +122,113 @@ extension Template {
         return report
     }
 
+    /// One region of `validate` checked: its rings, its triangles, its numbers. `exceeded` names
+    /// the stage `work` ran out in (nothing else is then known); a region whose rings are bad is
+    /// checked no further. `scratch` is a buffer kept between regions.
+    struct RegionCheck {
+        var exceeded: String?
+        var ringsOK = true
+        var area = 0.0
+        var meshOK = true
+        /// The triangles were checked before `work` ran out (`meshOK` holds then).
+        var meshChecked = false
+        var labelOK = true
+        var roomOK = true
+        var minLabelRoom = Float.infinity
+    }
+
+    func checkRegion(_ r: Int, minLabelRadius: Float?, work: inout ValidationWorkBudget, scratch used: inout [UInt64]) -> RegionCheck {
+        var check = RegionCheck()
+        func exceeded(_ stage: String) -> RegionCheck {
+            check.exceeded = stage
+            return check
+        }
+        let region = regions[r]
+        var ringsOK = region.ringCount >= 1
+        var polygons: [[SIMD2<Float>]] = []
+        var polygonPoints = 0
+        for k in 0..<Int(region.ringCount) {
+            guard work.consume(1) else { return exceeded("region ring spans") }
+            let ring = rings[Int(region.ringStart) + k]
+            if ring.edgeCount == 0 || (k == 0) == ring.isHole { ringsOK = false; continue }
+            for q in 0..<Int(ring.edgeCount) {
+                let ref = ringEdges[Int(ring.edgeStart) + q]
+                let next = ringEdges[Int(ring.edgeStart) + (q + 1) % Int(ring.edgeCount)]
+                let e = edges[Int(ref.edge)], n = edges[Int(next.edge)]
+                // Charge before polygon(of:) expands references, including repeated edges.
+                guard work.consume(Int(e.pointCount)) else { return exceeded("ring point spans") }
+                polygonPoints += Int(e.pointCount) - 1
+                if (ref.reversed ? e.right : e.left) != UInt32(r) { ringsOK = false }
+                let end = ref.reversed ? points[Int(e.pointStart)] : points[Int(e.pointStart) + Int(e.pointCount) - 1]
+                let start = next.reversed ? points[Int(n.pointStart) + Int(n.pointCount) - 1] : points[Int(n.pointStart)]
+                if end != start { ringsOK = false }
+            }
+            let poly = polygon(of: ring)
+            let a = Template.signedArea(poly)
+            if ring.isHole ? a >= 0 : a <= 0 { ringsOK = false }
+            polygons.append(poly)
+        }
+        check.ringsOK = ringsOK
+        if !ringsOK { return check }
+
+        let area = polygons.reduce(0.0) { $0 + Template.signedArea($1) }
+        check.area = area
+        var meshArea = 0.0
+        var meshOK = region.indexCount % 3 == 0
+        let lo = Int(region.indexStart), hi = Int(region.indexStart) + Int(region.indexCount)
+        guard work.consume(Int(region.indexCount)) else { return exceeded("region mesh spans") }
+        used.removeAll(keepingCapacity: true)
+        for t in stride(from: lo, to: hi, by: 3) where meshOK {
+            let a = mesh.vertices[Int(mesh.indices[t])], b = mesh.vertices[Int(mesh.indices[t + 1])]
+            let c = mesh.vertices[Int(mesh.indices[t + 2])]
+            for v in 0..<3 where mesh.vertexRegion[Int(mesh.indices[t + v])] != UInt32(r) { meshOK = false }
+            let ta = Template.signedArea([a, b, c])
+            if ta < 0 { meshOK = false }
+            meshArea += ta
+            if let k = Self.vertexKey(a) { used.append(k) }
+            if let k = Self.vertexKey(b) { used.append(k) }
+            if let k = Self.vertexKey(c) { used.append(k) }
+        }
+        // Watertight: every boundary vertex is a triangle vertex (no T-junctions against
+        // the neighbouring region's triangles). Sorted keys, not a set: hashing every
+        // vertex of every region was a third of an edit's validation.
+        used.sort()
+        if polygons.contains(where: { $0.contains { !Self.sortedKeys(used, contain: $0) } }) { meshOK = false }
+        if !meshOK || abs(meshArea - area) > 1e-4 * max(1, abs(area)) || abs(Double(region.area) - area) > 1e-3 * max(1, abs(area)) {
+            meshOK = false
+        }
+        check.meshOK = meshOK
+        check.meshChecked = true
+
+        var labelOK = true, roomOK = true
+        let digits = LabelSizing.digitCount(colorIndex: region.colorIndex)
+        let detail = LabelSizing.detailMinimumRadius / LabelSizing.minimumRadius
+        let floor = isDetailRegion(r) ? detail : 1
+        // Each label scans all polygon points, twice when measuring outline distance.
+        guard work.consume(max(1, polygonPoints), times: Int(region.labelCount)),
+              minLabelRadius == nil || work.consume(polygonPoints, times: Int(region.labelCount))
+        else { return exceeded("label polygon checks") }
+        for label in labels(ofRegion: r) {
+            var inside = false
+            for poly in polygons where Template.contains(poly, label.position) { inside.toggle() }
+            if !inside || label.region != UInt32(r) { labelOK = false }
+            guard let minLabelRadius else { continue }
+            let free = Template.outlineDistance(polygons, label.position)
+            // The stored radius may exceed the measured one only by Float rounding.
+            if Double(label.radius) > free + 2e-3 { labelOK = false }
+            let factor = LabelSizing.roomFactor(digits: digits)
+            check.minLabelRoom = min(check.minLabelRoom, Float(free) / factor / floor)
+            if free < Double(minLabelRadius * floor * factor) - 1e-3 { roomOK = false }
+        }
+        check.labelOK = labelOK
+        check.roomOK = roomOK
+        return check
+    }
+
     /// See `ValidationReport.badLines`. An interior stroke's points must lie in its region's
     /// pixels or touch them (its ends meet the boundary lines it runs between).
-    func validateLines(_ lines: TemplateLineArt) -> [String] {
+    /// `checking`: the strokes whose points are looked at (nil: all); the others' spans alone.
+    func validateLines(_ lines: TemplateLineArt, checking: [Bool]? = nil) -> [String] {
         var problems: [String] = []
         let layers = UInt8(LineLayer.allCases.count)
         if lines.edgeLayers.count != edges.count || lines.edgeWeights.count != edges.count {
@@ -211,6 +250,7 @@ extension Template {
                 problems.append("stroke \(k) span, layer or region")
                 continue
             }
+            if let checking, !checking[k] { continue }
             for p in lines.strokePoints[start..<(start + count)] {
                 guard p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h else {
                     problems.append("stroke \(k) point outside the canvas")

@@ -139,6 +139,71 @@ enum GeometryValidator {
         return Report(invalidEdges: edges.indices.filter { bad.contains($0) })
     }
 
+    /// Whether an edge flagged `dirty` is invalid: too few points, a step of no length, or an
+    /// improper contact with any edge (`check`'s), the clean edges' contacts with each other not
+    /// looked at. An edit's check of what it changed (`EditWork.changesHold`): its new and moved
+    /// edges are filed in a grid of their own, and every step of the template is looked up in it
+    /// only where it comes near them.
+    static func dirtyEdgesConflict(points: [SIMD2<Float>], edges: [BoundaryEdge], dirty: [Bool]) -> Bool {
+        let scale = Double(1 / Template.coordinateQuantum)
+        @inline(__always) func fixed(_ i: Int) -> SIMD2<Int64> {
+            let q = points[i]
+            return SIMD2(Int64((Double(q.x) * scale).rounded()), Int64((Double(q.y) * scale).rounded()))
+        }
+        var mine: [(start: Int, p: SIMD2<Int64>, q: SIMD2<Int64>, edge: Int)] = []
+        var lo = SIMD2<Int64>(repeating: .max), hi = SIMD2<Int64>(repeating: .min)
+        for (e, edge) in edges.enumerated() where dirty[e] {
+            let a = Int(edge.pointStart), n = Int(edge.pointCount)
+            guard n >= 2, a + n <= points.count else { return true }
+            var p = fixed(a)
+            for s in a..<(a + n - 1) {
+                let q = fixed(s + 1)
+                if p == q { return true }
+                mine.append((s, p, q, e))
+                lo = pointwiseMin(lo, pointwiseMin(p, q))
+                hi = pointwiseMax(hi, pointwiseMax(p, q))
+                p = q
+            }
+        }
+        guard !mine.isEmpty else { return false }
+        let cell = max(Int64(1), Int64((Double(Self.cellSize) * scale).rounded()))
+        let gw = Int((hi.x - lo.x) / cell) + 1, gh = Int((hi.y - lo.y) / cell) + 1
+        guard gw <= 4096, gh <= 4096 else { return true }
+        var cells = [[Int]](repeating: [], count: gw * gh)
+        for (k, m) in mine.enumerated() {
+            let a = pointwiseMin(m.p, m.q) &- lo, b = pointwiseMax(m.p, m.q) &- lo
+            for cy in Int(a.y / cell)...Int(b.y / cell) { for cx in Int(a.x / cell)...Int(b.x / cell) { cells[cy * gw + cx].append(k) } }
+        }
+        // The box of the dirty steps in canvas units, a unit wider: a step outside it meets none.
+        let unit = Double(scale)
+        let flo = SIMD2<Float>(Float(Double(lo.x) / unit) - 1, Float(Double(lo.y) / unit) - 1)
+        let fhi = SIMD2<Float>(Float(Double(hi.x) / unit) + 1, Float(Double(hi.y) / unit) + 1)
+        for (e, edge) in edges.enumerated() {
+            let a = Int(edge.pointStart), n = Int(edge.pointCount)
+            guard n >= 2, a + n <= points.count else { continue }
+            for s in a..<(a + n - 1) {
+                let u = points[s], v = points[s + 1]
+                guard max(u.x, v.x) >= flo.x, min(u.x, v.x) <= fhi.x, max(u.y, v.y) >= flo.y, min(u.y, v.y) <= fhi.y else { continue }
+                let p = fixed(s), q = fixed(s + 1)
+                let sMin = pointwiseMin(p, q), sMax = pointwiseMax(p, q)
+                guard sMax.x >= lo.x, sMin.x <= hi.x, sMax.y >= lo.y, sMin.y <= hi.y else { continue }
+                let c0 = pointwiseMax(sMin, lo) &- lo, c1 = pointwiseMin(sMax, hi) &- lo
+                for cy in Int(c0.y / cell)...Int(c1.y / cell) {
+                    for cx in Int(c0.x / cell)...Int(c1.x / cell) {
+                        for k in cells[cy * gw + cx] {
+                            let m = mine[k]
+                            guard m.start != s else { continue }
+                            let mMin = pointwiseMin(m.p, m.q), mMax = pointwiseMax(m.p, m.q)
+                            if sMax.x < mMin.x || mMax.x < sMin.x || sMax.y < mMin.y || mMax.y < sMin.y { continue }
+                            if conflict(m.start, m.p, m.q, m.edge, s, p, q, e, edges: edges) { return true }
+                        }
+                    }
+                }
+            }
+        }
+        return false
+    }
+
     @inline(__always)
     private static func orient(_ a: SIMD2<Int64>, _ b: SIMD2<Int64>, _ c: SIMD2<Int64>) -> Int64 {
         (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
@@ -166,7 +231,14 @@ enum GeometryValidator {
     private static func conflict(
         _ a: Int, _ b: Int, fixed: [SIMD2<Int64>], segEdge: [Int], edges: [BoundaryEdge]
     ) -> Bool {
-        let p1 = fixed[a], q1 = fixed[a + 1], p2 = fixed[b], q2 = fixed[b + 1]
+        conflict(a, fixed[a], fixed[a + 1], segEdge[a], b, fixed[b], fixed[b + 1], segEdge[b], edges: edges)
+    }
+
+    /// `conflict` of segment `a` (from point `p1` to `q1`, of edge `ea`) and `b` (`p2` to `q2`, of `eb`).
+    private static func conflict(
+        _ a: Int, _ p1: SIMD2<Int64>, _ q1: SIMD2<Int64>, _ ea: Int, _ b: Int, _ p2: SIMD2<Int64>, _ q2: SIMD2<Int64>, _ eb: Int,
+        edges: [BoundaryEdge]
+    ) -> Bool {
         let shared = (p1 == p2 ? 1 : 0) + (p1 == q2 ? 1 : 0) + (q1 == p2 ? 1 : 0) + (q1 == q2 ? 1 : 0)
         if shared == 0 { return segmentsIntersect(p1, q1, p2, q2) }
         if shared >= 2 { return true }
@@ -183,7 +255,6 @@ enum GeometryValidator {
                 if (oa.x - s.x).signum() == (ob.x - s.x).signum() { return true }
             } else if (oa.y - s.y).signum() == (ob.y - s.y).signum() { return true }
         }
-        let ea = segEdge[a], eb = segEdge[b]
         // Consecutive segments of one edge.
         if ea == eb && ((b == a + 1 && !aAtStart && bAtStart) || (a == b + 1 && aAtStart && !bAtStart)) { return false }
         // Both segments end at an end point (junction) of their edges.

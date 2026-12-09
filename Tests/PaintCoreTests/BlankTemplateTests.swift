@@ -285,11 +285,261 @@ struct BlankTemplateTests {
         }
     }
 
+    /// A line cutting an area is not held to a far shape of strokes there it doesn't bound
+    /// (editor 11): a tiny loop with a tail, too small to be an area of its own when drawn, stays
+    /// in the area a later line across the tail cuts in two, and is not said to be too small
+    /// again. Editor 10 met the whole web of strokes the line touched, judged the loop again and
+    /// said so, every line.
+    @Test func aFarShapeIsNotJudgedAgainByALineAcrossItsWeb() throws {
+        let box = Edit.draw(points: [SIMD2(20, 20), SIMD2(140, 20), SIMD2(140, 100), SIMD2(20, 100)], closed: true)
+        let loop = Edit.draw(points: [SIMD2(110, 59), SIMD2(112, 59), SIMD2(112, 61), SIMD2(110, 61)], closed: true)
+        let tail = Edit.draw(points: [SIMD2(110, 60), SIMD2(50, 60)])
+        let across = Edit.draw(points: [SIMD2(80, 20), SIMD2(80, 100)])
+        let t = try Self.blank()
+        var laid: [Int: TemplateEditor.Outcome] = [:]
+        for editor in [10, 11] {
+            let made = try TemplateEditor.apply([box, loop, tail, across], to: t, editor: editor)
+            #expect(!made.outcomes[1].tooSmall.isEmpty, "the loop is too small to be an area")
+            #expect(made.outcomes[3].regionsSplit == 1)
+            expectValid(made.template)
+            laid[editor] = made.outcomes[3]
+        }
+        #expect(!laid[10]!.tooSmall.isEmpty && laid[11]!.tooSmall.isEmpty)
+    }
+
+    /// A shape a line closes through strokes it doesn't touch, which meet the outline partway
+    /// along an edge and one another partway along a stroke (as a coloring book's traced strokes
+    /// do, which no editor laid), is cut off by every editor: the faces editor 11 walks are cut
+    /// wherever two of their lines meet (`Planar`). It walked such strokes from end to end alone,
+    /// so the line's two sides walked one face, and the shape stayed part of the page (review,
+    /// December 3).
+    @Test func aShapeClosedThroughStrokesMeetingMidwayIsCut() throws {
+        var t = try Self.blank()
+        let lines = [
+            [SIMD2<Float>(50, 0), SIMD2(50, 40)],  // meets the frame partway along its top edge
+            [SIMD2<Float>(70, 40), SIMD2(30, 40)],  // crosses the first at its foot
+            [SIMD2<Float>(90, 40), SIMD2(70, 40), SIMD2(70, 60)],  // meets the second at its end
+        ]
+        var art = t.lineArt!
+        for points in lines {
+            art.strokes.append(InteriorStroke(
+                pointStart: UInt32(art.strokePoints.count), pointCount: UInt32(points.count),
+                layer: LineLayer.outline.rawValue, weight: 255, region: 0))
+            art.strokePoints.append(contentsOf: points)
+        }
+        t.lineArt = art
+        expectValid(t)
+        let line = Edit.draw(points: [SIMD2(90, 40), SIMD2(90, 0)])
+        for editor in [10, 11] {
+            let made = try TemplateEditor.apply([line], to: t, editor: editor)
+            #expect(made.outcomes[0].regionsSplit == 1 && made.template.regions.count == 2, "editor \(editor)")
+            expectValid(made.template)
+            let shape = try TemplateEditorTests.region(made.template, 70, 20), page = try TemplateEditorTests.region(made.template, 120, 80)
+            #expect(shape != page)
+            #expect(abs(made.template.regions[shape].area - 40 * 40) < 1, "editor \(editor)")
+        }
+    }
+
+    /// A chord across a ring of 5,000 strokes cuts both sides of it from the page: the larger
+    /// side, a face of thousands of stroke pieces, is walked round whole (review, December 3:
+    /// a walk cut short at 2,048 steps took it for the rest of the area, and it stayed with the
+    /// page around the ring). Editor 10 cuts the same.
+    @Test func aChordAcrossARingOfThousandsOfStrokesCutsBothSides() throws {
+        var t = try Self.blank()
+        var art = t.lineArt!
+        let n = 5000
+        func at(_ k: Int) -> SIMD2<Float> {
+            let a = 2 * Double.pi * Double(k % n) / Double(n)
+            return SIMD2(Float(80 + 50 * cos(a)), Float(60 + 50 * sin(a)))
+        }
+        for k in 0..<n {
+            art.strokes.append(InteriorStroke(
+                pointStart: UInt32(art.strokePoints.count), pointCount: 2, layer: LineLayer.outline.rawValue, weight: 255, region: 0))
+            art.strokePoints.append(contentsOf: [at(k), at(k + 1)])
+        }
+        t.lineArt = art
+        let line = Edit.draw(points: [SIMD2(40, 30), SIMD2(40, 90)])
+        for editor in [11, 10] {
+            let made = try TemplateEditor.apply([line], to: t, editor: editor)
+            #expect(made.outcomes[0].regionsSplit == 2 && made.template.regions.count == 3, "editor \(editor)")
+            let cap = try TemplateEditorTests.region(made.template, 35, 60), rest = try TemplateEditorTests.region(made.template, 100, 60)
+            let page = try TemplateEditorTests.region(made.template, 5, 5)
+            #expect(Set([cap, rest, page]).count == 3, "editor \(editor)")
+        }
+    }
+
+    /// A line across a frame of strokes clear of the page's edge cuts both sides of it from the
+    /// band outside (a frame drawn on a blank page): the larger side, though more than half the
+    /// page, isn't the rest of it, which no face beside the line reaches (review, December 3:
+    /// editor 11 took it for the rest, and the frame's right side stayed with the band).
+    @Test func aLineAcrossAFrameOfStrokesCutsBothSides() throws {
+        for perSide in [4, 40] {
+            var t = try Self.blank()
+            var art = t.lineArt!
+            let corners: [SIMD2<Float>] = [SIMD2(5, 5), SIMD2(155, 5), SIMD2(155, 115), SIMD2(5, 115)]
+            for c in 0..<4 {
+                let a = corners[c], b = corners[(c + 1) % 4]
+                for k in 0..<perSide {
+                    art.strokes.append(InteriorStroke(
+                        pointStart: UInt32(art.strokePoints.count), pointCount: 2, layer: LineLayer.outline.rawValue, weight: 255,
+                        region: 0))
+                    art.strokePoints.append(contentsOf: [
+                        a + (b - a) * Float(k) / Float(perSide), a + (b - a) * Float(k + 1) / Float(perSide),
+                    ])
+                }
+            }
+            t.lineArt = art
+            let line = Edit.draw(points: [SIMD2(30, 5), SIMD2(30, 115)])
+            for editor in [11, 10] {
+                let made = try TemplateEditor.apply([line], to: t, editor: editor)
+                #expect(made.outcomes[0].regionsSplit == 2 && made.template.regions.count == 3, "\(perSide) a side, editor \(editor)")
+                let left = try TemplateEditorTests.region(made.template, 15, 60), right = try TemplateEditorTests.region(made.template, 90, 60)
+                let band = try TemplateEditorTests.region(made.template, 2, 2)
+                #expect(Set([left, right, band]).count == 3, "\(perSide) a side, editor \(editor)")
+            }
+        }
+    }
+
+    /// Strokes laid straight into the line art, as traced strokes are, each in the area under its
+    /// first segment's middle.
+    static func traced(_ t: Template, _ lines: [[SIMD2<Float>]]) -> Template {
+        var t = t
+        var art = t.lineArt!
+        for points in lines {
+            let q = points.map(TemplateEditorTests.quantized)
+            art.strokes.append(InteriorStroke(
+                pointStart: UInt32(art.strokePoints.count), pointCount: UInt32(q.count), layer: LineLayer.outline.rawValue,
+                weight: 255, region: UInt32(t.region(at: (q[0] + q[1]) / 2) ?? 0)))
+            art.strokePoints.append(contentsOf: q)
+        }
+        t.lineArt = art
+        return t
+    }
+
+    /// A shape drawn inside a U whose open side is the canvas edge, where the U's strokes don't
+    /// cut the page (a tail and a loop the eraser broke): the shape's outside walk goes round the
+    /// shape alone, clear of the outline, and the face it lies in, the U's inside, may be one
+    /// the shape's strokes now divide. Editor 11 lays it as editor 10 does, the U's inside its
+    /// own area (review, December 3: editor 11 skipped that walk, and the U's inside stayed with
+    /// the page around it).
+    @Test func aShapeInAWebTheLineDoesNotReachIsCutAsBefore() throws {
+        let edits: [Edit] = [
+            .draw(points: [SIMD2(0, 40), SIMD2(40, 40), SIMD2(40, 60), SIMD2(41.5, 61), SIMD2(38.5, 61), SIMD2(40, 59.5), SIMD2(40, 80), SIMD2(0, 80)]),
+            .eraseLine(at: SIMD2(41.2, 60.85), reach: 0.3),
+            .eraseLine(at: SIMD2(39, 61), reach: 0.3),
+            .draw(points: [SIMD2(10, 50), SIMD2(30, 50), SIMD2(30, 70), SIMD2(10, 70)], closed: true),
+        ]
+        var areas: [[Float]] = []
+        for editor in [10, 11] {
+            let made = try TemplateEditor.apply(edits, to: try Self.blank(), editor: editor)
+            areas.append(made.template.regions.map(\.area).sorted(by: >))
+            #expect(made.template.validate(minLabelRadius: LabelSizing.minimumRadius).isValid)
+        }
+        #expect(areas[0] == [17600, 1200, 400] && areas[1] == areas[0])
+    }
+
+    /// Lines attached only to a web of strokes clear of the outline, or to one the outline
+    /// closes, cut the page as editor 10 cuts it: a shape on an island, a shape inside a diamond
+    /// standing on its point, a tail from a frame. A bump on a frame inside a frame is cut as
+    /// before; the frames around it may be cut otherwise: inside a frame clear of the outline,
+    /// editor 11 walks the face between the frames and cuts the outer frame too, and inside one
+    /// the outline closes, it takes that face for the rest of the page and cuts neither frame,
+    /// strokes it doesn't bound.
+    @Test func linesOnWebsClearOfTheOutlineCutAsBefore() throws {
+        let page = try Self.blank()
+        func frame(_ x0: Float, _ y0: Float, _ x1: Float, _ y1: Float) -> [[SIMD2<Float>]] {
+            let c: [SIMD2<Float>] = [SIMD2(x0, y0), SIMD2(x1, y0), SIMD2(x1, y1), SIMD2(x0, y1)]
+            return (0..<4).map { [c[$0], c[($0 + 1) % 4]] }
+        }
+        let bump: [SIMD2<Float>] = [SIMD2(50, 50), SIMD2(30, 50), SIMD2(30, 70), SIMD2(50, 70)]
+        for outer: Float in [10, 0] {
+            let t = Self.traced(page, frame(outer, 10, 150, 110) + frame(50, 40, 110, 80))
+            for editor in [10, 11] {
+                let made = try TemplateEditor.apply(.draw(points: bump), to: t, editor: editor).template
+                let inBump = try TemplateEditorTests.region(made, 40, 60)
+                #expect(made.regions[inBump].area == 400, "frame at \(outer), editor \(editor)")
+                #expect(try TemplateEditorTests.region(made, 20, 60) != inBump && TemplateEditorTests.region(made, 80, 60) != inBump)
+            }
+        }
+        let cases: [(String, Template, Edit)] = [
+            ("shape on an island", Self.traced(page, frame(0, 10, 100, 110) + frame(40, 50, 60, 70)),
+             .draw(points: [SIMD2(60, 60), SIMD2(80, 50), SIMD2(80, 70)], closed: true)),
+            ("shape in a diamond on its point", Self.traced(page, [
+                [SIMD2(80, 0), SIMD2(120, 40)], [SIMD2(120, 40), SIMD2(80, 80)], [SIMD2(80, 80), SIMD2(40, 40)], [SIMD2(40, 40), SIMD2(80, 0)],
+            ]), .draw(points: [SIMD2(70, 30), SIMD2(90, 30), SIMD2(90, 50), SIMD2(70, 50)], closed: true)),
+            ("tail from a frame", Self.traced(page, frame(16, 10, 150, 110)), .draw(points: [SIMD2(16, 60), SIMD2(5, 60)])),
+            ("shape on a frame's outside", Self.traced(page, frame(16, 10, 150, 110)),
+             .draw(points: [SIMD2(16, 60), SIMD2(2, 50), SIMD2(2, 70)], closed: true)),
+        ]
+        for (name, t, line) in cases {
+            let ten = try TemplateEditor.apply(line, to: t, editor: 10), eleven = try TemplateEditor.apply(line, to: t, editor: 11)
+            let sameMap = eleven.template.regionMap == ten.template.regionMap
+            #expect(sameMap, "\(name)")
+            #expect(eleven.template.regions.map(\.area) == ten.template.regions.map(\.area), "\(name)")
+        }
+    }
+
+    /// A line closing a wedge of two strokes, where a frame below the wedge pokes a corner across
+    /// its lower stroke: the corner is too small for a number, and cutting it away takes a piece
+    /// of that stroke with it, opening the wedge onto the frame. Editor 10 closes the wedge again
+    /// round the rest of the frame; editor 11 lays the line again on every stroke of the web, as
+    /// 10 does, and cuts the wedge as 10 cuts it (review, December 8: editor 11 had met only the
+    /// frame's corner, nothing closed, and the line cut nothing).
+    @Test func aWedgeOpenedByACornerCutAwayIsCutAsBefore() throws {
+        let t = Self.traced(try Self.blank(), [
+            [SIMD2(40, 50), SIMD2(160, 50)], [SIMD2(40, 50), SIMD2(140, 100)],
+            [SIMD2(50, 66), SIMD2(74, 66)], [SIMD2(74, 66), SIMD2(74, 90)], [SIMD2(74, 90), SIMD2(50, 90)], [SIMD2(50, 90), SIMD2(50, 66)],
+        ])
+        let line = Edit.draw(points: [SIMD2(120, 30), SIMD2(120, 95)])
+        for editor in [10, 11] {
+            let made = try TemplateEditor.apply(line, to: t, editor: editor)
+            #expect(made.outcome.regionsSplit == 1, "editor \(editor)")
+            #expect(made.template.regions.map(\.area).sorted(by: >) == [17025, 2175], "editor \(editor)")
+        }
+    }
+
+    /// A line that leaves the canvas is laid as two runs, and each run as its own line (class B,
+    /// `TemplateEditor.version`'s history): editor 10, laying the first run on every stroke,
+    /// judges again shapes of strokes far from it and may cut them; editor 11 lays the first run
+    /// where it reaches and leaves them. The second run then cuts as 10 would cut it on 11's
+    /// page, and a line kept on the canvas cuts alike. Two cases the judge found (review, December
+    /// 9): a line whose turn lies past the right edge (editor 10 also cuts away a 127 there) and
+    /// one past the top (editor 10 cuts five areas there, of 25 to 393, where 11 cuts one of 770).
+    @Test func aLineLeavingTheCanvasLaysItsSecondRunAsBefore() throws {
+        let page = try Self.blank()
+        func frame(_ x0: Float, _ y0: Float, _ x1: Float, _ y1: Float) -> [SIMD2<Float>] {
+            [SIMD2(x0, y0), SIMD2(x1, y0), SIMD2(x1, y1), SIMD2(x0, y1), SIMD2(x0, y0)]
+        }
+        let cases: [(String, Template, [SIMD2<Float>], [SIMD2<Float>], [Float])] = [
+            ("turn past the right edge", Self.traced(page, [
+                [SIMD2(87, 1), SIMD2(115, 94)], [SIMD2(115, 94), SIMD2(150, 64)], [SIMD2(97, 119), SIMD2(106, 48)],
+                [SIMD2(110, 79), SIMD2(126, 79)], [SIMD2(126, 79), SIMD2(126, 95)],
+            ]), [SIMD2(48, 114), SIMD2(165, 104), SIMD2(62, 50)], [SIMD2(48, 114), SIMD2(159, 104.5), SIMD2(159, 100.8), SIMD2(62, 50)], [19125, 40, 19, 14]),
+            ("turn past the top", Self.traced(page, [
+                [SIMD2(71, 0), SIMD2(69, 58)], [SIMD2(156, 69), SIMD2(112, 65)], frame(91, 24, 103, 37),
+                [SIMD2(156, 69), SIMD2(32, 37)], frame(114, 47, 135, 73),
+            ]), [SIMD2(23, 23), SIMD2(6, -4), SIMD2(154, 78)], [SIMD2(23, 23), SIMD2(8.6, 0.3), SIMD2(13.3, 0.3), SIMD2(154, 78)], [17485, 907, 770, 36]),
+        ]
+        for (name, t, line, onCanvas, areas) in cases {
+            let first = Edit.draw(points: Array(line[0...1])), second = Edit.draw(points: Array(line[1...2]))
+            let laid = try TemplateEditor.apply(first, to: t, editor: 11).template
+            let ten = try TemplateEditor.apply(second, to: laid, editor: 10).template
+            let eleven = try TemplateEditor.apply(second, to: laid, editor: 11).template
+            #expect(eleven.regionMap == ten.regionMap && eleven.regions.map(\.area) == ten.regions.map(\.area), "\(name)")
+            #expect(eleven.validate(minLabelRadius: LabelSizing.minimumRadius).isValid, "\(name)")
+            let whole = try TemplateEditor.apply(.draw(points: line), to: t, editor: 11).template
+            #expect(whole.regionMap == eleven.regionMap, "\(name)")
+            #expect(whole.regions.map { $0.area.rounded(.down) }.sorted(by: >) == areas, "\(name)")
+            let kept = try [10, 11].map { try TemplateEditor.apply(.draw(points: onCanvas), to: t, editor: $0).template.regionMap }
+            #expect(kept[0] == kept[1], "\(name), on the canvas")
+        }
+    }
+
     /// Which versions share rules: a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`).
     @Test func editorsShareRulesOnlyWhereTheyLayAlike() throws {
         #expect(TemplateEditor.sameRules(0, 8) && TemplateEditor.sameRules(7, 8))
         #expect(!TemplateEditor.sameRules(8, 9) && !TemplateEditor.sameRules(9, 10) && !TemplateEditor.sameRules(8, 10))
-        #expect(TemplateEditor.sameRules(10, TemplateEditor.version))
+        #expect(!TemplateEditor.sameRules(10, 11) && TemplateEditor.sameRules(11, TemplateEditor.version))
         let page = try TemplateEditor.blank(
             width: 400, height: 400, photo: RGBAImage(width: 40, height: 40, fill: SIMD4(255, 255, 255, 255)), colorSpace: .sRGB)
         var seven = EditTrail(base: page, editor: 7)

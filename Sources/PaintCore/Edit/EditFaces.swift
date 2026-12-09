@@ -152,11 +152,74 @@ extension EditWork {
         // each live chain's both ways, by edge), measured once: the edges stand still while the
         // region is cut, and each round traces those still live (`FaceTracer`).
         var tracer = FaceTracer(self, rings: ringHalves, chains: chains.sorted())
+        var unseeded: [(halves: [HalfEdge], polygon: [LatticePoint])]?
+        // Whether a piece was cut away; the chains cut away since; and, once asked for, the
+        // drawing of the area with every stroke there, met or not, as editor 10 meets them
+        // (`separatesInFull`).
+        var cut = false
+        var gone = Set<Int>()
+        // The strokes on the outlines of the pieces the line drew that stood when one was cut,
+        // but the rest of the area: what may open a piece the line bounds.
+        var drawnStrokes = Set<Int>()
+        var full: (walker: FaceWalker, halvesOf: [Int: [Int]], dead: Int)?
+        var faceOf: [Int: Int] = [:]
+        // Whether a piece of chain `c` lies between two faces of that drawing, the chains cut
+        // away taken out: there it bounds something editor 10 would keep.
+        func separatesInFull(_ c: Int) -> Bool {
+            if full == nil {
+                var planar = Planar()
+                for ring in original {
+                    for h in halves(ring) { planar.add(walk(h), stroke: -1, line: false, oneWay: true) }
+                }
+                for e in chains { planar.add(lattice(of: e), stroke: e, line: false, oneWay: false) }
+                for i in strokes.indices where strokes[i].joinsLines && strokes[i].region == r {
+                    planar.add(strokes[i].points.map(Lattice.point), stroke: -2, line: false, oneWay: false)
+                }
+                var walker = FaceWalker(grid: emptyGrid)
+                _ = planar.cut(into: &walker)
+                var halvesOf: [Int: [Int]] = [:]
+                for h in walker.halves.indices where walker.halves[h].stroke >= 0 { halvesOf[walker.halves[h].stroke, default: []].append(h) }
+                full = (walker, halvesOf, 0)
+            }
+            if full!.dead != gone.count {
+                for e in gone { for h in full!.halvesOf[e] ?? [] { full!.walker.dead.insert(h) } }
+                full!.dead = gone.count
+                faceOf = [:]
+            }
+            let walker = full!.walker
+            func face(_ h: Int) -> Int? {
+                if let f = faceOf[h] { return f }
+                var x = h, budget = walker.halves.count + 1
+                var cycle: [Int] = []
+                repeat {
+                    cycle.append(x)
+                    guard let n = walker.next(x) else { return nil }
+                    x = n
+                    budget -= 1
+                    if budget < 0 { return nil }
+                } while x != h
+                for y in cycle { faceOf[y] = h }
+                return h
+            }
+            for h in full!.halvesOf[c] ?? [] where walker.halves[h].twin >= 0 {
+                guard let a = face(h), let b = face(walker.halves[h].twin) else { return true }
+                if a != b { return true }
+            }
+            return false
+        }
         while true {
             if live.isEmpty { break }
             let (cycles, cycleOf) = try tracer.trace()
             let loose = live.filter { tracer.isLoose($0, cycleOf) }
+            if layingLocally, cut {
+                // Cutting a piece away left a stroke hanging that, with every stroke of the area,
+                // still lies between two faces: laid on more strokes, it may close again what
+                // opened (a frame's corner poking into a wedge, cut away with a piece of the
+                // wedge's side).
+                for c in loose.sorted() where drawnStrokes.contains(c) && separatesInFull(c) { throw LocalLayingOpened() }
+            }
             if !loose.isEmpty {
+                if cut { gone.formUnion(loose) }
                 live.subtract(loose)
                 for c in loose { tracer.drop(c) }
                 pruned.append(contentsOf: loose.sorted())
@@ -173,7 +236,11 @@ extension EditWork {
                 else { holes.append(Cycle(halves: halves, polygon: polygon, area2: area2)) }
             }
             for cycle in cycles { try sort(cycle.map { tracer.halves[$0] }, tracer.polygon(cycle)) }
-            for (k, ring) in original.enumerated() where !seeded.contains(k) { try sort(halves(ring), polygon(ring)) }
+            if unseeded == nil {
+                // The rings no chain reaches stand as they are in every round: measured once.
+                unseeded = original.indices.filter { !seeded.contains($0) }.map { (halves(original[$0]), polygon(original[$0])) }
+            }
+            for ring in unseeded! { try sort(ring.halves, ring.polygon) }
 
             var held = [[Cycle]](repeating: [], count: faces.count)
             // A hole's first vertex outside a face's box is outside the face, and decides.
@@ -206,14 +273,26 @@ extension EditWork {
             }
             let freshLines = splitting ? [] : pruned.filter { fresh.contains($0) }.map { lattice(of: $0).map(Lattice.position) }
             let faintRule = TemplateEditor.Rules(editor: editor).declinesOpenSlivers && openDraw && !wasDetail
+            let localRule = TemplateEditor.Rules(editor: editor).localLines
             let usualRoom = LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
             let detailRoom = Double(LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color), detail: true))
+            var unseen = Set<Int>()
+            var drawnBy = [Int](repeating: 0, count: pieces.count)
+            // The largest piece is what remains of the area, judged as ever.
+            let rest = pieces.indices.max { pieces[$0].area2 < pieces[$1].area2 }
             for i in pieces.indices {
                 // A piece judged below and thin for any room it could have is a sliver whatever its
                 // numbers would be: a band between a frame's parallel lines, met again by every line
                 // the strokes round it join, is told without looking for its pole.
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
+                drawnBy[i] = drawn
+                if drawn == 0, localRule, i != rest {
+                    // A shape the line drew none of was told when its last line was drawn: it is
+                    // judged as ever (left whole, its strokes would leave a piece the line does
+                    // bound undivided), but nothing is said of it again.
+                    unseen.insert(i)
+                }
                 let bound = Self.roomBound(pieces[i].rings[0])
                 if bound < detailRoom {
                     // No spot in it holds even a detail area's number (`labelPlan`).
@@ -248,17 +327,27 @@ extension EditWork {
                 }
             }
             let failing = pieces.filter { $0.plan == nil }
+            let noted = pieces.indices.filter { pieces[$0].plan == nil && !unseen.contains($0) }.map { pieces[$0] }
             if failing.isEmpty { break }
+            if layingLocally {
+                for j in pieces.indices where drawnBy[j] > 0 && pieces[j].plan != nil && j != rest {
+                    for h in pieces[j].outer + pieces[j].holes.flatMap({ $0 }) where live.contains(h.edge) && !fresh.contains(h.edge) {
+                        drawnStrokes.insert(h.edge)
+                    }
+                }
+            }
             var removed = false
             for piece in failing {
                 for h in piece.outer + piece.holes.flatMap({ $0 }) where live.remove(h.edge) != nil {
+                    gone.insert(h.edge)
                     pruned.append(h.edge)
                     tracer.drop(h.edge)
                     removed = true
                 }
             }
             guard removed else { throw EditFailure.invalid("an area the lines left has no room for its number") }
-            for piece in failing { summary.declined.append(Self.centre(of: piece.rings[0])) }
+            cut = true
+            for piece in noted { summary.declined.append(Self.centre(of: piece.rings[0])) }
         }
 
         if live.isEmpty {
@@ -353,11 +442,23 @@ extension EditWork {
     /// drawn line never joins, meets the line it lies across this way).
     mutating func reassign(strokes indices: [Int], among areas: Areas, cutters: [Int]) {
         let boundaries = cutters.map { lattice(of: $0) }
+        // Each boundary's box, and theirs together: a step whose box meets none has no contact
+        // with them (`Lattice.contact`), and most of a big area's strokes lie far from its cut.
+        func box(_ p: [LatticePoint]) -> (lo: LatticePoint, hi: LatticePoint) {
+            var lo = LatticePoint(repeating: .max), hi = LatticePoint(repeating: .min)
+            for q in p { lo = pointwiseMin(lo, q); hi = pointwiseMax(hi, q) }
+            return (lo, hi)
+        }
+        let boxes = boundaries.map(box)
+        let all = box(boundaries.flatMap { $0 })
         for i in indices {
             let points = strokes[i].points.map(Lattice.point)
             var inserts: [(segment: Int, point: LatticePoint)] = []
             for k in 0..<(points.count - 1) {
-                for boundary in boundaries {
+                let lo = pointwiseMin(points[k], points[k + 1]), hi = pointwiseMax(points[k], points[k + 1])
+                guard lo.x <= all.hi.x, hi.x >= all.lo.x, lo.y <= all.hi.y, hi.y >= all.lo.y else { continue }
+                for (b, boundary) in boundaries.enumerated() {
+                    guard lo.x <= boxes[b].hi.x, hi.x >= boxes[b].lo.x, lo.y <= boxes[b].hi.y, hi.y >= boxes[b].lo.y else { continue }
                     for j in 0..<(boundary.count - 1) {
                         switch Lattice.contact(points[k], points[k + 1], boundary[j], boundary[j + 1]) {
                         case .cross(let p), .touch(let p): inserts.append((k, p))
