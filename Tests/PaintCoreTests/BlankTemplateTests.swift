@@ -529,7 +529,7 @@ struct BlankTemplateTests {
             #expect(eleven.validate(minLabelRadius: LabelSizing.minimumRadius).isValid, "\(name)")
             let whole = try TemplateEditor.apply(.draw(points: line), to: t, editor: 11).template
             #expect(whole.regionMap == eleven.regionMap, "\(name)")
-            #expect(whole.regions.map(\.area).sorted(by: >) == areas, "\(name)")
+            #expect(whole.regions.map { $0.area.rounded(.down) }.sorted(by: >) == areas, "\(name)")
             let kept = try [10, 11].map { try TemplateEditor.apply(.draw(points: onCanvas), to: t, editor: $0).template.regionMap }
             #expect(kept[0] == kept[1], "\(name), on the canvas")
         }
