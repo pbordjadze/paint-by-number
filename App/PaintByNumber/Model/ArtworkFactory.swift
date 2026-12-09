@@ -270,10 +270,12 @@ nonisolated enum ArtworkFactory {
     }
 
     /// Whether `sourcePhoto(of:in:)` has a photo to regenerate the artwork from.
-    /// A page from scratch that folded its first edits is made again from the base they made.
+    /// A page from scratch that folded its first edits is made again from the base they made, and
+    /// only with the edits after them (`ArtworkStore.refinementsAreLost`). Reads files: off the
+    /// main actor.
     static func canRegenerate(_ artwork: Artwork, store: ArtworkStore) -> Bool {
         if let refinements = try? store.readRefinements(artwork.id), refinements.folded > 0 {
-            return store.hasFoldedBase(artwork.id)
+            return store.hasFoldedBase(artwork.id) && !store.refinementsAreLost(artwork.id)
         }
         return store.hasSource(artwork.id) || sampleURL(of: artwork) != nil
     }

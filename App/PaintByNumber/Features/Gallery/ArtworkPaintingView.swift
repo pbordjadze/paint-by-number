@@ -579,7 +579,12 @@ struct ArtworkPaintingView: View {
         } catch {
             // The library hands out matching progress; this guards against a bug, not a file.
             Log.library.error("Opening \(artworkID.uuidString, privacy: .public) failed: \(String(describing: error), privacy: .public)")
-            failure = .damaged(canRegenerate: artwork.map { ArtworkFactory.canRegenerate($0, store: library.store) } ?? false)
+            var canRegenerate = false
+            if let artwork {
+                let store = library.store
+                canRegenerate = await Background.run { ArtworkFactory.canRegenerate(artwork, store: store) }
+            }
+            failure = .damaged(canRegenerate: canRegenerate)
             return
         }
         if let inHand,

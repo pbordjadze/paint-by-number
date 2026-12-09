@@ -978,7 +978,54 @@ struct LibraryTests {
         try await waitUntil { lost.isFinal }
         #expect(lost.refinements.edits.isEmpty && lost.refinements.folded == draft.refinements.foldingAll().folded)
         #expect(lost.preview?.template == trail.template)
+        // Every edit folded, none left: Start From can't choose a base again (Generated would make
+        // one from the photo and drop them all).
+        #expect(!lost.canChooseStart)
+        lost.start(from: .generated)
+        await lost.editsLaid()
+        await lost.settled()
+        #expect(lost.refinements.start == .blank && lost.preview?.template == trail.template)
         lost.cancelAll()
+    }
+
+    /// A folded painting whose refinements are damaged is never taken for one made from its
+    /// photo: it can't be made again (its base alone isn't its painting), and its ✎ Change opens
+    /// on the painting as it is, a blank start with its edits folded.
+    @Test func aFoldedPaintingsLostRefinementsKeepItAsItIs() async throws {
+        let library = makeLibrary()
+        let (draft, trail) = try foldedDraft()
+        let page = CreateModel()
+        page.loadScratch()
+        try await waitUntil { page.isFinal }
+        let paper = try #require(page.source?.preview)
+        page.cancelAll()
+        var made = draft
+        made.settings = page.settings
+        made.photo = paper
+        let artwork = try await library.create(made)
+        let store = library.store
+        #expect(!store.refinementsAreLost(artwork.id))
+
+        try Data("{ not json".utf8).write(to: store.url(.refinements, of: artwork.id))
+        #expect(store.refinementsAreLost(artwork.id))
+        let read = try store.readRefinements(artwork.id)
+        #expect(read.start == .blank && read.folded > 0 && read.edits.isEmpty)
+        #expect(!ArtworkFactory.canRegenerate(artwork, store: store))
+        await #expect(throws: ArtworkFactory.FactoryError.sourceUnavailable) {
+            try await library.regenerate(artwork: artwork.id, settings: artwork.settings)
+        }
+
+        let inputs = try await library.changeInputs(for: artwork.id)
+        #expect(inputs.base == nil && inputs.refinements.folded > 0 && inputs.refinements.edits.isEmpty)
+        let model = CreateModel(previewStyle: .painting)
+        model.load(artwork: artwork, photo: inputs.photo, template: trail.template, refinements: inputs.refinements, base: inputs.base)
+        try await waitUntil { model.isFinal }
+        #expect(model.isBlankStart && !model.canChooseStart && model.preview?.template == trail.template)
+        model.cancelAll()
+
+        // Missing reads the same.
+        try FileManager.default.removeItem(at: store.url(.refinements, of: artwork.id))
+        #expect(store.refinementsAreLost(artwork.id) && !ArtworkFactory.canRegenerate(artwork, store: store))
     }
 
     // MARK: Write failures

@@ -673,7 +673,9 @@ final class Library {
             // A page drawn from scratch that folded its first edits is made from the base they
             // made, never from the photo (`TemplateRefinements.folded`).
             if refinements.folded > 0 {
-                guard let base = store.readFoldedBase(id) else { throw ArtworkFactory.FactoryError.sourceUnavailable }
+                guard !store.refinementsAreLost(id), let base = store.readFoldedBase(id) else {
+                    throw ArtworkFactory.FactoryError.sourceUnavailable
+                }
                 return (old, saved, .folded(base), refinements)
             }
             return (old, saved, .photo(try ArtworkFactory.sourcePhoto(of: artwork, in: store)), refinements)
@@ -745,7 +747,9 @@ final class Library {
                 "change vault \(id.uuidString): saves \(store.vaulted(id, kind: ArtworkStore.Vault.save).map(\.lastPathComponent)), "
                     + "let go \(store.vaulted(id, kind: ArtworkStore.Vault.letGo).map(\.lastPathComponent))")
             let trail = store.readKeptTrail(id, refinements: refinements)
-            let base = refinements.folded > 0 ? store.readFoldedBase(id) : nil
+            // Lost refinements (`refinementsAreLost`) open on the painting itself, not on the base
+            // the edits after it were laid on.
+            let base = refinements.folded > 0 && !store.refinementsAreLost(id) ? store.readFoldedBase(id) : nil
             return (photo, refinements, unsaved, trail, base)
         }
     }

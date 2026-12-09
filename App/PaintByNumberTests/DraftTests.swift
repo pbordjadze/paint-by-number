@@ -251,6 +251,16 @@ struct DraftTests {
         #expect(model.refinements.edits == current.refinements.edits && model.refinements.folded == current.refinements.folded)
         #expect(model.preview?.template == trail.template)
         model.cancelAll()
+
+        // Handed a trail of other edits (one undone, not yet laid): it is not kept, and nothing
+        // is folded by it.
+        var undone = live
+        undone.refinements.edits.removeLast()
+        drafts.keep(undone, photo: paper, trail: trail)
+        await drafts.flush()
+        let unlaid = try #require(drafts.current)
+        #expect(unlaid.refinements.folded == 0 && unlaid.refinements.edits == undone.refinements.edits)
+        #expect(store.kept(refinements: unlaid.refinements) == nil)
     }
 
     // MARK: Keeping it

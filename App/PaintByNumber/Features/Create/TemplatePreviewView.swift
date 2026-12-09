@@ -871,7 +871,7 @@ struct TemplatePreviewView: View {
                 originRow
             }
             #else
-            originRow
+            if !model.isBlankStart { originRow }
             #endif
             if showsSettings && !model.isDrawing && !model.isBlankStart {
                 if isCompact && !isSideBySide {

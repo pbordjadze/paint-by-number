@@ -394,6 +394,10 @@ nonisolated struct ArtworkStore: Sendable {
     /// only shape a regeneration, which then makes the painting as first suggested). A file that
     /// can't be read just now (an I/O or data protection error) throws: regenerating without it
     /// would lose the painter's edits.
+    /// A painting with a folded base (`File.base`) whose refinements are lost is never taken for
+    /// one made from its photo: it reads as a blank start with its edits folded into its own
+    /// template (`foldedStandIn`), which ✎ Change opens on and nothing makes again
+    /// (`refinementsAreLost`).
     func readRefinements(_ id: UUID) throws -> TemplateRefinements {
         let data: Data
         do {
@@ -401,9 +405,29 @@ nonisolated struct ArtworkStore: Sendable {
         } catch let error as CocoaError where !Library.isDamage(error) {
             throw error
         } catch {
-            return TemplateRefinements()
+            return hasFoldedBase(id) ? Self.foldedStandIn : TemplateRefinements()
         }
-        return (try? JSONDecoder().decode(TemplateRefinements.self, from: data)) ?? TemplateRefinements()
+        if let refinements = try? JSONDecoder().decode(TemplateRefinements.self, from: data) { return refinements }
+        return hasFoldedBase(id) ? Self.foldedStandIn : TemplateRefinements()
+    }
+
+    /// What a folded painting's lost refinements read as: a blank start, its edits folded.
+    static let foldedStandIn: TemplateRefinements = {
+        var refinements = TemplateRefinements()
+        refinements.start = .blank
+        refinements.folded = 1
+        return refinements
+    }()
+
+    /// A painting with a folded base whose `refinements.json` is missing or doesn't read: its
+    /// edits after the base are lost, so the base alone is not its painting and it can't be made
+    /// again (`ArtworkFactory.canRegenerate`, `Library.regenerate`). An I/O error says nothing.
+    func refinementsAreLost(_ id: UUID) -> Bool {
+        guard hasFoldedBase(id) else { return false }
+        guard let data = try? Data(contentsOf: url(.refinements, of: id)) else {
+            return !fm.fileExists(atPath: url(.refinements, of: id).path)
+        }
+        return (try? JSONDecoder().decode(TemplateRefinements.self, from: data)) == nil
     }
 
     /// ✎ Change's refinements its tools left without Done or Cancel (iOS ended the app), or nil.

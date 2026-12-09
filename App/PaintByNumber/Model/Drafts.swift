@@ -79,9 +79,10 @@ final class Drafts {
     /// Takes the flow's latest draft, and the trail on screen when it has laid its edits
     /// (`CreateModel.savingTrail`); it is written once the flow has been quiet for `delay`, with
     /// the trail kept beside it, and a page from scratch's edits but its last few hundred folded
-    /// into its base (`TemplateRefinements.saving(trail:)`, worked out off the main actor).
+    /// into its base (`TemplateRefinements.saving(trail:)`, worked out off the main actor). A
+    /// trail of other edits is not kept: `saving` compares them there, not here at every edit.
     func keep(_ draft: CreateDraft, photo: CGImage, trail: EditTrail? = nil) {
-        pending = (draft, photo, trail?.edits == draft.refinements.edits ? trail : nil)
+        pending = (draft, photo, trail)
         keeps += 1
         debounce?.cancel()
         debounce = Task { [weak self] in
@@ -102,7 +103,13 @@ final class Drafts {
             // Judged here, behind the writes before it: a draft that came back to what is on
             // disk needs none (unless the trail its edits made has been laid since), and the
             // photo is encoded once, with its first draft.
-            guard draft != written || (trail != nil && !keptOnDisk) else {
+            // Compared off the main actor: a page from scratch's edits run to tens of thousands.
+            // A trail of other edits (handed over mid-edit) is not kept.
+            let onDisk = written
+            let (unchanged, laid) = await Background.run {
+                (draft == onDisk, trail.flatMap { $0.edits == draft.refinements.edits ? $0 : nil })
+            }
+            guard !unchanged || (laid != nil && !keptOnDisk) else {
                 saveFailed = nil
                 return
             }
@@ -110,7 +117,7 @@ final class Drafts {
             let store = store
             do {
                 let (stored, kept) = try await Background.run { () throws -> (CreateDraft, Bool) in
-                    let saved = draft.refinements.saving(trail: trail)
+                    let saved = draft.refinements.saving(trail: laid)
                     var stored = draft
                     stored.refinements = saved.refinements
                     let kept = try store.write(stored, photo: reusesPhoto ? nil : photo, kept: saved.trail, base: saved.base)

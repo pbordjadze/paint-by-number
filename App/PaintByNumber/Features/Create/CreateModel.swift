@@ -251,9 +251,11 @@ final class CreateModel {
     /// The trail on screen once it has laid every edit on the base of the settings and inputs now
     /// (as `keptTrail`), for what is saved to work out from (`TemplateRefinements.saving(trail:)`,
     /// `Drafts.keep`): the trail itself, not what it keeps, since a page from scratch folds its
-    /// first edits into the template it kept for them.
+    /// first edits into the template it kept for them. Read at every edit, so it compares only
+    /// the counts: `saving(trail:)` compares the edits themselves, off the main actor, and saves
+    /// no trail of others (painting-company row 405: tens of thousands of edits).
     var savingTrail: EditTrail? {
-        guard let trail, trail.edits == refinements.edits, trailKey == currentKey else { return nil }
+        guard let trail, trailKey == currentKey, trail.edits.count == refinements.edits.count else { return nil }
         return trail
     }
 
@@ -261,6 +263,11 @@ final class CreateModel {
     /// Blank): its base is the photo as one area, which no slider changes, so the preview offers
     /// none (painting-company row 405).
     var isBlankStart: Bool { isScratch || refinements.start == .blank }
+
+    /// Whether Start From may choose the base: not once edits are folded into it
+    /// (`TemplateRefinements.folded`), though none is left to lay (every one folded, or the last
+    /// fill tapped away): Generated would make a base from the photo, and drop them all.
+    var canChooseStart: Bool { refinements.folded == 0 }
 
     /// What `Drafts` keeps of this flow: nil until the photo has refinements, and while its
     /// settings are being chosen (the sliders don't hold them yet).
@@ -1597,7 +1604,7 @@ final class CreateModel {
     /// the sliders are left be.
     func start(from start: TemplateRefinements.Start) {
         enqueue { [self] in
-            guard refinements.edits.isEmpty, handledEdits == sentEdits else { return }
+            guard refinements.edits.isEmpty, canChooseStart, handledEdits == sentEdits else { return }
             var next = refinements
             next.start = start
             guard next != refinements else { return }
