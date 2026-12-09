@@ -335,6 +335,14 @@ extension EditWork {
                         drawnStrokes.insert(h.edge)
                     }
                 }
+                // Cutting away a piece takes chains of what the line drew with it (a piece of the
+                // line, or a stroke of a piece it drew): editor 10, deciding among more pieces,
+                // may cut away others and keep this one; laid wider, the line decides as it does.
+                for piece in failing {
+                    for h in piece.outer + piece.holes.flatMap({ $0 }) where live.contains(h.edge) && (fresh.contains(h.edge) || drawnStrokes.contains(h.edge)) {
+                        throw LocalLayingOpened()
+                    }
+                }
             }
             var removed = false
             for piece in failing {
