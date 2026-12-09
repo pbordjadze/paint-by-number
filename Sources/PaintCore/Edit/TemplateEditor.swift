@@ -162,8 +162,10 @@ public enum TemplateEditor {
     /// changed the template (`EditWork.changesHold`), the whole template only where that finds
     /// a fault (`Rules.localLines`, `Rules.checksChanges`). A web the line closes clear of the
     /// area's outline (a shape drawn in the open) has the face holding it walked too, so the
-    /// strokes round that face are met, though they reach neither the line nor the outline.
-    /// Where 11 lays a line otherwise than 10, beyond the strokes it no longer meets: a far
+    /// strokes round that face are met, though they reach neither the line nor the outline; and
+    /// where cutting away a piece too small for a number would take a stroke from a piece the
+    /// line drew, opening it onto strokes not met, the line is laid again on every stroke, as 10
+    /// lays it. Where 11 lays a line otherwise than 10, beyond the strokes it no longer meets: a far
     /// sliver 10 met and judged no longer changes the piece beside the line, and in a dense web
     /// of tiny shapes a line declined may let other pieces go than 10 let go; each a valid
     /// template.

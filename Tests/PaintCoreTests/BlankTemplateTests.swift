@@ -479,6 +479,25 @@ struct BlankTemplateTests {
         }
     }
 
+    /// A line closing a wedge of two strokes, where a frame below the wedge pokes a corner across
+    /// its lower stroke: the corner is too small for a number, and cutting it away takes a piece
+    /// of that stroke with it, opening the wedge onto the frame. Editor 10 closes the wedge again
+    /// round the rest of the frame; editor 11 lays the line again on every stroke of the web, as
+    /// 10 does, and cuts the wedge as 10 cuts it (review, December 8: editor 11 had met only the
+    /// frame's corner, nothing closed, and the line cut nothing).
+    @Test func aWedgeOpenedByACornerCutAwayIsCutAsBefore() throws {
+        let t = Self.traced(try Self.blank(), [
+            [SIMD2(40, 50), SIMD2(160, 50)], [SIMD2(40, 50), SIMD2(140, 100)],
+            [SIMD2(50, 66), SIMD2(74, 66)], [SIMD2(74, 66), SIMD2(74, 90)], [SIMD2(74, 90), SIMD2(50, 90)], [SIMD2(50, 90), SIMD2(50, 66)],
+        ])
+        let line = Edit.draw(points: [SIMD2(120, 30), SIMD2(120, 95)])
+        for editor in [10, 11] {
+            let made = try TemplateEditor.apply(line, to: t, editor: editor)
+            #expect(made.outcome.regionsSplit == 1, "editor \(editor)")
+            #expect(made.template.regions.map(\.area).sorted(by: >) == [17025, 2175], "editor \(editor)")
+        }
+    }
+
     /// Which versions share rules: a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`).
     @Test func editorsShareRulesOnlyWhereTheyLayAlike() throws {
         #expect(TemplateEditor.sameRules(0, 8) && TemplateEditor.sameRules(7, 8))
