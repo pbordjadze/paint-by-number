@@ -153,19 +153,57 @@ extension EditWork {
         // region is cut, and each round traces those still live (`FaceTracer`).
         var tracer = FaceTracer(self, rings: ringHalves, chains: chains.sorted())
         var unseeded: [(halves: [HalfEdge], polygon: [LatticePoint])]?
-        // The strokes on the outlines of the pieces the line drew, once a piece was cut away.
-        var drawnStrokes = Set<Int>()
+        // Whether a piece was cut away, and the strokes of the area the laying didn't meet (those
+        // still alive) with the pieces of those it met left hanging before (which may run on to
+        // them), filed by their boxes once asked for.
+        var cut = false
+        var hungBefore: [Int] = []
+        var unmet: (grid: EdgeGrid, points: [Int: [LatticePoint]])?
+        func touchesUnmet(_ p: LatticePoint) -> Bool {
+            if unmet == nil {
+                var grid = emptyGrid
+                var points: [Int: [LatticePoint]] = [:]
+                for i in strokes.indices where strokes[i].alive && strokes[i].region == r {
+                    let q = Self.dedupe(strokes[i].points.map(Lattice.point))
+                    guard q.count >= 2 else { continue }
+                    var lo = q[0], hi = q[0]
+                    for v in q { lo = pointwiseMin(lo, v); hi = pointwiseMax(hi, v) }
+                    grid.file(i, lo, hi)
+                    points[i] = q
+                }
+                for e in hungBefore {
+                    let q = lattice(of: e)
+                    var lo = q[0], hi = q[0]
+                    for v in q { lo = pointwiseMin(lo, v); hi = pointwiseMax(hi, v) }
+                    grid.file(strokes.count + e, lo, hi)
+                    points[strokes.count + e] = q
+                }
+                unmet = (grid, points)
+            }
+            for i in unmet!.grid.edges(meeting: p, p) {
+                let q = unmet!.points[i]!
+                for (a, b) in zip(q, q.dropFirst()) {
+                    let ab = b &- a, ap = p &- a
+                    if ab.x &* ap.y &- ab.y &* ap.x == 0, Lattice.between(a, b, p) { return true }
+                }
+            }
+            return false
+        }
         while true {
             if live.isEmpty { break }
             let (cycles, cycleOf) = try tracer.trace()
             let loose = live.filter { tracer.isLoose($0, cycleOf) }
-            if layingLocally, loose.contains(where: drawnStrokes.contains) {
-                // Cutting a piece away left a stroke of a piece the line drew hanging: that piece
-                // opens onto what lies beyond, where a laying near the line may not have met the
-                // strokes that close it again (a frame's corner poking into a wedge).
-                throw LocalLayingOpened()
+            if layingLocally, cut {
+                // Cutting a piece away left a stroke hanging where a stroke the laying didn't meet
+                // goes on: laid on every stroke, that one may close what opened again (a frame's
+                // corner poking into a wedge, cut away with a piece of the wedge's side).
+                for c in loose where !fresh.contains(c) {
+                    let ends = [latticePoint(c, 0), latticePoint(c, Int(t.edges[c].pointCount) - 1)]
+                    if ends.contains(where: touchesUnmet) { throw LocalLayingOpened() }
+                }
             }
             if !loose.isEmpty {
+                if !cut { hungBefore.append(contentsOf: loose.filter { !fresh.contains($0) }) }
                 live.subtract(loose)
                 for c in loose { tracer.drop(c) }
                 pruned.append(contentsOf: loose.sorted())
@@ -223,7 +261,6 @@ extension EditWork {
             let usualRoom = LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
             let detailRoom = Double(LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color), detail: true))
             var unseen = Set<Int>()
-            var drawnBy = [Int](repeating: 0, count: pieces.count)
             // The largest piece is what remains of the area, judged as ever.
             let rest = pieces.indices.max { pieces[$0].area2 < pieces[$1].area2 }
             for i in pieces.indices {
@@ -232,7 +269,6 @@ extension EditWork {
                 // the strokes round it join, is told without looking for its pole.
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
-                drawnBy[i] = drawn
                 if drawn == 0, localRule, i != rest {
                     // A shape the line drew none of was told when its last line was drawn: it is
                     // judged as ever (left whole, its strokes would leave a piece the line does
@@ -275,13 +311,6 @@ extension EditWork {
             let failing = pieces.filter { $0.plan == nil }
             let noted = pieces.indices.filter { pieces[$0].plan == nil && !unseen.contains($0) }.map { pieces[$0] }
             if failing.isEmpty { break }
-            if layingLocally {
-                for j in pieces.indices where drawnBy[j] > 0 {
-                    for h in pieces[j].outer + pieces[j].holes.flatMap({ $0 }) where live.contains(h.edge) && !fresh.contains(h.edge) {
-                        drawnStrokes.insert(h.edge)
-                    }
-                }
-            }
             var removed = false
             for piece in failing {
                 for h in piece.outer + piece.holes.flatMap({ $0 }) where live.remove(h.edge) != nil {
@@ -291,6 +320,7 @@ extension EditWork {
                 }
             }
             guard removed else { throw EditFailure.invalid("an area the lines left has no room for its number") }
+            cut = true
             for piece in noted { summary.declined.append(Self.centre(of: piece.rings[0])) }
         }
 
