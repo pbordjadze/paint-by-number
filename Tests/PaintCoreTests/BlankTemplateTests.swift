@@ -498,6 +498,43 @@ struct BlankTemplateTests {
         }
     }
 
+    /// A line that leaves the canvas is laid as two runs, and each run as its own line (class B,
+    /// `TemplateEditor.version`'s history): editor 10, laying the first run on every stroke,
+    /// judges again shapes of strokes far from it and may cut them; editor 11 lays the first run
+    /// where it reaches and leaves them. The second run then cuts as 10 would cut it on 11's
+    /// page, and a line kept on the canvas cuts alike. Two cases the judge found (review, December
+    /// 9): a line whose turn lies past the right edge (editor 10 also cuts away a 127 there) and
+    /// one past the top (editor 10 cuts five areas there, of 25 to 393, where 11 cuts one of 770).
+    @Test func aLineLeavingTheCanvasLaysItsSecondRunAsBefore() throws {
+        let page = try Self.blank()
+        func frame(_ x0: Float, _ y0: Float, _ x1: Float, _ y1: Float) -> [SIMD2<Float>] {
+            [SIMD2(x0, y0), SIMD2(x1, y0), SIMD2(x1, y1), SIMD2(x0, y1), SIMD2(x0, y0)]
+        }
+        let cases: [(String, Template, [SIMD2<Float>], [SIMD2<Float>], [Float])] = [
+            ("turn past the right edge", Self.traced(page, [
+                [SIMD2(87, 1), SIMD2(115, 94)], [SIMD2(115, 94), SIMD2(150, 64)], [SIMD2(97, 119), SIMD2(106, 48)],
+                [SIMD2(110, 79), SIMD2(126, 79)], [SIMD2(126, 79), SIMD2(126, 95)],
+            ]), [SIMD2(48, 114), SIMD2(165, 104), SIMD2(62, 50)], [SIMD2(48, 114), SIMD2(159, 104.5), SIMD2(159, 100.8), SIMD2(62, 50)], [19125, 40, 19, 14]),
+            ("turn past the top", Self.traced(page, [
+                [SIMD2(71, 0), SIMD2(69, 58)], [SIMD2(156, 69), SIMD2(112, 65)], frame(91, 24, 103, 37),
+                [SIMD2(156, 69), SIMD2(32, 37)], frame(114, 47, 135, 73),
+            ]), [SIMD2(23, 23), SIMD2(6, -4), SIMD2(154, 78)], [SIMD2(23, 23), SIMD2(8.6, 0.3), SIMD2(13.3, 0.3), SIMD2(154, 78)], [17485, 907, 770, 36]),
+        ]
+        for (name, t, line, onCanvas, areas) in cases {
+            let first = Edit.draw(points: Array(line[0...1])), second = Edit.draw(points: Array(line[1...2]))
+            let laid = try TemplateEditor.apply(first, to: t, editor: 11).template
+            let ten = try TemplateEditor.apply(second, to: laid, editor: 10).template
+            let eleven = try TemplateEditor.apply(second, to: laid, editor: 11).template
+            #expect(eleven.regionMap == ten.regionMap && eleven.regions.map(\.area) == ten.regions.map(\.area), "\(name)")
+            #expect(eleven.validate(minLabelRadius: LabelSizing.minimumRadius).isValid, "\(name)")
+            let whole = try TemplateEditor.apply(.draw(points: line), to: t, editor: 11).template
+            #expect(whole.regionMap == eleven.regionMap, "\(name)")
+            #expect(whole.regions.map(\.area).sorted(by: >) == areas, "\(name)")
+            let kept = try [10, 11].map { try TemplateEditor.apply(.draw(points: onCanvas), to: t, editor: $0).template.regionMap }
+            #expect(kept[0] == kept[1], "\(name), on the canvas")
+        }
+    }
+
     /// Which versions share rules: a trail one laid serves the other (`EditTrail.init(base:resuming:editor:)`).
     @Test func editorsShareRulesOnlyWhereTheyLayAlike() throws {
         #expect(TemplateEditor.sameRules(0, 8) && TemplateEditor.sameRules(7, 8))
