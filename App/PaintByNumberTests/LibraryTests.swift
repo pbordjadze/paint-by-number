@@ -901,7 +901,7 @@ struct LibraryTests {
         #expect(document.template.encoded() == trail.template.encoded() && document.startsBlank)
         #expect(store.readFoldedBase(artwork.id) == draft.base, "made again, it keeps its base")
 
-        try FileManager.default.removeItem(at: store.url(.base, of: artwork.id))
+        try FileManager.default.removeItem(at: store.url(ArtworkStore.File.base, of: artwork.id))
         #expect(!ArtworkFactory.canRegenerate(artwork, store: store))
         await #expect(throws: ArtworkFactory.FactoryError.sourceUnavailable) {
             try await library.regenerate(artwork: artwork.id, settings: artwork.settings)

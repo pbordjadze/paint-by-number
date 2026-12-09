@@ -166,9 +166,9 @@ nonisolated struct ArtworkStore: Sendable {
     /// can't be read: its painting is then its own template, its edits folded too
     /// (`TemplateRefinements.foldingAll`), never made again from the photo.
     func readFoldedBase(_ id: UUID) -> Template? {
-        guard fm.fileExists(atPath: url(.base, of: id).path) else { return nil }
+        guard fm.fileExists(atPath: url(File.base, of: id).path) else { return nil }
         do {
-            let compressed = try Data(contentsOf: url(.base, of: id), options: .mappedIfSafe)
+            let compressed = try Data(contentsOf: url(File.base, of: id), options: .mappedIfSafe)
             return try Template(encoded: Self.lzfseDecoded(compressed, maximumBytes: Self.maximumTemplateBytes))
         } catch {
             Log.library.error("The folded base of \(id.uuidString, privacy: .public) can't be read: \(String(describing: error), privacy: .public)")
@@ -176,7 +176,7 @@ nonisolated struct ArtworkStore: Sendable {
         }
     }
 
-    func hasFoldedBase(_ id: UUID) -> Bool { fm.fileExists(atPath: url(.base, of: id).path) }
+    func hasFoldedBase(_ id: UUID) -> Bool { fm.fileExists(atPath: url(File.base, of: id).path) }
 
     /// What is written of `refinements` and their folded `base` beside `template`: a folded
     /// list with no base to give (none written, none on disk for as many folded) is all folded
@@ -560,7 +560,7 @@ nonisolated struct ArtworkStore: Sendable {
         let id = artwork.id
         var refinements = newRefinements, base: Template?, copiedBase: URL?
         if let newRefinements {
-            let current = (try? readRefinements(id)).map { (folded: $0.folded, url: url(.base, of: id)) }
+            let current = (try? readRefinements(id)).map { (folded: $0.folded, url: url(File.base, of: id)) }
             let written = folding(newRefinements, base: newBase, template: template, keeping: current)
             refinements = written.refinements
             base = written.base

@@ -368,7 +368,8 @@ struct TemplateRefinementsTests {
         // edits more folds nothing, and once the list is past twice the edits kept it folds on,
         // however few that leaves.
         func resumed(adding count: Int) throws -> (refinements: TemplateRefinements, trail: EditTrail) {
-            var trail = try #require(EditTrail(base: base, resuming: try #require(saved.trail)))
+            let kept = try #require(saved.trail)
+            var trail = try #require(EditTrail(base: base, resuming: kept))
             var next = saved.refinements
             next.edits += (0..<count).map { TemplateEditor.Edit.erase(path: [SIMD2(30, 30 + Float($0) / 1000)], radius: 2) }
             try trail.move(to: next.edits)
@@ -379,7 +380,8 @@ struct TemplateRefinementsTests {
         let longer = try resumed(adding: 2 * TemplateRefinements.editsKept + 10 - saved.refinements.edits.count)
         let again = longer.refinements.saving(trail: longer.trail)
         #expect(again.refinements.folded > count && again.refinements.changeCount == longer.refinements.changeCount)
-        #expect(try ArtworkFactory.laying(again.refinements.edits, on: try #require(again.base)).encoded() == longer.trail.template.encoded())
+        let againBase = try #require(again.base)
+        #expect(try ArtworkFactory.laying(again.refinements.edits, on: againBase).encoded() == longer.trail.template.encoded())
 
         var generated = refinements
         generated.start = .generated
