@@ -26,7 +26,7 @@ extension EditWork {
     /// 10 met.
     /// What is chosen is only what the laying then meets: it lays the line on them exactly.
     mutating func strokesBounding(
-        _ run: [LatticePoint], touched given: [(index: Int, points: [LatticePoint])], shaped: [Bool]
+        _ run: [LatticePoint], touched given: [(index: Int, points: [LatticePoint])], shaped: [Bool], rings: Int = 0
     ) throws -> [Int]? {
         let touched = given.map(\.index)
         var lines = [NodedLine(points: run)] + given.map { NodedLine(points: $0.points) }
@@ -69,8 +69,19 @@ extension EditWork {
                 let a = Lattice.area2(polygon(ring))
                 if ring.isHole { holes += abs(a) } else { outer += abs(a); if sign == 0 { sign = a.signum() } }
             }
-            guard let more = walker.strokesOfClosedFaces(from: starts, area2: outer - holes, holes2: holes, sign: sign) else {
+            guard var more = walker.strokesOfClosedFaces(from: starts, area2: outer - holes, holes2: holes, sign: sign) else {
                 return nil
+            }
+            // `rings` rings wider: the faces beside the strokes met so far too.
+            for _ in 0..<rings {
+                let beside = walker.halves.indices.filter {
+                    let s = walker.halves[$0].stroke
+                    return s >= 0 && (more.contains(s) || isTouched.contains(s))
+                }
+                guard let wider = walker.strokesOfClosedFaces(
+                    from: starts + beside, area2: outer - holes, holes2: holes, sign: sign) else { return nil }
+                if wider.isSubset(of: more) { break }
+                more.formUnion(wider)
             }
             chosen.formUnion(more)
         }

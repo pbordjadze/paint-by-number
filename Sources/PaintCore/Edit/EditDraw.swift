@@ -224,20 +224,27 @@ extension EditWork {
             nudgeIdle = false
         }
         guard TemplateEditor.Rules(editor: editor).localLines, !splitting else {
-            try lay(run, ink: ink, local: false)
+            try lay(run, ink: ink, local: nil)
             return
         }
-        // A laying near the line (`strokesBounding`) is laid again with every stroke of the web
-        // where cutting a piece away leaves a stroke hanging on one it didn't meet
-        // (`LocalLayingOpened`).
+        // A laying near the line (`strokesBounding`) is laid again a ring of faces wider where
+        // cutting a piece away leaves a stroke hanging on one it didn't meet
+        // (`LocalLayingOpened`), and at last on every stroke of the web.
         let before = self
-        do {
-            try lay(run, ink: ink, local: true)
-        } catch is LocalLayingOpened {
-            self = before
-            try lay(run, ink: ink, local: false)
+        for rings in 0...Self.localRings {
+            do {
+                try lay(run, ink: ink, local: rings)
+                return
+            } catch is LocalLayingOpened {
+                self = before
+            }
         }
+        try lay(run, ink: ink, local: nil)
     }
+
+    /// How many rings of faces round the strokes it meets a laying near the line widens by
+    /// before it meets every stroke of the web.
+    static let localRings = 2
 
     /// Cutting away a piece too small for a number, in a laying near the line, left a stroke
     /// hanging where one the laying didn't meet goes on: that one may close it again.
@@ -245,7 +252,7 @@ extension EditWork {
 
     /// The rest of `drawRun`: the line `run` laid on the strokes it may meet, near it (`local`,
     /// `strokesBounding`) or every stroke of the webs it touches.
-    private mutating func lay(_ run: [LatticePoint], ink: (layer: UInt8, weight: UInt8)?, local mayBeLocal: Bool) throws {
+    private mutating func lay(_ run: [LatticePoint], ink: (layer: UInt8, weight: UInt8)?, local rings: Int?) throws {
         // The strokes the line might meet: simple ones that stay clear of every outline, those
         // it touches and those touching them, however far the chain of them runs. Each was
         // looked for only inside the line's own box, so a lip drawn in pieces, some wholly above
@@ -318,14 +325,14 @@ extension EditWork {
         var taken = [Bool](repeating: false, count: strokes.count)
         for i in strokeGrid.edges(meeting: lo, hi) where meets(i, run, within: lo, hi) { taken[i] = true }
         var local = false
-        if mayBeLocal {
+        if let rings {
             // The strokes on the outlines of the faces the line lies on, but the rest of the area
             // (`strokesBounding`), which reach as far as those shapes' outlines run; where it
             // can't tell (a web the line closes clear of the outline), all of them, as before.
             let touched = strokes.indices.filter { taken[$0] }
             let given = touched.map { (index: $0, points: points(of: $0)) }
             let shaped = boxes.indices.map(hasShape)
-            let more = try strokesBounding(run, touched: given, shaped: shaped)
+            let more = try strokesBounding(run, touched: given, shaped: shaped, rings: rings)
             // `strokesBounding` cut the edges where the line meets them: what the strokes meet of
             // them is found again.
             grid = nil
