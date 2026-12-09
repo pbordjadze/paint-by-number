@@ -153,10 +153,18 @@ extension EditWork {
         // region is cut, and each round traces those still live (`FaceTracer`).
         var tracer = FaceTracer(self, rings: ringHalves, chains: chains.sorted())
         var unseeded: [(halves: [HalfEdge], polygon: [LatticePoint])]?
+        // The strokes on the outlines of the pieces the line drew, once a piece was cut away.
+        var drawnStrokes = Set<Int>()
         while true {
             if live.isEmpty { break }
             let (cycles, cycleOf) = try tracer.trace()
             let loose = live.filter { tracer.isLoose($0, cycleOf) }
+            if layingLocally, loose.contains(where: drawnStrokes.contains) {
+                // Cutting a piece away left a stroke of a piece the line drew hanging: that piece
+                // opens onto what lies beyond, where a laying near the line may not have met the
+                // strokes that close it again (a frame's corner poking into a wedge).
+                throw LocalLayingOpened()
+            }
             if !loose.isEmpty {
                 live.subtract(loose)
                 for c in loose { tracer.drop(c) }
@@ -268,16 +276,9 @@ extension EditWork {
             let noted = pieces.indices.filter { pieces[$0].plan == nil && !unseen.contains($0) }.map { pieces[$0] }
             if failing.isEmpty { break }
             if layingLocally {
-                // A stroke between a piece cut away and one the line drew opens that piece onto
-                // what lies beyond the cut one, which a laying near the line may not have met.
-                var drawnOn: [Int: [Int]] = [:]
                 for j in pieces.indices where drawnBy[j] > 0 {
-                    for h in pieces[j].outer + pieces[j].holes.flatMap({ $0 }) { drawnOn[h.edge, default: []].append(j) }
-                }
-                for i in pieces.indices where pieces[i].plan == nil {
-                    for h in pieces[i].outer + pieces[i].holes.flatMap({ $0 })
-                    where live.contains(h.edge) && !fresh.contains(h.edge) && drawnOn[h.edge, default: []].contains(where: { $0 != i }) {
-                        throw LocalLayingOpened()
+                    for h in pieces[j].outer + pieces[j].holes.flatMap({ $0 }) where live.contains(h.edge) && !fresh.contains(h.edge) {
+                        drawnStrokes.insert(h.edge)
                     }
                 }
             }

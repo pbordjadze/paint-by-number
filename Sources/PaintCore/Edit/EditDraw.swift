@@ -228,8 +228,7 @@ extension EditWork {
             return
         }
         // A laying near the line (`strokesBounding`) is laid again with every stroke of the web
-        // where cutting a piece away opens a piece the line bounds onto strokes it didn't meet
-        // (`EditWork.LocalLayingOpened`).
+        // where cutting a piece away leaves a piece the line drew open (`LocalLayingOpened`).
         let before = self
         do {
             try lay(run, ink: ink, local: true)
@@ -239,8 +238,8 @@ extension EditWork {
         }
     }
 
-    /// A piece too small for a number, cut from one the line bounds in a laying near the line,
-    /// took a stroke of that piece's outline with it: what lay beyond the stroke wasn't met.
+    /// Cutting away a piece too small for a number, in a laying near the line, left a stroke of a
+    /// piece the line drew hanging: what would close that piece again may not have been met.
     struct LocalLayingOpened: Error {}
 
     /// The rest of `drawRun`: the line `run` laid on the strokes it may meet, near it (`local`,
