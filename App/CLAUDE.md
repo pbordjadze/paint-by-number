@@ -735,7 +735,8 @@ resized, as a rotation. Only the iOS 27.1 SDK runs edge to edge there (root `CLA
 
 - `Library` (@Observable) keeps `Artwork` metadata in memory; `ArtworkStore` does the file IO
   (`Application Support/Artworks/<uuid>/`: `meta.json`, LZFSE `template.pbnt`, `progress.bin`,
-  `source.jpg`, `thumbnail.png`, and `refinements.json` for a refined painting; atomic writes,
+  `source.jpg`, `thumbnail.png`, and `refinements.json` for a refined painting, `base.pbnt` for a
+  page from scratch that folded its first edits (From Scratch, below); atomic writes,
   staging and trash folders). Writes are queued per
   artwork off the main actor; deletes are undoable. The create flow's draft lives in
   `Artworks/Drafts/` (not an artwork: `loadAll` skips it).
@@ -1202,7 +1203,8 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     drafts refined that way regenerate that way, what they mean never changes, and nothing refines
     by it any more; a fill such a build made is part of the base, and a tap there fills again).
     A `refinements.json` without `edits` decodes as it did; an edit it can't read
-    is left out; at most `maximumEdits` are kept. Edits are written with the editor's version
+    is left out; at most `maximumEdits` are kept (a blank start's `maximumBlankEdits`, which it
+    folds as it is saved: From Scratch, below). Edits are written with the editor's version
     (`editorVersion`, PaintCore's `TemplateEditor.version`; edits saved before it read 0).
     Drafts, Start (which saves the template on screen, no regeneration) and a refined painting's
     `refinements.json` carry the edits, and
@@ -1323,6 +1325,20 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   preview is there with no push and stays plain paper, with no bar, until Refine has slid up over
   it (`TemplatePreviewView.waitsForRefine`, `scratchSettles`), and shows the drawing alone, with no comparison
   (`CompareView.compares`). `ScratchFlowTests`, `ScratchUITests`.
+  A blank start (this, or Start From › Blank: `CreateModel.isBlankStart`; painting-company row
+  405) is the painting itself, not a recipe: no slider, suggestion or length chip changes its
+  base, Refine lays edits past `maximumEdits` (`TemplateRefinements.editLimit`), and the drafts,
+  Start and ✎ Change's Done save it folded (`TemplateRefinements.saving(trail:)`, PaintCore's
+  `EditTrail.foldPoint`/`kept(foldedAt:)`): all but its last `editsKept` edits or so folded into
+  the template the trail kept for them (`folded` counts them), which is kept beside them (the
+  draft's `base.pbnt`, `DraftStore.write`; the painting's, `ArtworkStore.File.base`) and which
+  nothing makes again from the photo (`ArtworkFactory.FactoryError.foldedBaseNeeded`): reopening,
+  Continue Refining, ✎ Change and `Library.regenerate` lay only the edits kept, on that base
+  (`ArtworkFactory.template(folded:refinements:)`). A session folds nothing in memory, so its Undo
+  and Cancel are as they were. A folded base lost is never the painting's loss: the template the
+  edits made stands for it, every edit folded (`foldingAll`; a draft's `laid.pbnt`, a painting's
+  own template), and only the steps are gone. `TemplateRefinementsTests`, `DraftTests`,
+  `LibraryTests` (`aFoldedPainting…`).
 - Compact windows (iPhone) show one slider at a time in the card, Colors first, under a
   segmented chooser (`TemplatePreviewView.settingChooser`; Paul's calmer menus, October 18); the
   iPad's card shows all four. In SideStore and Debug builds (`#if UNRELEASED`) the card folds them away until

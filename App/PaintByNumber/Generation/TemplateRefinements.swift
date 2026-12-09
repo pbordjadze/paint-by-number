@@ -365,12 +365,16 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
     /// are folded into its base, as far back as the trail keeps a template
     /// (`EditTrail.foldPoint(keeping:)`, `kept(foldedAt:)`), so a page of thousands of lines is
     /// saved as its painting and a few hundred edits: none is laid again when it is opened, and
-    /// its painting is made again from that base rather than from the photo. Off the main actor:
-    /// it may decode a template.
+    /// its painting is made again from that base rather than from the photo. A trail taken up
+    /// again from a save keeps no template among the edits it resumed, so sittings of fewer than
+    /// `editsKept` edits each would fold nothing ever again: past twice that, the edits are
+    /// folded up to the newest template kept, however few are left (Refine's Undo is not kept
+    /// with them). Off the main actor: it may decode a template.
     func saving(trail: EditTrail?) -> Saved {
         guard let trail else { return Saved(refinements: self) }
         guard trail.edits == edits else { return Saved(refinements: self, base: folded > 0 ? trail.base : nil) }
-        guard start == .blank, let count = trail.foldPoint(keeping: Self.editsKept), let kept = trail.kept(foldedAt: count) else {
+        let point = trail.foldPoint(keeping: Self.editsKept) ?? (edits.count > 2 * Self.editsKept ? trail.foldPoint(keeping: 1) : nil)
+        guard start == .blank, let count = point, let kept = trail.kept(foldedAt: count) else {
             return Saved(refinements: self, trail: trail.kept, base: folded > 0 ? trail.base : nil)
         }
         var next = self

@@ -114,7 +114,9 @@ before planning app work).
     photo's colors of the pieces it cuts, are read beforehand by `painted`);
     from editor 11 a line's work stays near it (`EditLocal`: the strokes it meets; `EditCheck`: an edit
     checked where it changed the template), so a page from scratch with 10,000 lines stays quick;
-    `EditTrail`, a base with a list of edits laid on it, with undo and redo from kept templates;
+    `EditTrail`, a base with a list of edits laid on it, with undo and redo from kept templates,
+    and its first edits folded into one of them (`foldPoint`, `kept(foldedAt:)`: how a page from
+    scratch is saved, the app's `TemplateRefinements.saving(trail:)`);
     `EditCoding`, the shape of an edit in a file (the app's `refinements.json`).
   - `Refine/`: what Refine's screen makes of a gesture, shared by the app's `RefineView` and
     `pbn refine` (`RefineGestures` with `RefineScreen`: the Pen, Shapes, the Eraser, the Line
