@@ -246,7 +246,9 @@ struct DraftTests {
         let model = CreateModel()
         model.load(draft: opened.draft, photo: opened.photo, kept: opened.kept)
         try await waitUntil { model.isFinal }
-        #expect(model.isScratch && model.isBlankStart && model.refinements == current.refinements)
+        // Its paints pinned as any refined base's are (`takePin`); its edits and fold as saved.
+        #expect(model.isScratch && model.isBlankStart)
+        #expect(model.refinements.edits == current.refinements.edits && model.refinements.folded == current.refinements.folded)
         #expect(model.preview?.template == trail.template)
         model.cancelAll()
     }

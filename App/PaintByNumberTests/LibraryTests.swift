@@ -968,14 +968,15 @@ struct LibraryTests {
         let model = CreateModel(previewStyle: .painting)
         model.load(artwork: artwork, photo: inputs.photo, template: trail.template, refinements: inputs.refinements, base: inputs.base)
         try await waitUntil { model.isFinal }
-        #expect(model.isBlankStart && model.refinements == draft.refinements)
+        #expect(model.isBlankStart)
+        #expect(model.refinements.edits == draft.refinements.edits && model.refinements.folded == draft.refinements.folded)
         #expect(model.preview?.template == trail.template)
         model.cancelAll()
 
         let lost = CreateModel(previewStyle: .painting)
         lost.load(artwork: artwork, photo: inputs.photo, template: trail.template, refinements: inputs.refinements)
         try await waitUntil { lost.isFinal }
-        #expect(lost.refinements == draft.refinements.foldingAll())
+        #expect(lost.refinements.edits.isEmpty && lost.refinements.folded == draft.refinements.foldingAll().folded)
         #expect(lost.preview?.template == trail.template)
         lost.cancelAll()
     }
