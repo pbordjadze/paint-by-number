@@ -24,6 +24,7 @@ extension EditWork {
     /// strokes), the face that holds the web is walked too: the web may divide it from what lies
     /// beyond its strokes. Nil where that can't be told, and the line meets every stroke editor
     /// 10 met.
+    /// `rings` widens it so many times by the faces beside the strokes chosen so far.
     /// What is chosen is only what the laying then meets: it lays the line on them exactly.
     mutating func strokesBounding(
         _ run: [LatticePoint], touched given: [(index: Int, points: [LatticePoint])], shaped: [Bool], rings: Int = 0
