@@ -158,6 +158,9 @@ extension EditWork {
         // (`separatesInFull`).
         var cut = false
         var gone = Set<Int>()
+        // The strokes on the outlines of the pieces the line drew that stood when one was cut,
+        // but the rest of the area: what may open a piece the line bounds.
+        var drawnStrokes = Set<Int>()
         var full: (walker: FaceWalker, halvesOf: [Int: [Int]], dead: Int)?
         var faceOf: [Int: Int] = [:]
         // Whether a piece of chain `c` lies between two faces of that drawing, the chains cut
@@ -213,7 +216,7 @@ extension EditWork {
                 // still lies between two faces: laid on more strokes, it may close again what
                 // opened (a frame's corner poking into a wedge, cut away with a piece of the
                 // wedge's side).
-                for c in loose.sorted() where !fresh.contains(c) && separatesInFull(c) { throw LocalLayingOpened() }
+                for c in loose.sorted() where drawnStrokes.contains(c) && separatesInFull(c) { throw LocalLayingOpened() }
             }
             if !loose.isEmpty {
                 if cut { gone.formUnion(loose) }
@@ -274,6 +277,7 @@ extension EditWork {
             let usualRoom = LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color))
             let detailRoom = Double(LabelSizing.minimumRadius(digits: LabelSizing.digitCount(colorIndex: color), detail: true))
             var unseen = Set<Int>()
+            var drawnBy = [Int](repeating: 0, count: pieces.count)
             // The largest piece is what remains of the area, judged as ever.
             let rest = pieces.indices.max { pieces[$0].area2 < pieces[$1].area2 }
             for i in pieces.indices {
@@ -282,6 +286,7 @@ extension EditWork {
                 // the strokes round it join, is told without looking for its pole.
                 let outline = pieces[i].outer + pieces[i].holes.flatMap { $0 }
                 let drawn = outline.filter { fresh.contains($0.edge) }.count
+                drawnBy[i] = drawn
                 if drawn == 0, localRule, i != rest {
                     // A shape the line drew none of was told when its last line was drawn: it is
                     // judged as ever (left whole, its strokes would leave a piece the line does
@@ -324,6 +329,13 @@ extension EditWork {
             let failing = pieces.filter { $0.plan == nil }
             let noted = pieces.indices.filter { pieces[$0].plan == nil && !unseen.contains($0) }.map { pieces[$0] }
             if failing.isEmpty { break }
+            if layingLocally {
+                for j in pieces.indices where drawnBy[j] > 0 && pieces[j].plan != nil && j != rest {
+                    for h in pieces[j].outer + pieces[j].holes.flatMap({ $0 }) where live.contains(h.edge) && !fresh.contains(h.edge) {
+                        drawnStrokes.insert(h.edge)
+                    }
+                }
+            }
             var removed = false
             for piece in failing {
                 for h in piece.outer + piece.holes.flatMap({ $0 }) where live.remove(h.edge) != nil {
