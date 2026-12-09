@@ -153,39 +153,54 @@ extension EditWork {
         // region is cut, and each round traces those still live (`FaceTracer`).
         var tracer = FaceTracer(self, rings: ringHalves, chains: chains.sorted())
         var unseeded: [(halves: [HalfEdge], polygon: [LatticePoint])]?
-        // Whether a piece was cut away, and the strokes of the area the laying didn't meet (those
-        // still alive) with the pieces of those it met left hanging before (which may run on to
-        // them), filed by their boxes once asked for.
+        // Whether a piece was cut away; the chains cut away since; and, once asked for, the
+        // drawing of the area with every stroke there, met or not, as editor 10 meets them
+        // (`separatesInFull`).
         var cut = false
-        var hungBefore: [Int] = []
-        var unmet: (grid: EdgeGrid, points: [Int: [LatticePoint]])?
-        func touchesUnmet(_ p: LatticePoint) -> Bool {
-            if unmet == nil {
-                var grid = emptyGrid
-                var points: [Int: [LatticePoint]] = [:]
-                for i in strokes.indices where strokes[i].alive && strokes[i].region == r {
-                    let q = Self.dedupe(strokes[i].points.map(Lattice.point))
-                    guard q.count >= 2 else { continue }
-                    var lo = q[0], hi = q[0]
-                    for v in q { lo = pointwiseMin(lo, v); hi = pointwiseMax(hi, v) }
-                    grid.file(i, lo, hi)
-                    points[i] = q
+        var gone = Set<Int>()
+        var full: (walker: FaceWalker, halvesOf: [Int: [Int]], dead: Int)?
+        var faceOf: [Int: Int] = [:]
+        // Whether a piece of chain `c` lies between two faces of that drawing, the chains cut
+        // away taken out: there it bounds something editor 10 would keep.
+        func separatesInFull(_ c: Int) -> Bool {
+            if full == nil {
+                var planar = Planar()
+                for ring in original {
+                    for h in halves(ring) { planar.add(walk(h), stroke: -1, line: false, oneWay: true) }
                 }
-                for e in hungBefore {
-                    let q = lattice(of: e)
-                    var lo = q[0], hi = q[0]
-                    for v in q { lo = pointwiseMin(lo, v); hi = pointwiseMax(hi, v) }
-                    grid.file(strokes.count + e, lo, hi)
-                    points[strokes.count + e] = q
+                for e in chains { planar.add(lattice(of: e), stroke: e, line: false, oneWay: false) }
+                for i in strokes.indices where strokes[i].joinsLines && strokes[i].region == r {
+                    planar.add(strokes[i].points.map(Lattice.point), stroke: -2, line: false, oneWay: false)
                 }
-                unmet = (grid, points)
+                var walker = FaceWalker(grid: emptyGrid)
+                _ = planar.cut(into: &walker)
+                var halvesOf: [Int: [Int]] = [:]
+                for h in walker.halves.indices where walker.halves[h].stroke >= 0 { halvesOf[walker.halves[h].stroke, default: []].append(h) }
+                full = (walker, halvesOf, 0)
             }
-            for i in unmet!.grid.edges(meeting: p, p) {
-                let q = unmet!.points[i]!
-                for (a, b) in zip(q, q.dropFirst()) {
-                    let ab = b &- a, ap = p &- a
-                    if ab.x &* ap.y &- ab.y &* ap.x == 0, Lattice.between(a, b, p) { return true }
-                }
+            if full!.dead != gone.count {
+                for e in gone { for h in full!.halvesOf[e] ?? [] { full!.walker.dead.insert(h) } }
+                full!.dead = gone.count
+                faceOf = [:]
+            }
+            let walker = full!.walker
+            func face(_ h: Int) -> Int? {
+                if let f = faceOf[h] { return f }
+                var x = h, budget = walker.halves.count + 1
+                var cycle: [Int] = []
+                repeat {
+                    cycle.append(x)
+                    guard let n = walker.next(x) else { return nil }
+                    x = n
+                    budget -= 1
+                    if budget < 0 { return nil }
+                } while x != h
+                for y in cycle { faceOf[y] = h }
+                return h
+            }
+            for h in full!.halvesOf[c] ?? [] where walker.halves[h].twin >= 0 {
+                guard let a = face(h), let b = face(walker.halves[h].twin) else { return true }
+                if a != b { return true }
             }
             return false
         }
@@ -194,16 +209,14 @@ extension EditWork {
             let (cycles, cycleOf) = try tracer.trace()
             let loose = live.filter { tracer.isLoose($0, cycleOf) }
             if layingLocally, cut {
-                // Cutting a piece away left a stroke hanging where a stroke the laying didn't meet
-                // goes on: laid on every stroke, that one may close what opened again (a frame's
-                // corner poking into a wedge, cut away with a piece of the wedge's side).
-                for c in loose where !fresh.contains(c) {
-                    let ends = [latticePoint(c, 0), latticePoint(c, Int(t.edges[c].pointCount) - 1)]
-                    if ends.contains(where: touchesUnmet) { throw LocalLayingOpened() }
-                }
+                // Cutting a piece away left a stroke hanging that, with every stroke of the area,
+                // still lies between two faces: laid on more strokes, it may close again what
+                // opened (a frame's corner poking into a wedge, cut away with a piece of the
+                // wedge's side).
+                for c in loose.sorted() where !fresh.contains(c) && separatesInFull(c) { throw LocalLayingOpened() }
             }
             if !loose.isEmpty {
-                if !cut { hungBefore.append(contentsOf: loose.filter { !fresh.contains($0) }) }
+                if cut { gone.formUnion(loose) }
                 live.subtract(loose)
                 for c in loose { tracer.drop(c) }
                 pruned.append(contentsOf: loose.sorted())
@@ -314,6 +327,7 @@ extension EditWork {
             var removed = false
             for piece in failing {
                 for h in piece.outer + piece.holes.flatMap({ $0 }) where live.remove(h.edge) != nil {
+                    gone.insert(h.edge)
                     pruned.append(h.edge)
                     tracer.drop(h.edge)
                     removed = true

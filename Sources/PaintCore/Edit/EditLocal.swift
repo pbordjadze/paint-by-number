@@ -232,6 +232,8 @@ struct FaceWalker {
     }
 
     var halves: [Half] = []
+    /// Half edges taken out of the drawing (`EditWork.splitRegion`'s pieces cut away).
+    var dead = Set<Int>()
     /// The pieces' points, and their half edges: forwards, and backwards (-1 for an outline's).
     var pieces: [[LatticePoint]] = []
     var pieceHalves: [(forward: Int, backward: Int)] = []
@@ -286,7 +288,7 @@ struct FaceWalker {
     func next(_ h: Int) -> Int? {
         let at = halves[h].end, back = halves[h].back
         var best: Int?
-        for c in grid.edges(meeting: at, at) where halves[c].start == at {
+        for c in grid.edges(meeting: at, at) where halves[c].start == at && !dead.contains(c) {
             if let b = best, !Lattice.clockwiseBefore(from: back, halves[c].heading, halves[b].heading) { continue }
             best = c
         }
