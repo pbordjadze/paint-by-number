@@ -246,4 +246,8 @@ nonisolated struct ArtworkDraft: Sendable {
     /// The trail that laid `refinements`' edits into `template`, for ✎ Change's Done to keep beside
     /// the painting (`ArtworkStore.KeptTrail`); nil where none was laid here.
     var trail: EditTrail.Kept?
+    /// The base `refinements`' folded edits made (`TemplateRefinements.folded`), kept beside the
+    /// painting as `base.pbnt` (`ArtworkStore.File.base`); nil when none is folded, or when the
+    /// one the painting has on disk is still theirs.
+    var base: Template?
 }

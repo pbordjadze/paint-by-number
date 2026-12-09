@@ -193,7 +193,7 @@ struct CreateFlowView: View {
         // With the template on screen too: its trail, once its edits are laid, goes with the draft.
         .onChange(of: DraftKeeping(draft: model.draft, shown: model.preview?.id)) { old, keeping in
             if let draft = keeping.draft, let photo = model.source?.preview {
-                library.drafts.keep(draft, photo: photo, kept: model.keptTrail)
+                library.drafts.keep(draft, photo: photo, trail: model.savingTrail)
             } else if let old = old.draft, model.source != nil, old.photoID == model.photoID {
                 // Undone down to nothing. Another photo, or none, leaves the draft of the last.
                 library.drafts.drop(photoID: old.photoID)

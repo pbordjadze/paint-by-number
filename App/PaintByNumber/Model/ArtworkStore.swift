@@ -40,6 +40,11 @@ nonisolated struct ArtworkStore: Sendable {
         case refinements = "refinements.json"
         /// ✎ Change's unfinished edits, there only while its tools have edits Done hasn't kept.
         case change = "change.json"
+        /// The base a page drawn from scratch folded its first edits into
+        /// (`TemplateRefinements.folded`), encoded and LZFSE-compressed as `template.pbnt`: its
+        /// refinements' edits are laid on it, and nothing makes it again. There only while
+        /// `refinements.json` folds some.
+        case base = "base.pbnt"
     }
 
     static let sourceMaxPixelSize = 2048
@@ -153,6 +158,45 @@ nonisolated struct ArtworkStore: Sendable {
     private func writeTemplate(_ template: Template, in dir: URL) throws {
         let compressed = try (template.encoded() as NSData).compressed(using: .lzfse) as Data
         try compressed.write(to: dir.appending(path: File.template.rawValue), options: .atomic)
+    }
+
+    // MARK: The folded base
+
+    /// The base a blank start's folded edits made (`File.base`), or nil when there is none or it
+    /// can't be read: its painting is then its own template, its edits folded too
+    /// (`TemplateRefinements.foldingAll`), never made again from the photo.
+    func readFoldedBase(_ id: UUID) -> Template? {
+        guard fm.fileExists(atPath: url(.base, of: id).path) else { return nil }
+        do {
+            let compressed = try Data(contentsOf: url(.base, of: id), options: .mappedIfSafe)
+            return try Template(encoded: Self.lzfseDecoded(compressed, maximumBytes: Self.maximumTemplateBytes))
+        } catch {
+            Log.library.error("The folded base of \(id.uuidString, privacy: .public) can't be read: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
+    func hasFoldedBase(_ id: UUID) -> Bool { fm.fileExists(atPath: url(.base, of: id).path) }
+
+    /// What is written of `refinements` and their folded `base` beside `template`: a folded
+    /// list with no base to give (none written, none on disk for as many folded) is all folded
+    /// into the template, so the painting stays whole and only its last steps' edits are lost.
+    private func folding(
+        _ refinements: TemplateRefinements, base: Template?, template: Template, keeping current: (folded: Int, url: URL)?
+    ) -> (refinements: TemplateRefinements, base: Template?, copy: URL?) {
+        guard refinements.folded > 0 else { return (refinements, nil, nil) }
+        if let base, base.width == template.width, base.height == template.height { return (refinements, base, nil) }
+        if let current, current.folded == refinements.folded, fm.fileExists(atPath: current.url.path) {
+            return (refinements, nil, current.url)
+        }
+        Log.library.error("A folded painting had no base to keep: its edits are folded into its template")
+        return (refinements.foldingAll(), template, nil)
+    }
+
+    /// Writes `base`, encoded and compressed as a template is, into `dir` as `File.base`.
+    private func writeFoldedBase(_ base: Template, in dir: URL) throws {
+        let compressed = try (base.encoded() as NSData).compressed(using: .lzfse) as Data
+        try compressed.write(to: dir.appending(path: File.base.rawValue), options: .atomic)
     }
 
     // MARK: The kept trail
@@ -476,8 +520,9 @@ nonisolated struct ArtworkStore: Sendable {
     /// leaves a half-written artwork in the library.
     func create(
         _ artwork: Artwork, template: Template, progress: PaintProgress, sourceJPEG: Data?, thumbnailPNG: Data?,
-        refinements: TemplateRefinements = TemplateRefinements(), trail: EditTrail.Kept? = nil
+        refinements given: TemplateRefinements = TemplateRefinements(), trail: EditTrail.Kept? = nil, base: Template? = nil
     ) throws {
+        let (refinements, base, _) = folding(given, base: base, template: template, keeping: nil)
         let staging = stagingRoot.appending(path: artwork.id.uuidString, directoryHint: .isDirectory)
         try? fm.removeItem(at: staging)
         try fm.createDirectory(at: staging, withIntermediateDirectories: true)
@@ -489,6 +534,7 @@ nonisolated struct ArtworkStore: Sendable {
             if !refinements.isEmpty {
                 try JSONEncoder().encode(refinements).write(to: staging.appending(path: File.refinements.rawValue), options: .atomic)
             }
+            if let base { try writeFoldedBase(base, in: staging) }
             keepTrail(trail, of: template, refinements: refinements, in: staging, id: artwork.id)
             try writeMeta(artwork, in: staging)
             try fm.moveItem(at: staging, to: directory(for: artwork.id))
@@ -504,12 +550,22 @@ nonisolated struct ArtworkStore: Sendable {
     /// A nil `thumbnailPNG` keeps the current thumbnail, and nil `refinements` the current ones
     /// (the painting's ✎ Change gives its new ones: none, written as no file). `trail`, the trail
     /// that laid those refinements' edits into `template`, is kept beside it (`KeptTrail`); any
-    /// other new template leaves the old one's behind.
+    /// other new template leaves the old one's behind. `base`, the base new refinements' folded
+    /// edits made (`File.base`); none keeps the one on disk when it is of as many folded edits.
+    /// With no new refinements, the refinements and the base on disk stay.
     func replaceContents(
         of artwork: Artwork, template: Template, progress: PaintProgress, thumbnailPNG: Data?,
-        refinements: TemplateRefinements? = nil, trail: EditTrail.Kept? = nil
+        refinements newRefinements: TemplateRefinements? = nil, trail: EditTrail.Kept? = nil, base newBase: Template? = nil
     ) throws {
         let id = artwork.id
+        var refinements = newRefinements, base: Template?, copiedBase: URL?
+        if let newRefinements {
+            let current = (try? readRefinements(id)).map { (folded: $0.folded, url: url(.base, of: id)) }
+            let written = folding(newRefinements, base: newBase, template: template, keeping: current)
+            refinements = written.refinements
+            base = written.base
+            copiedBase = written.copy
+        }
         let staging = stagingRoot.appending(path: id.uuidString, directoryHint: .isDirectory)
         try? fm.removeItem(at: staging)
         try fm.createDirectory(at: staging, withIntermediateDirectories: true)
@@ -517,7 +573,7 @@ nonisolated struct ArtworkStore: Sendable {
             // ✎ Change's unsaved edits were made on the template being replaced: they go with it…
             var rewritten = Set([File.meta, .template, .progress, .thumbnail, .change].map(\.rawValue))
             rewritten.formUnion(KeptTrail.File.allCases.map(\.rawValue))
-            if refinements != nil { rewritten.insert(File.refinements.rawValue) }
+            if refinements != nil { rewritten.formUnion([File.refinements.rawValue, File.base.rawValue]) }
             for item in try fm.contentsOfDirectory(at: directory(for: id), includingPropertiesForKeys: nil)
             where !rewritten.contains(item.lastPathComponent) {
                 try fm.copyItem(at: item, to: staging.appending(path: item.lastPathComponent))
@@ -534,6 +590,8 @@ nonisolated struct ArtworkStore: Sendable {
             }
             if let refinements, !refinements.isEmpty {
                 try JSONEncoder().encode(refinements).write(to: staging.appending(path: File.refinements.rawValue), options: .atomic)
+                if let base { try writeFoldedBase(base, in: staging) }
+                if let copiedBase { try fm.copyItem(at: copiedBase, to: staging.appending(path: File.base.rawValue)) }
                 keepTrail(trail, of: template, refinements: refinements, in: staging, id: id)
             }
             try writeMeta(artwork, in: staging)

@@ -740,7 +740,7 @@ struct ArtworkPaintingView: View {
                 // the template they were made on.
                 model.load(
                     artwork: artwork, photo: inputs.photo, template: template, refinements: inputs.unsaved ?? inputs.refinements,
-                    saved: inputs.refinements, trail: inputs.trail)
+                    saved: inputs.refinements, trail: inputs.trail, base: inputs.base)
                 model.opensOnUnsavedEdits = inputs.unsaved != nil
                 Breadcrumbs.trace("change opened \(id.uuidString), unsaved edits back: \(inputs.unsaved?.edits.count ?? 0)")
                 let opened = PaintingChange(model: model, restored: inputs.unsaved != nil)
@@ -860,13 +860,14 @@ struct ArtworkPaintingView: View {
     }
 
     /// The Painting Length chip shows on a painting not begun that was cut for a length (a
-    /// picture picked, not a drawing, a page drawn or a painting someone sent), and while a
-    /// re-cut is under way.
+    /// picture picked, not a drawing, a page drawn, a picture refined on Start From › Blank, or a
+    /// painting someone sent), and while a re-cut is under way. A blank start's base is the
+    /// photo as one area, which no length cuts (painting-company row 405).
     private var showsLengthChip: Bool {
         guard let autosaver, hasLanded, let artwork else { return false }
         if recutting != nil { return true }
         return !autosaver.session.isStarted && artwork.paintingLength != nil && artwork.settings.drawing == nil
-            && artwork.receivedDigest == nil
+            && artwork.receivedDigest == nil && !startsBlank
     }
 
     private var lengthChip: LengthChip? {

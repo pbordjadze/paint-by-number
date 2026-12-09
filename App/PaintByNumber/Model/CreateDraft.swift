@@ -72,7 +72,9 @@ nonisolated struct DraftStore: Sendable {
 
     /// The trail the edits made (`EditTrail.Kept`), written with the edits it laid and only
     /// with them, so Continue Refining needn't lay them again. Never what makes the draft:
-    /// missing or damaged, the edits are laid again.
+    /// missing or damaged, the edits are laid again. But for a page from scratch that folded its
+    /// first edits (`TemplateRefinements.folded`): its `base.pbnt` is the base they made, written
+    /// with every draft of it, which nothing makes again (`foldedBase()`).
     nonisolated enum KeptFile: String, CaseIterable {
         case base = "base.pbnt"
         case laid = "laid.pbnt"
@@ -85,6 +87,8 @@ nonisolated struct DraftStore: Sendable {
         /// The photo is there but doesn't decode.
         case undecodablePhoto
         case encodingFailed
+        /// A draft that folds edits came with no base they made, and none of as many is on disk.
+        case missingBase
     }
 
     let root: URL
@@ -133,10 +137,6 @@ nonisolated struct DraftStore: Sendable {
         do {
             let made = try JSONDecoder().decode([Bool].self, from: Data(contentsOf: url(KeptFile.made)))
             guard made.count == edits.count else { return nil }
-            func template(_ file: KeptFile) throws -> Template {
-                let compressed = try Data(contentsOf: url(file), options: .mappedIfSafe)
-                return try Template(encoded: ArtworkStore.lzfseDecoded(compressed, maximumBytes: ArtworkStore.maximumTemplateBytes))
-            }
             return EditTrail.Kept(
                 base: try template(.base), edits: edits, made: made, template: try template(.laid), editor: refinements.editorVersion)
         } catch {
@@ -145,14 +145,29 @@ nonisolated struct DraftStore: Sendable {
         }
     }
 
+    /// The base the draft's folded edits made (`KeptFile.base`), nil when it can't be read.
+    func foldedBase() -> Template? { try? template(.base) }
+
+    /// The template the draft's edits made (`KeptFile.laid`), nil when there is none or it can't
+    /// be read: a folded draft whose base is lost is that template, every edit folded.
+    func laid() -> Template? { try? template(.laid) }
+
+    private func template(_ file: KeptFile) throws -> Template {
+        let compressed = try Data(contentsOf: url(file), options: .mappedIfSafe)
+        return try Template(encoded: ArtworkStore.lzfseDecoded(compressed, maximumBytes: ArtworkStore.maximumTemplateBytes))
+    }
+
     /// Whether the draft on disk has a trail beside it.
     var hasKept: Bool { fm.fileExists(atPath: url(KeptFile.made).path) }
 
     /// Replaces the draft with `draft` and `photo` (encoded as an artwork's `source.jpg` is); a
     /// nil `photo` keeps the one already stored. `kept` goes beside it when it laid the draft's
-    /// edits; the result says whether it did.
+    /// edits; the result says whether it did. A draft that folds edits
+    /// (`TemplateRefinements.folded`) always has its base beside it: `kept`'s, else `base`, else
+    /// the one on disk when the draft there folds as many; with none of them it throws
+    /// `missingBase`, leaving the disk as it was.
     @discardableResult
-    func write(_ draft: CreateDraft, photo: CGImage?, kept: EditTrail.Kept? = nil) throws -> Bool {
+    func write(_ draft: CreateDraft, photo: CGImage?, kept: EditTrail.Kept? = nil, base: Template? = nil) throws -> Bool {
         var keptWritten = false
         let assembly = staging.appending(path: "Current", directoryHint: .isDirectory)
         try? fm.removeItem(at: assembly)
@@ -184,6 +199,19 @@ nonisolated struct DraftStore: Sendable {
                     // The draft is whole without it: its edits are laid again.
                     for file in KeptFile.allCases { try? fm.removeItem(at: assembly.appending(path: file.rawValue)) }
                     Log.create.error("Keeping the draft's trail failed: \(String(describing: error), privacy: .public)")
+                }
+            }
+            let baseFile = assembly.appending(path: KeptFile.base.rawValue)
+            if draft.refinements.folded > 0, !keptWritten {
+                if let base {
+                    let compressed = try (base.encoded() as NSData).compressed(using: .lzfse) as Data
+                    try compressed.write(to: baseFile, options: .atomic)
+                } else if fm.fileExists(atPath: url(KeptFile.base).path),
+                          let onDisk = try? JSONDecoder().decode(TemplateRefinements.self, from: Data(contentsOf: url(.refinements))),
+                          onDisk.folded == draft.refinements.folded {
+                    try fm.copyItem(at: url(KeptFile.base), to: baseFile)
+                } else {
+                    throw StoreError.missingBase
                 }
             }
             if fm.fileExists(atPath: folder.path) {

@@ -31,12 +31,18 @@ final class Drafts {
     nonisolated struct Opened: Sendable {
         let draft: CreateDraft
         let photo: Data
-        /// The trail its edits made, when the draft kept it (`DraftStore.KeptFile`).
+        /// The trail its edits made, when the draft kept it (`DraftStore.KeptFile`); for a draft
+        /// that folds edits (`TemplateRefinements.folded`), at least the base they made, which
+        /// its edits are laid on.
         var kept: EditTrail.Kept?
     }
 
     @ObservationIgnored let store: DraftStore
-    @ObservationIgnored private var pending: (draft: CreateDraft, photo: CGImage, kept: EditTrail.Kept?)?
+    @ObservationIgnored private var pending: (draft: CreateDraft, photo: CGImage, trail: EditTrail?)?
+    /// The draft handed over (`keep`) that `current` was written from: a page from scratch is
+    /// written folded (`TemplateRefinements.saving(trail:)`), so the flow's own draft is not what
+    /// is on disk.
+    @ObservationIgnored private var written: CreateDraft?
     /// Whether the draft on disk has the trail its edits made beside it.
     @ObservationIgnored private var keptOnDisk = false
     /// Counts the drops of each photo's draft and the discards, so a write that fails after its
@@ -58,6 +64,7 @@ final class Drafts {
         // A draft is Refine's (from 1.1 in every build).
         do {
             current = try store.read()
+            written = current
             keptOnDisk = current != nil && store.hasKept
         } catch let error as CocoaError where !Library.isDamage(error) {
             // Can't be read just now (an I/O or data protection error), which says nothing
@@ -69,10 +76,12 @@ final class Drafts {
         }
     }
 
-    /// Takes the flow's latest draft, and the trail its edits made when they have been laid; it
-    /// is written once the flow has been quiet for `delay`.
-    func keep(_ draft: CreateDraft, photo: CGImage, kept: EditTrail.Kept? = nil) {
-        pending = (draft, photo, kept?.edits == draft.refinements.edits ? kept : nil)
+    /// Takes the flow's latest draft, and the trail on screen when it has laid its edits
+    /// (`CreateModel.savingTrail`); it is written once the flow has been quiet for `delay`, with
+    /// the trail kept beside it, and a page from scratch's edits but its last few hundred folded
+    /// into its base (`TemplateRefinements.saving(trail:)`, worked out off the main actor).
+    func keep(_ draft: CreateDraft, photo: CGImage, trail: EditTrail? = nil) {
+        pending = (draft, photo, trail?.edits == draft.refinements.edits ? trail : nil)
         keeps += 1
         debounce?.cancel()
         debounce = Task { [weak self] in
@@ -86,24 +95,33 @@ final class Drafts {
     func saveNow() {
         debounce?.cancel()
         debounce = nil
-        guard let (draft, photo, kept) = pending else { return }
+        guard let (draft, photo, trail) = pending else { return }
         pending = nil
         let handedOver = (drops[draft.photoID], discards, keeps)
         enqueue { [self] in
             // Judged here, behind the writes before it: a draft that came back to what is on
             // disk needs none (unless the trail its edits made has been laid since), and the
             // photo is encoded once, with its first draft.
-            guard draft != current || (kept != nil && !keptOnDisk) else {
+            guard draft != written || (trail != nil && !keptOnDisk) else {
                 saveFailed = nil
                 return
             }
             let reusesPhoto = current?.photoID == draft.photoID
             let store = store
             do {
-                keptOnDisk = try await Background.run { try store.write(draft, photo: reusesPhoto ? nil : photo, kept: kept) }
-                current = draft
+                let (stored, kept) = try await Background.run { () throws -> (CreateDraft, Bool) in
+                    let saved = draft.refinements.saving(trail: trail)
+                    var stored = draft
+                    stored.refinements = saved.refinements
+                    let kept = try store.write(stored, photo: reusesPhoto ? nil : photo, kept: saved.trail, base: saved.base)
+                    return (stored, kept)
+                }
+                keptOnDisk = kept
+                current = stored
+                written = draft
                 saveFailed = nil
-                Breadcrumbs.trace("draft saved \(draft.photoID.uuidString), \(draft.refinements.edits.count) edits")
+                Breadcrumbs.trace(
+                    "draft saved \(draft.photoID.uuidString), \(stored.refinements.edits.count) edits, \(stored.refinements.folded) folded")
             } catch {
                 Log.create.error("Saving the draft failed: \(String(describing: error), privacy: .public)")
                 Breadcrumbs.trace("draft save failed \(draft.photoID.uuidString): \(error)")
@@ -111,7 +129,7 @@ final class Drafts {
                 // the next save, unless it was let go meanwhile or a newer one was handed over
                 // (waiting or already queued behind this write).
                 guard handedOver == (drops[draft.photoID], discards, keeps) else { return }
-                pending = (draft, photo, kept)
+                pending = (draft, photo, trail)
                 saveFailed = draft.photoID
             }
         }
@@ -153,11 +171,28 @@ final class Drafts {
         let store = store
         do {
             let opened = try await Background.run { () throws -> Opened in
-                guard let draft = try store.read() else { throw DraftStore.StoreError.missingPhoto }
-                return Opened(draft: draft, photo: try store.photoData(), kept: store.kept(refinements: draft.refinements))
+                guard var draft = try store.read() else { throw DraftStore.StoreError.missingPhoto }
+                var kept = store.kept(refinements: draft.refinements)
+                let refinements = draft.refinements
+                if refinements.folded > 0, kept == nil {
+                    // Its edits are laid on the base its folded ones made; with that lost, the
+                    // template they all made is its base, every edit folded: only steps are lost.
+                    if let base = store.foldedBase() {
+                        kept = EditTrail.Kept(base: base, edits: [], made: [], template: base, editor: refinements.editorVersion)
+                    } else if let laid = store.laid() {
+                        Log.create.error("The draft's folded base is lost: its edits are folded into its template")
+                        draft.refinements = refinements.foldingAll()
+                        kept = EditTrail.Kept(base: laid, edits: [], made: [], template: laid, editor: refinements.editorVersion)
+                    } else {
+                        throw DraftStore.StoreError.missingBase
+                    }
+                }
+                return Opened(draft: draft, photo: try store.photoData(), kept: kept)
             }
             // A trail on disk that can't be taken up is written again once the edits are laid.
-            if opened.kept == nil { keptOnDisk = false }
+            if opened.kept?.edits != opened.draft.refinements.edits { keptOnDisk = false }
+            // What the flow resumes is what is on disk.
+            written = current
             return opened
         } catch let error as CocoaError where !Library.isDamage(error) {
             Log.create.error("The draft can't be opened now: \(String(describing: error), privacy: .public)")
@@ -186,6 +221,7 @@ final class Drafts {
         let store = store
         await Background.run { store.remove() }
         current = nil
+        written = nil
         keptOnDisk = false
     }
 

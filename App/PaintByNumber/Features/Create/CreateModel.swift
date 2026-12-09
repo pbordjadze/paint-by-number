@@ -248,6 +248,20 @@ final class CreateModel {
         return trail.kept
     }
 
+    /// The trail on screen once it has laid every edit on the base of the settings and inputs now
+    /// (as `keptTrail`), for what is saved to work out from (`TemplateRefinements.saving(trail:)`,
+    /// `Drafts.keep`): the trail itself, not what it keeps, since a page from scratch folds its
+    /// first edits into the template it kept for them.
+    var savingTrail: EditTrail? {
+        guard let trail, trail.edits == refinements.edits, trailKey == currentKey else { return nil }
+        return trail
+    }
+
+    /// The painting is drawn on a blank start (a page from scratch, or Refine's Start From ›
+    /// Blank): its base is the photo as one area, which no slider changes, so the preview offers
+    /// none (painting-company row 405).
+    var isBlankStart: Bool { isScratch || refinements.start == .blank }
+
     /// What `Drafts` keeps of this flow: nil until the photo has refinements, and while its
     /// settings are being chosen (the sliders don't hold them yet).
     var draft: CreateDraft? {
@@ -763,16 +777,42 @@ final class CreateModel {
     /// left unsaved): the unsaved edits are laid on the painting's own trail when they were made
     /// on the same generator inputs, not on a base made again from `source.jpg`, which can come
     /// out another (347 areas, then 344).
+    /// `base`: a page from scratch's folded base (`TemplateRefinements.folded`,
+    /// `ArtworkStore.File.base`), which its edits are laid on when no trail was kept; with none
+    /// to read, its painting is its base, every edit folded (`foldingAll`), and the unsaved edits
+    /// after its own still come back.
     func load(
-        artwork: Artwork, photo: Data, template: Template, refinements: TemplateRefinements, saved painting: TemplateRefinements? = nil,
-        trail: ArtworkStore.KeptTrail? = nil
+        artwork: Artwork, photo: Data, template: Template, refinements given: TemplateRefinements, saved painting: TemplateRefinements? = nil,
+        trail: ArtworkStore.KeptTrail? = nil, base folded: Template? = nil
     ) {
         changedPaintNames = SharedPainting.Nicknames(seed: artwork.nicknameSeed, version: artwork.nicknameVersion)
+        var refinements = given
+        var own = painting ?? given
+        func fits(_ base: Template) -> Bool { base.width == template.width && base.height == template.height }
+        let trail = trail.flatMap { trail in
+            trail.made.count == own.edits.count && TemplateEditor.sameRules(trail.editor, own.editorVersion) && fits(trail.base) ? trail : nil
+        }
+        let folded = folded.flatMap { fits($0) ? $0 : nil }
+        if own.folded > 0 {
+            // Unsaved edits are laid on the painting's own folded base, or not at all.
+            if refinements.generatorInputs != own.generatorInputs { refinements = own }
+            // A folded painting's base lost: the painting stands in for it, every edit of its own
+            // folded, and unsaved edits that went on from them are laid after.
+            if folded == nil, trail == nil, !own.edits.isEmpty {
+                let all = own.foldingAll()
+                if refinements.edits.starts(with: own.edits) {
+                    refinements.folded = all.folded
+                    refinements.edits = Array(refinements.edits.dropFirst(own.edits.count))
+                } else {
+                    refinements = all
+                }
+                own = all
+            }
+        }
         let blank = refinements.start == .blank
         let saved = CreateDraft(
             photoID: UUID(), title: artwork.title, defaultTitle: artwork.title, settings: artwork.settings, lines: 0.5,
             sampleName: artwork.sampleName, refinements: refinements, scratch: blank ? true : nil)
-        let own = painting ?? refinements
         // The painting's template is its base with its own edits laid: with none, it is the base;
         // with some, the base its last Done kept beside it (`ArtworkStore.KeptTrail`), so neither
         // the base nor the edits are made again.
@@ -781,9 +821,12 @@ final class CreateModel {
             kept = nil
         } else if own.edits.isEmpty {
             kept = EditTrail.Kept(base: template, edits: [], made: [], template: template, editor: own.editorVersion)
-        } else if let trail, trail.made.count == own.edits.count, TemplateEditor.sameRules(trail.editor, own.editorVersion),
-                  trail.base.width == template.width, trail.base.height == template.height {
+        } else if let trail {
             kept = EditTrail.Kept(base: trail.base, edits: own.edits, made: trail.made, template: template, editor: trail.editor)
+        } else if own.folded > 0, let folded {
+            // A page from scratch's edits laid again on the base its folded ones made: nothing
+            // makes that base from the photo.
+            kept = EditTrail.Kept(base: folded, edits: [], made: [], template: folded, editor: own.editorVersion)
         } else {
             kept = nil
         }
@@ -1155,11 +1198,20 @@ final class CreateModel {
         guard let preview, !preview.isDraft, preview.settings == settings, preview.refinements == refinements else {
             throw CreateError.renderFailed
         }
+        // A page from scratch is saved as its painting and its last edits, the ones before them
+        // folded into its base (`TemplateRefinements.saving(trail:)`): worked out off the main
+        // actor, since folding may decode a kept template.
+        let saved = await Self.saving(refinements, trail: savingTrail)
         return ArtworkDraft(
             id: paintingID, title: resolvedTitle, template: preview.template, settings: settings, settingsOrigin: settingsOrigin,
             paintingLength: decision?.preference, photo: source.preview, sampleName: source.sampleName,
-            refinements: refinements, isNamed: isNamed,
-            trail: keptTrail.flatMap { $0.template == preview.template ? $0 : nil })
+            refinements: saved.refinements, isNamed: isNamed,
+            trail: saved.trail.flatMap { $0.template == preview.template ? $0 : nil }, base: saved.base)
+    }
+
+    @concurrent
+    private static func saving(_ refinements: TemplateRefinements, trail: EditTrail?) async -> TemplateRefinements.Saved {
+        refinements.saving(trail: trail)
     }
 
     /// What the making-of show of `draft` (the painting Start saved, as `artworkID`) is made from:
@@ -1561,7 +1613,9 @@ final class CreateModel {
             change.apply(to: &next)
             guard next != refinements else { return }
             history.push(refinements)
-            take(next)
+            // A blank start's base reads no text (`generatorInputs`): nothing is made again, and
+            // the template on screen follows.
+            await settle(on: next)
         }
     }
 
@@ -1803,7 +1857,7 @@ final class CreateModel {
             let now = refinements
             let edits = placement.prior(now.edits) + [kept]
             // Refused or kept, it settles with the edits sent before it, once the template is remade.
-            if edits.count > TemplateRefinements.maximumEdits {
+            if edits.count > now.editLimit {
                 say(.full)
             } else {
                 history.take(now, step: placement.isStep)
@@ -1826,7 +1880,7 @@ final class CreateModel {
                 return
             }
         }
-        guard prior.count < TemplateRefinements.maximumEdits else {
+        guard prior.count < before.editLimit else {
             say(.full)
             handled(serial)
             return
@@ -2058,6 +2112,9 @@ final class CreateModel {
         aspect: Float, settings: GenerationSettings, recorded: GenerationSettings, isDraft: Bool, style: PreviewStyle,
         palette: [PaletteColor]?, progress: (@Sendable (Float) -> Void)?, observer: PipelineSnapshot.Observer? = nil
     ) async throws -> Shown {
+        // Edits folded into a page from scratch's base are in no base the photo makes: it is kept
+        // (`resumeKept`, `made` under `homeKey`), or the flow can't show the painting.
+        guard refinements.folded == 0 else { throw CreateError.renderFailed }
         let template: Template
         if refinements.start == .blank {
             template = try ArtworkFactory.blank(from: image, settings: settings)

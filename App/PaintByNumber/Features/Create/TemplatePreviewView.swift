@@ -865,14 +865,15 @@ struct TemplatePreviewView: View {
             if model.isDrawing {
                 // A drawing has no settings to suggest or tune: its paints come from a set.
                 palettePicker
-            } else if !model.isScratch {
-                // Nor has a page from scratch: Refine is where it is made.
+            } else if !model.isBlankStart {
+                // Nor has a page from scratch, or a picture refined on Blank: Refine is where it is
+                // made, and no setting changes its base (painting-company row 405).
                 originRow
             }
             #else
             originRow
             #endif
-            if showsSettings && !model.isDrawing && !model.isScratch {
+            if showsSettings && !model.isDrawing && !model.isBlankStart {
                 if isCompact && !isSideBySide {
                     // One slider at a time on a phone (Paul's calmer menus, October 18): the card keeps
                     // the comparison large and asks one thing at once.
@@ -972,10 +973,13 @@ struct TemplatePreviewView: View {
     /// template's summary. Lines comes first, the lines being what a large preview is for.
     private var tuningTray: some View {
         VStack(alignment: .leading, spacing: 16) {
-            settingChooser
-            slider(shownSetting)
-                // Another setting's slider, not this one's thumb sliding to its value.
-                .id(shownSetting)
+            // A blank start has no settings to tune (`CreateModel.isBlankStart`).
+            if !model.isBlankStart {
+                settingChooser
+                slider(shownSetting)
+                    // Another setting's slider, not this one's thumb sliding to its value.
+                    .id(shownSetting)
+            }
             summary
         }
         .padding(.horizontal, 22)
