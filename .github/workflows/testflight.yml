@@ -22,9 +22,8 @@ name: TestFlight
 # The nightly: the SideStore build (`UNRELEASED`, as ci.yml's `ipa` job archives it) uploaded as
 # the same app under version 99.0, a train of its own that no release takes, for the internal
 # group Team alone: no Beta App Review, never Friends & Family, never submitted (ci/testflight_testers.py
-# refuses a 99.0 build to them however it is run). Every night at 08:17 UTC (3:17 AM ET in winter; again at 10:47 UTC)
-# it uploads `main` if `main` moved since the last nightly; Run workflow with "Nightly" and
-# "Upload" ticked does the same on request, and a push to a
+# refuses a 99.0 build to them however it is run). It no longer runs by itself (Paul, Dec 28 2026: stop shipping to TestFlight; the
+# schedule is gone); Run workflow with "Nightly" and "Upload" ticked uploads one on request, and a push to a
 # `claude/testflight-dryrun*nightly*` branch is its dry run. Installing it replaces the App Store
 # or TestFlight copy on that device, with the same paintings.
 
@@ -46,12 +45,6 @@ on:
         description: 'The nightly: the SideStore build as version 99.0, for Team alone'
         type: boolean
         default: false
-  schedule:
-    # GitHub starts scheduled runs late on busy hours, hours late or not at all (Nov 22: 8 h;
-    # Nov 23: none by 13:00 UTC): an odd minute, and a second try that `bundled` skips when the
-    # first already uploaded this commit.
-    - cron: '17 8 * * *'
-    - cron: '47 10 * * *'
   push:
     branches: ['claude/testflight-dryrun*', 'main']
 
