@@ -231,6 +231,22 @@ test("live, a paid order is charged, placed by its alarm and accepted", async ()
   assert.ok(calls.some((call) => call.url === `${SANDBOX}/orders` && call.init.headers["x-api-key"] === "live_REAL"));
 });
 
+test("an order is worked only in the mode it was taken in", async () => {
+  // Taken in the sandbox, then the live keys come: it waits, and never prints live.
+  const sandboxed = world(PAID, STRIPE_ENV);
+  assert.equal((await handlePrint(await orderRequest({ order: PAID_ORDER }), sandboxed.e, sandboxed.deps)).status, 201);
+  Object.assign(sandboxed.e, LIVE_ENV);
+  await settle(sandboxed.e, sandboxed.c, 4);
+  assert.equal(sandboxed.calls.filter((call) => call.url === `${SANDBOX}/orders`).length, 0);
+  assert.notEqual(sandboxed.e.PRINT_SHEETS.get(ID).storage.data.get("state"), "accepted");
+  // Taken live, then the test keys come back: it waits, unplaced and unrefunded.
+  const live = world(PAID, LIVE_ENV);
+  assert.equal((await handlePrint(await orderRequest({ order: PAID_ORDER }), live.e, live.deps)).status, 201);
+  Object.assign(live.e, { PRODIGI_API_KEY: KEY, STRIPE_SECRET_KEY: "sk_test_SECRET" });
+  await settle(live.e, live.c, 4);
+  assert.equal(live.calls.filter((call) => call.url === `${SANDBOX}/orders` || call.url === `${STRIPE}/refunds`).length, 0);
+});
+
 test("live, an order without a payment is refused", async () => {
   const { e, calls, deps } = world(PAID, LIVE_ENV);
   assert.equal((await handlePrint(await orderRequest(), e, deps)).status, 402);

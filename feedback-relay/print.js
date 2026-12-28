@@ -438,7 +438,7 @@ async function order(request, env, deps, provider) {
   }
 
   const now = (deps.now ?? Date.now)();
-  const job = { key, code, product: body.product, recipient, reference, provider: provider.name, origin: new URL(request.url).origin, since: now, tries: 0 };
+  const job = { key, code, product: body.product, recipient, reference, provider: provider.name, live: provider.isLive?.(env) === true, origin: new URL(request.url).origin, since: now, tries: 0 };
   if (!payment) {
     // Leaving "new" is the gate: unrecorded, nothing is placed (the claim lapses, a later try takes it).
     if (!(await mark(stub, claim, { state: "queued", job, alarmIn: 0 }))) return json(202, { ok: false, pending: true });
@@ -625,6 +625,13 @@ export async function advance(env, deps, storage, standing) {
     log(`${provider.name} is neither its sandbox nor live: order ${key} waits`);
     return HOUR;
   }
+  // An order is worked only in the mode it was taken in: a test order never prints live, and a
+  // paid live one is never placed with, or refunded by, the sandbox's keys. It waits for its
+  // mode, and is given up on (above) should that not come back.
+  if ((job.live === true) !== (provider.isLive?.(env) === true)) {
+    log(`Order ${key} was taken ${job.live ? "live" : "in the sandbox"}: it waits for that mode`);
+    return HOUR;
+  }
 
   if (state === "charging") {
     if (now - job.since < CHARGE_SETTLE_MS) return job.since + CHARGE_SETTLE_MS - now;
@@ -693,6 +700,13 @@ export async function advance(env, deps, storage, standing) {
   }
 
   if (state === "queued" || state === "charged" || state === "placing") {
+    if (job.live && !charge) {
+      // Never happens (a live order is paid before it is taken), and never prints unpaid.
+      await alert(env, deps, storage, "stuck", "a live order has no payment", facts,
+        "The relay holds a live order with no payment and didn't place it. Look it up in Stripe's dashboard by its reference.");
+      await storage.put({ state: "stuck", job: stripped(job) });
+      return null;
+    }
     await storage.put({ state: "placing" });
     try {
       const sheetUrl = `${job.origin}${SHEETS}${key}/${standing.token}.pdf`;
@@ -748,7 +762,7 @@ export async function advance(env, deps, storage, standing) {
 
 /** The job without the painter's name and address, which leave the relay once it is settled. */
 function stripped(job) {
-  return { key: job.key, reference: job.reference, provider: job.provider, since: job.since };
+  return { key: job.key, reference: job.reference, provider: job.provider, live: job.live, since: job.since };
 }
 
 /** The order refused for good: the payment given back, and Paul told. */

@@ -50,6 +50,8 @@ struct PrintPreviewSheet: View {
     @State private var page = 0
     @State private var job: TemplatePrintJob?
     @State private var preparing = false
+    /// One Big Sheet's offer, priced as the preview opens (`SharedSeams` in Paint by Mosaic).
+    @State private var bigSheet = BigSheetOffer()
 
     /// `showsPainted`, `across`, `numbers` and `colorHints` open it on another view (the demo
     /// scenarios').
@@ -90,7 +92,7 @@ struct PrintPreviewSheet: View {
                 }
                 // One Big Sheet (painting-company row 380): Paint by Moonlight's, shown in the
                 // release once prints are live; nothing in Paint by Mosaic's (`SharedSeams`).
-                BigSheetSection(request: request, layout: layout)
+                BigSheetSection(request: request, layout: layout, offer: bigSheet)
             }
             .navigationTitle("Print")
             .navigationBarTitleDisplayMode(.inline)
@@ -102,6 +104,7 @@ struct PrintPreviewSheet: View {
             .safeAreaInset(edge: .bottom) { printButton }
         }
         .task(id: key) { await draw(key) }
+        .task { await bigSheet.load() }
         // Numbers off or on changes the sizes offered (no legibility floor without them): a size
         // no longer offered goes back to the smallest, so the row says what prints.
         .onChange(of: layout.numbers) {

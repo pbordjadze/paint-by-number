@@ -107,13 +107,13 @@ struct BigSheetTests {
     @Test func theReleaseOffersOnlyLivePrints() {
         let live = BigSheetQuote(product: "canvas-16x24", currency: "USD", price: "37.00", sandbox: nil)
         let test = BigSheetQuote(product: "canvas-16x24", currency: "USD", price: "37.00", sandbox: .init(cost: "26.14", cut: "10.86"))
-        #expect(BigSheetSection.offers(live))
+        #expect(BigSheetOffer.offers(live))
         #if UNRELEASED
-        #expect(BigSheetSection.offers(test))
-        #expect(BigSheetSection.offers(nil))
+        #expect(BigSheetOffer.offers(test))
+        #expect(BigSheetOffer.offers(nil))
         #else
-        #expect(!BigSheetSection.offers(test))
-        #expect(!BigSheetSection.offers(nil))
+        #expect(!BigSheetOffer.offers(test))
+        #expect(!BigSheetOffer.offers(nil))
         #endif
     }
 

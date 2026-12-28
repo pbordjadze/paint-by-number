@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Observation
 import os
 import PaintCore
 import PassKit
@@ -11,7 +12,7 @@ import UIKit
 // service, Prodigi, and mailed to the painter. The relay (`feedback-relay/print.js`, its header the
 // contract) prices the sheet and places the order, with Prodigi's sandbox (a quote with `sandbox`:
 // test orders, nothing printed or charged, and the screen says so) or live. The release offers it
-// only once the relay quotes live (`BigSheetSection.offered`), and pays only with Apple Pay; the
+// only once the relay quotes live (`BigSheetOffer.offered`), and pays only with Apple Pay; the
 // SideStore and Debug builds offer it always, with test orders where Apple Pay is missing.
 //
 // What leaves the device, and only when the painter orders: the one-page PDF of the template (its
@@ -419,28 +420,24 @@ final class BigSheetApplePay: NSObject, PKPaymentAuthorizationControllerDelegate
     }
 }
 
-/// Print's preview's way to One Big Sheet: a row under the layout's choices, which pushes the
-/// sheet with the layers chosen there.
-struct BigSheetSection: View {
-    let request: PrintPreviewRequest
-    let layout: PDFExporter.Layout
-    var service: BigSheetService = BigSheetServices.current
-
+/// The offer's price, asked for by Print's preview as it opens (`PrintPreviewSheet`'s task): the
+/// painter's country alone. Its row shows only once `offered` (below).
+@Observable
+final class BigSheetOffer {
     /// The offer's sheet: canvas, the default, at its smaller size.
-    private static let offered = BigSheetProduct.canvas16x24
-    private let country = BigSheetCountries.default(for: Locale.current.region)
-    @State private var picture: UIImage?
-    @State private var quote: BigSheetQuote?
+    static let product = BigSheetProduct.canvas16x24
+    let country = BigSheetCountries.default(for: Locale.current.region)
+    private(set) var quote: BigSheetQuote?
+    @ObservationIgnored var service: BigSheetService = BigSheetServices.current
 
-    init(request: PrintPreviewRequest, layout: PDFExporter.Layout) {
-        self.request = request
-        self.layout = layout
+    func load() async {
+        quote = try? await service.quote(Self.product, BigSheetPlace(country: country))
     }
 
     /// Whether Print's preview offers the sheet: in the release only once the relay quotes live
     /// prints (no `sandbox`), so the App Store's build never sells a test print; SideStore and
     /// Debug builds always, test orders and all.
-    private var offered: Bool { Self.offers(quote) }
+    var offered: Bool { Self.offers(quote) }
 
     static func offers(_ quote: BigSheetQuote?) -> Bool {
         #if UNRELEASED
@@ -449,54 +446,60 @@ struct BigSheetSection: View {
         quote.map { $0.sandbox == nil } ?? false
         #endif
     }
+}
+
+/// Print's preview's way to One Big Sheet: a row under the layout's choices, which pushes the
+/// sheet with the layers chosen there.
+struct BigSheetSection: View {
+    let request: PrintPreviewRequest
+    let layout: PDFExporter.Layout
+    let offer: BigSheetOffer
+
+    @State private var picture: UIImage?
+
+    private var quote: BigSheetQuote? { offer.quote }
+    private var country: String { offer.country }
 
     var body: some View {
-        Section {
-            if offered { link }
-        } footer: {
-            // The quote is asked for here, a view that always shows (the row may not, above):
-            // the painter's country alone, once Print's preview opens.
-            Color.clear
-                .frame(height: 0)
-                .accessibilityHidden(true)
-                .task { quote = try? await service.quote(Self.offered, BigSheetPlace(country: country)) }
+        if offer.offered {
+            Section { link }
         }
     }
 
     private var link: some View {
-            NavigationLink {
-                BigSheetView(request: request, layout: layout)
-            } label: {
-                HStack(spacing: 14) {
-                    thumbnail
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("One Big Sheet")
-                        Group {
-                            if let quote {
-                                let price = quote.money(quote.price)
-                                Text(String(localized: "bigSheet.offer", defaultValue: "Printed whole on canvas, \(price) delivered",
-                                            comment: "Print's preview, under One Big Sheet: the template printed on one canvas and mailed; the argument is the price with shipping, like $37.00"))
-                            } else {
-                                Text("Printed full size and mailed to you")
-                            }
-                            if let season = BigSheetSeason.cutoff(country: country, on: .now) {
-                                BigSheetSeason.text(season)
-                            }
+        NavigationLink {
+            BigSheetView(request: request, layout: layout)
+        } label: {
+            HStack(spacing: 14) {
+                thumbnail
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("One Big Sheet")
+                    Group {
+                        if let quote {
+                            let price = quote.money(quote.price)
+                            Text(String(localized: "bigSheet.offer", defaultValue: "Printed whole on canvas, \(price) delivered",
+                                        comment: "Print's preview, under One Big Sheet: the template printed on one canvas and mailed; the argument is the price with shipping, like $37.00"))
+                        } else {
+                            Text("Printed full size and mailed to you")
                         }
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        if let season = BigSheetSeason.cutoff(country: country, on: .now) {
+                            BigSheetSeason.text(season)
+                        }
                     }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
                 }
-                .accessibilityElement(children: .combine)
             }
-            .accessibilityIdentifier("print-big-sheet")
-            .task(id: sheetLayout) { await draw() }
+            .accessibilityElement(children: .combine)
+        }
+        .accessibilityIdentifier("print-big-sheet")
+        .task(id: sheetLayout) { await draw() }
     }
 
     /// The canvas as it will print, turned the picture's way, small and white whatever the
     /// screen's appearance.
     private var thumbnail: some View {
-        let size = Self.offered.inches
+        let size = BigSheetOffer.product.inches
         let short = 56 * min(size.width, size.height) / max(size.width, size.height)
         let wide = request.template.width > request.template.height
         return ZStack {
@@ -518,7 +521,7 @@ struct BigSheetSection: View {
     }
 
     private func draw() async {
-        let data = await BigSheetView.sheetPDF(request, layout: sheetLayout, product: Self.offered)
+        let data = await BigSheetView.sheetPDF(request, layout: sheetLayout, product: BigSheetOffer.product)
         let image = await Self.render(data)
         guard !Task.isCancelled else { return }
         picture = image.map { UIImage(cgImage: $0) }
@@ -827,7 +830,7 @@ struct BigSheetView: View {
                 .clipShape(.capsule)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)
-                .disabled(placing || quote?.product != product.rawValue)
+                .disabled(placing || quote?.product != product.rawValue || refusesTest)
                 .accessibilityIdentifier("big-sheet-apple-pay")
         } else {
             #if UNRELEASED
@@ -847,6 +850,16 @@ struct BigSheetView: View {
 
     /// Whether the order is a test: the relay quoted its sandbox.
     private var isTest: Bool { quote?.sandbox != nil }
+
+    /// The release sells no test print: should the relay go back to its sandbox while the screen
+    /// shows, nothing can be ordered.
+    private var refusesTest: Bool {
+        #if UNRELEASED
+        false
+        #else
+        isTest
+        #endif
+    }
 
     #if UNRELEASED
     private var testOrderButton: some View {

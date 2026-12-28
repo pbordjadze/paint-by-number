@@ -20,11 +20,13 @@ name: Feedback relay
 #                          set, the Worker's secret too
 #
 # Live keys wait for Paul (painting-company row 380). They are secrets of the environment
-# print-live (Settings > Environments > print-live), not of the repository, and that environment
-# must have Paul as a required reviewer. A run deploys them only when started by hand from main
-# with `live` ticked: the deploy then runs in print-live (its secrets over the repository's) and
-# waits for his approval; without the reviewer rule the run stops before deploying. A push to
-# main deploys the repository's test keys, and stops the same way if one of those is live.
+# print-live (Settings > Environments > print-live), not of the repository; that environment must
+# have Paul as a required reviewer and deploy from main alone (Deployment branches). The
+# repository variable PRINTS_LIVE set to `on` is the switch: from then every run, a push to main
+# too, deploys in print-live (its secrets over the repository's) and waits for his approval, so no
+# later deploy quietly puts the test keys back; a run from another branch stops. The deploy stops
+# too unless both print keys it would set are live. Without the variable, runs deploy the
+# repository's test keys, and stop the same way if one of those is live.
 # This repository is public, so its logs are too: nothing below prints a secret, and the steps
 # that hold one run without `set -x`.
 #
@@ -35,11 +37,6 @@ name: Feedback relay
 
 on:
   workflow_dispatch:
-    inputs:
-      live:
-        description: "Deploy print-live's live keys (needs Paul's approval; main only)"
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths: ['feedback-relay/**']
@@ -70,24 +67,27 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          ASKED_LIVE: ${{ github.event_name == 'workflow_dispatch' && inputs.live }}
+          PRINTS_LIVE: ${{ vars.PRINTS_LIVE }}
           REF: ${{ github.ref }}
         run: |
           set -euo pipefail
           live=no
-          if [[ $ASKED_LIVE == true ]]; then
-            [[ $REF == refs/heads/main ]] || { echo "::error::Live keys deploy only from main."; exit 1; }
-            live=yes
-          fi
+          [[ $PRINTS_LIVE == on ]] && live=yes
           [[ $STRIPE_SECRET_KEY == sk_live_* || $STRIPE_SECRET_KEY == rk_live_* ]] && live=yes
           [[ $PRODIGI_API_KEY == live_* ]] && live=yes
           if [[ $live == no ]]; then
             echo "environment=relay" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          rules=$(curl --silent --fail --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
-            "https://api.github.com/repos/$REPO/environments/print-live" | jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length') ||
+          [[ $REF == refs/heads/main ]] || { echo "::error::Live print keys deploy only from main."; exit 1; }
+          environment=$(curl --silent --fail --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/$REPO/environments/print-live") ||
             { echo "::error::A print service key is live, and the environment print-live could not be read (missing, or no access)."; exit 1; }
+          rules=$(jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' <<<"$environment")
+          if [[ $(jq '.deployment_branch_policy != null' <<<"$environment") != true ]]; then
+            echo "::error::A print service key is live: the environment print-live must deploy from main alone (Deployment branches)."
+            exit 1
+          fi
           if [[ ${rules:-0} -lt 1 ]]; then
             echo "::error::A print service key is live: the environment print-live needs Paul as a required reviewer before the relay deploys."
             exit 1
@@ -179,9 +179,15 @@ jobs:
           PRODIGI_API_KEY: ${{ secrets.PRODIGI_API_KEY }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PRINTS_LIVE: ${{ vars.PRINTS_LIVE }}
         working-directory: feedback-relay
         run: |
           set -euo pipefail
+          if [[ $PRINTS_LIVE == on ]]; then
+            # Live is both keys live, or the relay takes nothing (print.js, ready): say so here.
+            [[ $PRODIGI_API_KEY == live_* ]] || { echo "::error::PRINTS_LIVE is on, but print-live's PRODIGI_API_KEY is not a live_ key."; exit 1; }
+            [[ $STRIPE_SECRET_KEY == sk_live_* || $STRIPE_SECRET_KEY == rk_live_* ]] || { echo "::error::PRINTS_LIVE is on, but print-live's STRIPE_SECRET_KEY is not a live key."; exit 1; }
+          fi
           for name in PRODIGI_API_KEY STRIPE_SECRET_KEY ANTHROPIC_API_KEY; do
             if [[ -z ${!name} ]]; then
               echo "The secret $name is not set."
