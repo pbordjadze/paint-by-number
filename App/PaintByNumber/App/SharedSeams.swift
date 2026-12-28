@@ -55,12 +55,3 @@ nonisolated enum EraSeam {
     static let feedbackUntitled = "Untitled painting"
 }
 
-#if !UNRELEASED
-/// Print's preview's One Big Sheet (painting-company row 380): SideStore and Debug builds alone
-/// (`BigSheet.swift`), so nothing in the release.
-struct BigSheetSection: View {
-    init(request: PrintPreviewRequest, layout: PDFExporter.Layout) {}
-
-    var body: some View { EmptyView() }
-}
-#endif

@@ -3,7 +3,8 @@
   "files": {
     "App/Config/AppStore.entitlements": {
       "com.apple.security.application-groups": ["group.com.pbordjadze.paintbynumber"],
-      "com.apple.developer.group-session": true
+      "com.apple.developer.group-session": true,
+      "com.apple.developer.in-app-payments": ["merchant.com.paulbordjadze.paintbymoonlight"]
     },
     "App/Config/Outside.entitlements": {
       "com.apple.security.application-groups": ["group.com.pbordjadze.paintbynumber"]

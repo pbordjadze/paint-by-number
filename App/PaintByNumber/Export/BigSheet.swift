@@ -1,4 +1,3 @@
-#if UNRELEASED
 import CoreGraphics
 import Foundation
 import os
@@ -7,11 +6,13 @@ import PassKit
 import SwiftUI
 import UIKit
 
-// One Big Sheet (painting-company row 380; SideStore and Debug builds): Print's preview offers the
+// One Big Sheet (painting-company row 380, the release from 1.7): Print's preview offers the
 // template printed whole on one poster-sized sheet of canvas or watercolor paper by a print
-// service, Prodigi, and mailed to the painter. The relay (`feedback-relay/print.js`, its header the contract) prices
-// the sheet and places the order; for now it talks to Prodigi's sandbox alone, which prints and
-// charges nothing, so every order here is a test order and the screen says so.
+// service, Prodigi, and mailed to the painter. The relay (`feedback-relay/print.js`, its header the
+// contract) prices the sheet and places the order, with Prodigi's sandbox (a quote with `sandbox`:
+// test orders, nothing printed or charged, and the screen says so) or live. The release offers it
+// only once the relay quotes live (`BigSheetSection.offered`), and pays only with Apple Pay; the
+// SideStore and Debug builds offer it always, with test orders where Apple Pay is missing.
 //
 // What leaves the device, and only when the painter orders: the one-page PDF of the template (its
 // lines, numbers, hints and key as the Layers menu chose them, never the photo) and the address,
@@ -297,7 +298,7 @@ nonisolated struct BigSheetPayment: Sendable, Equatable {
 @MainActor
 final class BigSheetApplePay: NSObject, PKPaymentAuthorizationControllerDelegate {
     /// The merchant id registered for the app (Certificates, Identifiers & Profiles › Merchant IDs),
-    /// with Stripe's certificate, and in the nightly's entitlements (`Config/Nightly.entitlements`).
+    /// with Stripe's certificate, and in the app's entitlements (`Config/AppStore.entitlements`).
     /// Without Apple Pay set up on the device One Big Sheet places test orders unpaid, to
     /// `BigSheetRecipient.testOrder`.
     static let merchant: String? = "merchant.com.paulbordjadze.paintbymoonlight"
@@ -436,8 +437,33 @@ struct BigSheetSection: View {
         self.layout = layout
     }
 
+    /// Whether Print's preview offers the sheet: in the release only once the relay quotes live
+    /// prints (no `sandbox`), so the App Store's build never sells a test print; SideStore and
+    /// Debug builds always, test orders and all.
+    private var offered: Bool { Self.offers(quote) }
+
+    static func offers(_ quote: BigSheetQuote?) -> Bool {
+        #if UNRELEASED
+        true
+        #else
+        quote.map { $0.sandbox == nil } ?? false
+        #endif
+    }
+
     var body: some View {
         Section {
+            if offered { link }
+        } footer: {
+            // The quote is asked for here, a view that always shows (the row may not, above):
+            // the painter's country alone, once Print's preview opens.
+            Color.clear
+                .frame(height: 0)
+                .accessibilityHidden(true)
+                .task { quote = try? await service.quote(Self.offered, BigSheetPlace(country: country)) }
+        }
+    }
+
+    private var link: some View {
             NavigationLink {
                 BigSheetView(request: request, layout: layout)
             } label: {
@@ -464,9 +490,7 @@ struct BigSheetSection: View {
                 .accessibilityElement(children: .combine)
             }
             .accessibilityIdentifier("print-big-sheet")
-        }
-        .task(id: sheetLayout) { await draw() }
-        .task { quote = try? await service.quote(Self.offered, BigSheetPlace(country: country)) }
+            .task(id: sheetLayout) { await draw() }
     }
 
     /// The canvas as it will print, turned the picture's way, small and white whatever the
@@ -806,10 +830,25 @@ struct BigSheetView: View {
                 .disabled(placing || quote?.product != product.rawValue)
                 .accessibilityIdentifier("big-sheet-apple-pay")
         } else {
+            #if UNRELEASED
             testOrderButton
+            #else
+            // The release takes no test order: Apple Pay is the way to pay (its set-up first).
+            PayWithApplePayButton(.setUp) { PKPassLibrary().openPaymentSetup() }
+                .payWithApplePayButtonStyle(.automatic)
+                .frame(height: 50)
+                .clipShape(.capsule)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
+                .accessibilityIdentifier("big-sheet-apple-pay-setup")
+            #endif
         }
     }
 
+    /// Whether the order is a test: the relay quoted its sandbox.
+    private var isTest: Bool { quote?.sandbox != nil }
+
+    #if UNRELEASED
     private var testOrderButton: some View {
         Button(action: placeOrder) {
             Label("Place Test Order", systemImage: "shippingbox")
@@ -825,6 +864,7 @@ struct BigSheetView: View {
         .disabled(placing || quote?.product != product.rawValue)
         .accessibilityIdentifier("big-sheet-order")
     }
+    #endif
 
     private func confirmation(_ order: String) -> some View {
         Section {
@@ -850,12 +890,25 @@ struct BigSheetView: View {
                         .foregroundStyle(Theme.signature)
                         .accessibilityHidden(true)
                 }
-                Text("Test Order Placed")
-                    .font(.display(.title2, weight: .semibold))
-                Text(String(localized: "bigSheet.placed", defaultValue: "Order \(order). A test order prints nothing; a real one would ship within a week.",
-                            comment: "One Big Sheet once a test order is placed; the argument is the print service's order number"))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+                Group {
+                    if isTest {
+                        Text("Test Order Placed")
+                    } else {
+                        Text("Order Placed")
+                    }
+                }
+                .font(.display(.title2, weight: .semibold))
+                Group {
+                    if isTest {
+                        Text(String(localized: "bigSheet.placed", defaultValue: "Order \(order). A test order prints nothing; a real one would ship within a week.",
+                                    comment: "One Big Sheet once a test order is placed; the argument is the print service's order number"))
+                    } else {
+                        Text(String(localized: "bigSheet.placedPaid", defaultValue: "Order \(order). It is printed for you and ships within a week; the receipt is on its way to your email.",
+                                    comment: "One Big Sheet once a paid order is placed; the argument is the order number, which the receipt email shows too"))
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 24)
@@ -864,6 +917,7 @@ struct BigSheetView: View {
         }
     }
 
+    #if UNRELEASED
     private func placeOrder() {
         guard !placing else { return }
         placing = true
@@ -879,6 +933,7 @@ struct BigSheetView: View {
             }
         }
     }
+    #endif
 
     /// The sheet sent to the relay under the order's key, once a key: the order that follows
     /// carries only where it goes and the payment, so Apple Pay's sheet waits on the charge alone.
@@ -1016,4 +1071,3 @@ struct BigSheetView: View {
         PrintPages.images(of: data, longSide: longSide).first
     }
 }
-#endif

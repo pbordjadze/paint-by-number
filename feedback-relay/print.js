@@ -1,4 +1,4 @@
-// One Big Sheet (SideStore and Debug builds; painting-company row 380): the relay sends a template
+// One Big Sheet (painting-company row 380): the relay sends a template
 // the painter chose to print to Prodigi's print API, which prints it as one full-size sheet and
 // mails it. worker.js routes /v1/print/ here; tested by `node --test feedback-relay/print.test.js`.
 //
@@ -60,12 +60,14 @@
 // Cloudflare location apart), 500 misconfigured, 502 Prodigi or Stripe refused, 503 live printing
 // or charging, which this relay doesn't do (below).
 //
-// Only the sandbox. PRODIGI_API must be Prodigi's v5 API (https://api.prodigi.com/v5) and its key the
-// sandbox dashboard's (https://sandbox-beta-dashboard.pwinty.com), sent as `sandbox_<key>`, which
-// prints nothing and charges nothing, and STRIPE_SECRET_KEY, when set, Stripe's test mode
-// (sk_test_, or a restricted rk_test_ key with Tokens, PaymentIntents and Refunds write), so no
-// real card is charged for a print that never comes. Going live is Paul's word,
-// with both keys live and payment required: a live print service never takes an unpaid order.
+// Sandbox or live (`ready`). PRODIGI_API must be Prodigi's v5 API (https://api.prodigi.com/v5).
+// Sandbox: its key the sandbox dashboard's (https://sandbox-beta-dashboard.pwinty.com), sent as
+// `sandbox_<key>`, which prints nothing and charges nothing, and STRIPE_SECRET_KEY, when set,
+// Stripe's test mode (sk_test_, or a restricted rk_test_ key with Tokens, PaymentIntents and
+// Refunds write), so no real card is charged for a print that never comes. Live is Paul's word:
+// both keys live (Prodigi's live_, Stripe's sk_live_ or rk_live_), deployed only through the
+// print-live environment's approval (feedback-relay.yml); a live printer never takes an unpaid
+// order, and one with a test Stripe key takes nothing. A live quote carries no "sandbox".
 //
 // Privacy: the photo never comes here, only the printed sheet (lines traced from it, numbers, the
 // key) and the address it goes to. The sheet lives in its own Durable Object (PrintSheet,
@@ -75,8 +77,8 @@
 // until Prodigi has accepted the order (or two days, when it is given up on). Issues name no one.
 //
 // The print service is one object (`prodigi` below; PRINT_PROVIDER names another), so it can be
-// replaced without touching the rest. Secrets PRODIGI_API_KEY (Prodigi's sandbox dashboard › API; never a live_ key) and, optional,
-// STRIPE_SECRET_KEY (Stripe's dashboard › Developers › API keys; the test key) and
+// replaced without touching the rest. Secrets PRODIGI_API_KEY (Prodigi's dashboard › API: the sandbox's, or live_ when live) and, optional,
+// STRIPE_SECRET_KEY (Stripe's dashboard › Developers › API keys: test, or live when live) and
 // ANTHROPIC_API_KEY (the check). Variables PRODIGI_API, MARKUP and, optional, CHECK_MODEL,
 // CHECK_DAILY_LIMIT and STRIPE_TAX ("inclusive": Stripe Tax records the tax in each price,
 // `recordTax`; the restricted key then needs Tax Calculations and Transactions write too)
@@ -88,8 +90,8 @@ const PREFIX = "/v1/print/";
 const QUOTES = "/v1/print/quotes";
 const ORDERS = "/v1/print/orders";
 const SHEETS = "/v1/print/sheets/";
-// Prodigi's v5 API takes one URL for its sandbox and live; the key's prefix picks which, and
-// this relay only ever sends a sandbox one (`prodigiKey`).
+// Prodigi's v5 API takes one URL for its sandbox and live; the key's prefix picks which
+// (`prodigiKey`).
 const SANDBOX = "https://api.prodigi.com/v5";
 const STRIPE = "https://api.stripe.com/v1";
 const MAX_QUOTE = 1024;
@@ -155,7 +157,11 @@ export const prodigi = {
 
   configured: (env) => Boolean(env.PRODIGI_API_KEY && env.PRODIGI_API),
 
-  isSandbox: (env) => env.PRODIGI_API === SANDBOX && prodigiKey(env) !== null,
+  isSandbox: (env) => env.PRODIGI_API === SANDBOX && prodigiKey(env)?.startsWith("sandbox_") === true,
+
+  // Live: Prodigi's live key and Stripe's live key together, and nothing else (`ready`).
+  isLive: (env) => env.PRODIGI_API === SANDBOX && prodigiKey(env)?.startsWith("live_") === true &&
+    /^(sk|rk)_live_/.test(String(env.STRIPE_SECRET_KEY ?? "")),
 
   async cost(env, deps, code, place) {
     // A quote wants a whole address: the city, state and postal code where the painter's Apple Pay
@@ -223,6 +229,15 @@ export const prodigi = {
 
 const PROVIDERS = { prodigi };
 
+/**
+ * Whether the relay takes prints: from the service's sandbox (test orders, nothing printed), or
+ * live with both keys live (Paul's word, given by the print-live environment's approval of the
+ * deploy that carries them). A live printer with a test Stripe key, or none, takes nothing.
+ */
+function ready(provider, env) {
+  return provider.isSandbox(env) || (provider.isLive?.(env) ?? false);
+}
+
 function providerOf(env) {
   return PROVIDERS[env.PRINT_PROVIDER ?? "prodigi"] ?? null;
 }
@@ -254,8 +269,8 @@ export async function handlePrint(request, env, deps = {}) {
     log("The print service, its secrets or PRINT_SHEETS are missing");
     return bare(500);
   }
-  if (!provider.isSandbox(env)) {
-    log(`${provider.name} is not its sandbox: live printing waits for Paul's word`);
+  if (!ready(provider, env)) {
+    log(`${provider.name} is neither its sandbox nor live with a live Stripe key: no print is taken`);
     return bare(503);
   }
   if (!(await allowed(env.PRINT_LIMITER, request.headers.get("cf-connecting-ip") ?? "unknown"))) return bare(429);
@@ -290,9 +305,10 @@ async function quote(request, env, deps, provider) {
     log("Quoting failed", error);
     return bare(502);
   }
+  // A live quote says nothing of the cost: the app takes a quote without "sandbox" as live.
   return json(200, {
     product: body.product, currency: priced.currency, price: money(priced.price),
-    sandbox: { cost: money(priced.cost), cut: money(priced.price - priced.cost), ...(priced.from ? { from: priced.from } : {}) },
+    ...(provider.isSandbox(env) ? { sandbox: { cost: money(priced.cost), cut: money(priced.price - priced.cost), ...(priced.from ? { from: priced.from } : {}) } } : {}),
   });
 }
 
@@ -605,8 +621,8 @@ export async function advance(env, deps, storage, standing) {
     await storage.put({ state: "stuck", job: stripped(job) });
     return null;
   }
-  if (!provider.isSandbox(env)) {
-    log(`${provider.name} is not its sandbox: order ${key} waits for live printing`);
+  if (!ready(provider, env)) {
+    log(`${provider.name} is neither its sandbox nor live: order ${key} waits`);
     return HOUR;
   }
 
@@ -1465,13 +1481,13 @@ async function prodigiCall(env, deps, method, path, body, headers = {}) {
 }
 
 /**
- * The key as Prodigi's v5 sandbox takes it: the sandbox dashboard's key, `sandbox_` before it (the
- * secret may hold it with or without). Null for a live key, which this relay never sends.
+ * The key as Prodigi's v5 API takes it: a live dashboard's `live_` key as it is, or the sandbox
+ * dashboard's with `sandbox_` before it (the secret may hold it with or without). Null for none.
  */
 function prodigiKey(env) {
   const key = String(env.PRODIGI_API_KEY ?? "").trim();
-  if (!key || key.startsWith("live_")) return null;
-  return key.startsWith("sandbox_") ? key : `sandbox_${key}`;
+  if (!key) return null;
+  return key.startsWith("live_") || key.startsWith("sandbox_") ? key : `sandbox_${key}`;
 }
 
 /** A postcode of each country the app sends to, for a quote's stand-in address. */

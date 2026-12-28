@@ -27,19 +27,31 @@ struct PrivacyManifestTests {
 
     /// What Send uploads (`FeedbackUploader`): the painter's notes (customer support), the app,
     /// device and system and the painting's settings (other diagnostic data), the painting with its
-    /// marks and the photo if switched on (photos or videos). Nothing is linked to a person, none
-    /// is used for tracking, and each is for the app's function; PRIVACY.md says the same.
-    @Test func manifestDeclaresExactlyTheDataFeedbackSends() throws {
+    /// marks and the photo if switched on (photos or videos), none of it linked to a person. And
+    /// what One Big Sheet's order sends (`BigSheetService`): the printed sheet (photos or videos)
+    /// and, linked to the buyer for delivery, the name, email address and postal address Apple Pay
+    /// gives, and the order (purchase history). None is used for tracking, and each is for the
+    /// app's function; PRIVACY.md says the same.
+    @Test func manifestDeclaresExactlyTheDataFeedbackAndPrintsSend() throws {
         let manifest = try Self.manifest()
         let entries = try #require(manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         let types = entries.compactMap { $0["NSPrivacyCollectedDataType"] as? String }
         #expect(types.sorted() == [
             "NSPrivacyCollectedDataTypeCustomerSupport",
+            "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeName",
             "NSPrivacyCollectedDataTypeOtherDiagnosticData",
             "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypePhysicalAddress",
+            "NSPrivacyCollectedDataTypePurchaseHistory",
         ])
+        let linked: Set = [
+            "NSPrivacyCollectedDataTypeEmailAddress", "NSPrivacyCollectedDataTypeName",
+            "NSPrivacyCollectedDataTypePhysicalAddress", "NSPrivacyCollectedDataTypePurchaseHistory",
+        ]
         for entry in entries {
-            #expect(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool == false)
+            let type = entry["NSPrivacyCollectedDataType"] as? String ?? ""
+            #expect(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool == linked.contains(type))
             #expect(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool == false)
             #expect(entry["NSPrivacyCollectedDataTypePurposes"] as? [String] == ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
         }

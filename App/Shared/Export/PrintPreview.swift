@@ -88,8 +88,8 @@ struct PrintPreviewSheet: View {
                     sizePicker
                     layersMenu
                 }
-                // One Big Sheet (painting-company row 380): Paint by Moonlight's SideStore and
-                // Debug builds; nothing in Paint by Mosaic's (`SharedSeams`).
+                // One Big Sheet (painting-company row 380): Paint by Moonlight's, shown in the
+                // release once prints are live; nothing in Paint by Mosaic's (`SharedSeams`).
                 BigSheetSection(request: request, layout: layout)
             }
             .navigationTitle("Print")

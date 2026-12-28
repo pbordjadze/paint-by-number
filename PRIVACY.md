@@ -1,26 +1,29 @@
 # Paint by Moonlight: Privacy Policy
 
-*Last updated November 22, 2026*
+*Last updated December 28, 2026*
 
 Paint by Moonlight turns your photos into paint-by-numbers paintings on your iPhone or iPad. It
-has no accounts, no ads, no analytics and no tracking. The only thing it can send to us is
-feedback about a painting, and only when you tap Send. This page explains what that means in
-practice.
+has no accounts, no ads, no analytics and no tracking. The only things it can send to us are
+feedback about a painting, when you tap Send, and a print you order. This page explains what that
+means in practice.
 
 ## What the app collects
 
-Nothing, unless you choose to send feedback. There are no accounts, no ads, no analytics, no
+Nothing, unless you choose to send feedback or order a print. There are no accounts, no ads, no analytics, no
 tracking and no third-party SDKs. The app never sends your photos, your paintings or anything
 about you or your device to us or to anyone else, except what you share yourself through the share
-sheet or Paint Together, and when you tap Send in Give Feedback: then the feedback you reviewed is
-uploaded to the developers (see Sharing and feedback below).
+sheet or Paint Together, when you tap Send in Give Feedback: then the feedback you reviewed is
+uploaded to the developers (see Sharing and feedback below), and when you order a print with One
+Big Sheet (see One Big Sheet below).
 
-That feedback is the only data the app collects. It is not linked to you (there is no account to
+Feedback is not linked to you (there is no account to
 link it to), it is not used for tracking, and it is used only to fix problems in the app. The
 app's privacy manifest declares no tracking and this collected data, for the app's own functions:
 your notes (customer support), the app version, device model and system version with the
 painting's settings and the app's log of saves (other diagnostic data), and your painting with your marks, plus your
-original photo only if you switch it on (photos).
+original photo only if you switch it on (photos). A print you order is the one thing linked to you:
+its name, email address and postal address (contact info) and the order (purchases), used only to
+print and deliver it.
 
 ## Your photos and paintings
 
@@ -88,6 +91,41 @@ the picture instead).
   the report some other way (for example Mail, Messages or AirDrop), or cancel, which keeps what
   you wrote.
 
+## One Big Sheet (prints)
+
+**One Big Sheet** prints your painting's template as one large sheet, on canvas or watercolor
+paper, and posts it to you. It is the only part of the app that sends things about you, and only
+when you order.
+
+- **What is sent, and when.** When you tap to order, the sheet is uploaded: the line drawing
+  with its numbers, the way Print makes it. The app traced that drawing from your photo; your
+  photo itself is never uploaded. When you pay with Apple Pay, Apple gives the app the name,
+  email address and postal address you choose on the Apple Pay sheet, and a payment token. Your
+  card number never reaches us.
+- **Who receives it.** The order goes through our relay on Cloudflare to companies that act for
+  us under their own terms: **Stripe**, which takes the payment, **Prodigi**, which prints the
+  sheet and posts it to you, and **Anthropic**, which sees the sheet alone (below). Prodigi
+  receives the sheet, your name, email address and postal address. Stripe receives the payment
+  token, the amount, and your name, email address and postal address (for its receipt and
+  shipping record).
+- **A check before printing.** When the sheet is uploaded, the relay shows it to Anthropic's
+  Claude, which looks for pictures we can't print (someone else's characters, logos or artwork,
+  or unlawful content). Anthropic receives the sheet only (no name, address or photo), under its
+  commercial terms. The result is seen only by us, and you're told only if a picture can't be
+  printed.
+- **Prices.** To show a price, the app sends your country when you open Print, and once you pick
+  an address on the Apple Pay sheet, its city, state and postcode, so the delivery cost is right.
+  Nothing else.
+- **How long it's kept.** The sheet is kept on the relay for 14 days, then deleted. Your address
+  is kept on the relay only until Prodigi accepts the order (at most two days), and deleted then.
+  Stripe and Prodigi keep their records of the order as the law requires them to (receipts, tax,
+  delivery).
+- **Problems with an order.** If an order can't be placed, the relay refunds it and tells the
+  developers in a private note that names the order and the amount, never your name or address.
+- **Not linked to an account.** The app has no accounts. Writing to
+  [support@paulbordjadze.com](mailto:support@paulbordjadze.com) with the order's number (on your
+  receipt) is how to ask about, or delete, an order.
+
 ## Paint Together
 
 **Paint Together** lets you paint a picture with someone on a FaceTime call or in a Messages
@@ -117,13 +155,15 @@ TestFlight.
 ## Children
 
 The app has no accounts and asks for no personal details from anyone, including children. The
-only thing it can send is the feedback described above, and only when its user taps Send.
+only things it can send are the feedback described above, when its user taps Send, and a print
+ordered with Apple Pay.
 
 ## Who we are and your rights
 
 Paint by Moonlight is made by Paul Bordjadze, who is responsible for this policy and for the
-feedback the app sends. Wherever you live, you can ask us what we hold about you (at most a
-feedback report you sent) and have it deleted, by writing to the address below. If you live in
+feedback and orders the app sends. Wherever you live, you can ask us what we hold about you (a
+feedback report you sent, or a print you ordered) and have it deleted, as far as the law lets us
+delete a sale's records, by writing to the address below. If you live in
 the European Union or the United Kingdom, you can also complain to your data protection
 authority.
 
@@ -133,5 +173,5 @@ If this policy changes, the new version will be posted on this page with a new d
 
 ## Contact
 
-Questions about privacy, or a request to delete a report: email
+Questions about privacy, or a request to delete a report or an order: email
 [support@paulbordjadze.com](mailto:support@paulbordjadze.com).

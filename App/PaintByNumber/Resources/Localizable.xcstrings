@@ -64159,6 +64159,72 @@
         }
       }
     },
+    "Order Placed" : {
+      "comment" : "One Big Sheet once a paid order has gone through: the confirmation's title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestellung aufgegeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedido hecho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande passée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordine effettuato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注文しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주문했어요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestelling geplaatst"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedido feito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下单"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下單"
+          }
+        }
+      }
+    },
     "Test Order Placed" : {
       "comment" : "One Big Sheet once a test order has gone through: the confirmation's title",
       "extractionState" : "manual",
@@ -64695,6 +64761,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "訂單 %@。測試訂單不會印出任何東西；真正的訂單會在一週內出貨。"
+          }
+        }
+      }
+    },
+    "bigSheet.placedPaid" : {
+      "comment" : "One Big Sheet once a paid order is placed; the argument is the order number, which the receipt email shows too",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestellung %@. Sie wird für dich gedruckt und innerhalb einer Woche verschickt; die Quittung ist per E-Mail unterwegs."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order %@. It is printed for you and ships within a week; the receipt is on its way to your email."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedido %@. Se imprime para ti y se envía en menos de una semana; el recibo va de camino a tu correo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande %@. Elle est imprimée pour vous et expédiée sous une semaine ; le reçu arrive dans vos e-mails."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordine %@. Viene stampato per te e spedito entro una settimana; la ricevuta sta arrivando alla tua email."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注文番号 %@。あなたのために印刷し、1週間以内に発送します。領収書はメールでお届けします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주문 %@. 당신을 위해 인쇄해 일주일 안에 발송해요. 영수증은 이메일로 보내 드려요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestelling %@. Hij wordt voor je gedrukt en binnen een week verstuurd; de bon komt naar je e-mail."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedido %@. Ele é impresso para você e enviado em até uma semana; o recibo está a caminho do seu e-mail."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订单 %@。我们会为你印制，并在一周内寄出；收据将发送到你的邮箱。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂單 %@。我們會為你印製，並在一週內寄出；收據將寄到你的電子郵件。"
           }
         }
       }

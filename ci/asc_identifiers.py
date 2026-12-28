@@ -10,8 +10,8 @@ bundle id and turns on a missing capability; a second run changes nothing. The A
 rest, which is done once in the developer website (Certificates, Identifiers & Profiles): the
 group `group.com.pbordjadze.paintbynumber` registered and chosen for all three identifiers, and
 the app's Group Activities (Paint Together's SharePlay) turned on, and its Apple Pay Payment
-Processing with the merchant id `merchant.com.paulbordjadze.paintbymoonlight` (the nightly's One
-Big Sheet, App/Config/Nightly.entitlements). Uses ci/testflight_testers.py's client.
+Processing with the merchant id `merchant.com.paulbordjadze.paintbymoonlight` (One Big Sheet,
+App/Config/AppStore.entitlements). Uses ci/testflight_testers.py's client.
 """
 
 import os

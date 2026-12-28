@@ -1,4 +1,3 @@
-#if UNRELEASED
 import CoreGraphics
 import Foundation
 import PaintCore
@@ -105,6 +104,19 @@ struct BigSheetTests {
     }
 
     /// An order's key is what the relay keeps it under: 32 hex digits, new for each order.
+    @Test func theReleaseOffersOnlyLivePrints() {
+        let live = BigSheetQuote(product: "canvas-16x24", currency: "USD", price: "37.00", sandbox: nil)
+        let test = BigSheetQuote(product: "canvas-16x24", currency: "USD", price: "37.00", sandbox: .init(cost: "26.14", cut: "10.86"))
+        #expect(BigSheetSection.offers(live))
+        #if UNRELEASED
+        #expect(BigSheetSection.offers(test))
+        #expect(BigSheetSection.offers(nil))
+        #else
+        #expect(!BigSheetSection.offers(test))
+        #expect(!BigSheetSection.offers(nil))
+        #endif
+    }
+
     @Test func anOrdersKeyIsThirtyTwoHexDigits() {
         let key = BigSheetService.newKey()
         #expect(key.count == 32)
@@ -176,4 +188,3 @@ struct BigSheetTests {
         #expect(BigSheetService.endpoint("/v1/print/quotes").absoluteString == "https://moonlight-feedback.paul-bordjadze.workers.dev/v1/print/quotes")
     }
 }
-#endif

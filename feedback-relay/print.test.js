@@ -199,15 +199,42 @@ test("the price rounds up to a whole unit, and a bad markup falls back to 40%", 
   assert.equal(priceFor(10, "0"), 10);
 });
 
-// MARK: Only the sandbox
+// MARK: Sandbox or live
 
-test("the relay never talks to Prodigi's live API: it would print at Paul's cost", async () => {
+test("a live printer takes nothing without a live Stripe key: it would print at Paul's cost", async () => {
   const { calls, fetcher } = prodigi({ "/quotes/order": QUOTE, "/orders": PLACED });
-  for (const live of [env({ PRODIGI_API: "https://api.prodigi.com/v4.0" }), env({ PRODIGI_API_KEY: "live_REAL" })]) {
+  for (const live of [env({ PRODIGI_API: "https://api.prodigi.com/v4.0" }), env({ PRODIGI_API_KEY: "live_REAL" }),
+    env({ PRODIGI_API_KEY: "live_REAL", STRIPE_SECRET_KEY: "sk_test_SECRET" }),
+    env({ PRODIGI_API: "https://api.prodigi.com/v4.0", PRODIGI_API_KEY: "live_REAL", STRIPE_SECRET_KEY: "sk_live_REAL" })]) {
     assert.equal((await handlePrint(quoteRequest({ product: "canvas-16x24", country: "US" }), live, { fetch: fetcher })).status, 503);
     assert.equal((await handlePrint(await orderRequest(), live, { fetch: fetcher })).status, 503);
   }
   assert.equal(calls.length, 0);
+});
+
+const LIVE_ENV = { PRODIGI_API_KEY: "live_REAL", STRIPE_SECRET_KEY: "rk_live_REAL" };
+
+test("live, with both keys live, a quote carries no sandbox and the live key goes as it is", async () => {
+  const { calls, fetcher } = prodigi({ "/quotes/order": QUOTE });
+  const answer = await handlePrint(quoteRequest({ product: "canvas-16x24", country: "US" }), env(LIVE_ENV), { fetch: fetcher });
+  assert.equal(answer.status, 200);
+  assert.deepEqual(await answer.json(), { product: "canvas-16x24", currency: "USD", price: "33.00" });
+  assert.equal(calls[0].init.headers["x-api-key"], "live_REAL");
+});
+
+test("live, a paid order is charged, placed by its alarm and accepted", async () => {
+  const { e, c, calls, deps } = world(PAID, LIVE_ENV);
+  const answer = await handlePrint(await orderRequest({ order: PAID_ORDER }), e, deps);
+  assert.equal(answer.status, 201);
+  assert.deepEqual(await answer.json(), { ok: true, order: `sheet-${ID.slice(0, 12)}`, sandbox: false, paid: true });
+  assert.equal(await settle(e, c), "accepted");
+  assert.ok(calls.some((call) => call.url === `${SANDBOX}/orders` && call.init.headers["x-api-key"] === "live_REAL"));
+});
+
+test("live, an order without a payment is refused", async () => {
+  const { e, calls, deps } = world(PAID, LIVE_ENV);
+  assert.equal((await handlePrint(await orderRequest(), e, deps)).status, 402);
+  assert.equal(calls.filter((call) => call.url === `${SANDBOX}/orders`).length, 0);
 });
 
 test("a sandbox key already prefixed is sent as it is", async () => {

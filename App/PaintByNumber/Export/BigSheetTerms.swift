@@ -1,4 +1,3 @@
-#if UNRELEASED
 import Foundation
 import SwiftUI
 
@@ -111,4 +110,3 @@ struct BigSheetTermsView: View {
         }
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if UNRELEASED
 import Foundation
 import Testing
 @testable import PaintByNumber
@@ -19,4 +18,3 @@ struct BigSheetTermsTests {
         #expect(blocks == [.heading("Head"), .bullet("one two"), .paragraph("A paragraph on two lines.")])
     }
 }
-#endif
