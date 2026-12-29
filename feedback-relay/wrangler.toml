@@ -62,6 +62,16 @@ namespace_id = "3144"
   limit = 10
   period = 60
 
+# The app's anonymous usage counts (counts.js): 10 a minute an address, a flood brake only, since
+# the app sends each event once a device.
+[[ratelimits]]
+name = "COUNT_LIMITER"
+namespace_id = "3145"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
 # Each night's ballot counts in a Durable Object of its own (votes.js, Ballot), on SQLite storage,
 # which the free plan offers.
 [[durable_objects.bindings]]
@@ -82,8 +92,18 @@ class_name = "PrintSheet"
 tag = "v2"
 new_sqlite_classes = ["PrintSheet"]
 
+# Each day's usage counts in a Durable Object of its own (counts.js, Tally).
+[[durable_objects.bindings]]
+name = "TALLIES"
+class_name = "Tally"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Tally"]
+
 # Once a day, 7:17 AM ET in winter: One Big Sheet's payments in Stripe checked against the orders
-# the print service accepted (print.js, reconcilePrints); a payment with no print is an issue.
+# the print service accepted (print.js, reconcilePrints); a payment with no print is an issue. And
+# the usage counts of the last finished days written to the feedback repository (counts.js).
 [triggers]
 crons = ["17 12 * * *"]
 

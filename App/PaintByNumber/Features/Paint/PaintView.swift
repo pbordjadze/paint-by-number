@@ -260,7 +260,12 @@ struct PaintView: View {
         .onChange(of: peek.isShown) { _, shown in
             if shown { PaintTips.used(.benchShowPhoto) }
         }
+        // A gallery painting's first area and finish count once on the device (`UsageCounts`).
+        .onChange(of: session.isStarted) { was, started in
+            if started, !was, asksForRating, !isWarmup { UsageCounts.forLaunch.count(.firstPaintingStarted) }
+        }
         .onChange(of: session.isComplete) { was, complete in
+            if complete, !was, asksForRating, !isWarmup { UsageCounts.forLaunch.count(.firstPaintingFinished) }
             if complete, !was, asksForRating, !countedFinish {
                 countedFinish = true
                 if RatingPrompt.forLaunch?.paintingFinished() == true { ratingMoment += 1 }

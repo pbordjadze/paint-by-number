@@ -92,7 +92,7 @@
       "Five paintings are free, and a free one comes back each day, up to five. A one-time purchase unlocks unlimited paintings and the drawing tools. No subscription.",
       "",
       "PRIVATE BY DESIGN",
-      "Every painting is made right on your iPhone or iPad, and your photos stay there unless you choose to share them. No account, no ads, no tracking, and it works offline. Nothing is uploaded except feedback you review and choose to send.",
+      "Every painting is made right on your iPhone or iPad, and your photos stay there unless you choose to share them. No account, no ads, no tracking, and it works offline.",
       "",
       "Built for VoiceOver, Dynamic Type and Reduce Motion, with keyboard shortcuts on iPad."
     ],
@@ -105,7 +105,7 @@
       "",
       "To try it: tap + (New Painting) and pick Tonight's Picture or a picture in The Library: the painting forms and opens by itself (tens of seconds on iPhone the first time). Paint by tapping areas whose number matches the paint selected in the palette. To draw on it, tap the pencil button (Edit) beside Undo (on a narrow iPhone, in the More menu); Blank Page on the New Painting screen starts a drawing of your own. Both come with the purchase. The first launch also prepares two starter paintings in the gallery, which can take a minute.",
       "",
-      "Everything runs on the device, including the on-device models that draw the lines. The app makes network requests of its own only when someone taps Send in Give Feedback (the More menu on a painting), which uploads the report they reviewed to the developers, and for the Museum (new in 1.7): opening it downloads the catalog of works from the app's GitHub repository, and its pictures come from the museums' own image servers. Nothing about the user is sent.",
+      "Everything runs on the device, including the on-device models that draw the lines. The app makes network requests of its own only when someone taps Send in Give Feedback (the More menu on a painting), which uploads the report they reviewed to the developers, and for the Museum (new in 1.7): opening it downloads the catalog of works from the app's GitHub repository, and its pictures come from the museums' own image servers. Nothing about the user is sent. From 1.7 the app also posts a few anonymous usage counts to the feedback relay (a step's name, such as first-painting-finished, with no identifier, device or content), declared in App Privacy as product interaction, not linked, for analytics.",
       "",
       "New in 1.7: the Museum. Tap + (New Painting), then Museum under Your Own: public-domain paintings, prints, stained glass and manuscripts from The Art Institute of Chicago, The Cleveland Museum of Art, the National Gallery of Art and The Metropolitan Museum of Art, each released by its museum as public domain (CC0, open access). Browse by movement or search, open a work for its wall label, and tap Paint This to make it a painting like any picture. Works whose titles or subjects mention nudity are left out of the catalog. Also in 1.7: Edit (the drawing tools) keeps unsaved changes, lines stay as drawn, and undo stays quick at thousands of edits.",
       "",
@@ -205,7 +205,7 @@
         "Fünf Bilder sind kostenlos, und jeden Tag kommt ein kostenloses zurück, bis zu fünf. Ein einmaliger Kauf schaltet unbegrenzt viele Bilder und die Zeichenwerkzeuge frei. Kein Abo.",
         "",
         "PRIVAT VON GRUND AUF",
-        "Jedes Bild entsteht direkt auf deinem iPhone oder iPad, und deine Fotos bleiben dort, außer du teilst sie. Kein Account, keine Werbung, kein Tracking, und es funktioniert offline. Hochgeladen wird nur Feedback, das du ansiehst und selbst sendest.",
+        "Jedes Bild entsteht direkt auf deinem iPhone oder iPad, und deine Fotos bleiben dort, außer du teilst sie. Kein Account, keine Werbung, kein Tracking, und es funktioniert offline.",
         "",
         "Gemacht für VoiceOver, dynamische Schrift und „Bewegung reduzieren“, mit Tastaturkurzbefehlen auf dem iPad."
       ]
@@ -316,7 +316,7 @@
         "Cinq tableaux sont gratuits, et un tableau gratuit revient chaque jour, jusqu’à cinq. Un achat unique débloque des tableaux illimités et les outils de dessin. Pas d’abonnement.",
         "",
         "CONFIDENTIEL PAR NATURE",
-        "Chaque tableau est créé directement sur votre iPhone ou votre iPad, et vos photos y restent, sauf si vous choisissez de les partager. Pas de compte, pas de publicité, pas de suivi, et tout fonctionne hors ligne. Rien n’est envoyé, sauf les commentaires que vous relisez et choisissez d’envoyer.",
+        "Chaque tableau est créé directement sur votre iPhone ou votre iPad, et vos photos y restent, sauf si vous choisissez de les partager. Pas de compte, pas de publicité, pas de suivi, et tout fonctionne hors ligne.",
         "",
         "Conçu pour VoiceOver, Taille du texte et Réduire les animations, avec des raccourcis clavier sur iPad."
       ]
@@ -373,7 +373,7 @@
         "Cinque quadri sono gratuiti, e ogni giorno ne torna uno, fino a cinque. Un acquisto unico sblocca quadri illimitati e gli strumenti di disegno. Nessun abbonamento.",
         "",
         "PRIVATO PER SCELTA",
-        "Ogni quadro nasce direttamente sul tuo iPhone o iPad, e le tue foto restano lì a meno che tu non scelga di condividerle. Nessun account, nessuna pubblicità, nessun tracciamento, e funziona offline. Non viene caricato nulla, tranne il feedback che rivedi e scegli di inviare.",
+        "Ogni quadro nasce direttamente sul tuo iPhone o iPad, e le tue foto restano lì a meno che tu non scelga di condividerle. Nessun account, nessuna pubblicità, nessun tracciamento, e funziona offline.",
         "",
         "Pensata per VoiceOver, Testo dinamico e Riduci movimento, con abbreviazioni da tastiera su iPad."
       ]
@@ -427,7 +427,7 @@
         "5枚まで無料で塗れて、無料の絵は1日に1枚ずつ、5枚まで戻ってきます。一度の購入で、絵を無制限に作れるようになり、描画ツールも使えます。サブスクリプションはありません。",
         "",
         "プライバシーを大切に",
-        "すべての絵はiPhoneやiPadの中で作られ、写真は共有しないかぎりデバイスに残ります。アカウントも広告もトラッキングもなく、オフラインでも使えます。送信されるのは、内容を確認して送ると決めたフィードバックだけです。",
+        "すべての絵はiPhoneやiPadの中で作られ、写真は共有しないかぎりデバイスに残ります。アカウントも広告もトラッキングもなく、オフラインでも使えます。",
         "",
         "VoiceOver、Dynamic Type、視差効果を減らすに対応。iPadではキーボードショートカットも使えます。"
       ]
@@ -481,7 +481,7 @@
         "그림 다섯 개는 무료이고, 하루에 하나씩 다시 생겨 최대 다섯 개까지 모여요. 한 번 구입하면 무제한 그림과 그리기 도구가 열려요. 구독은 없어요.",
         "",
         "처음부터 프라이버시를 생각했어요",
-        "모든 그림은 iPhone이나 iPad에서 바로 만들어지고, 사진은 직접 공유하지 않는 한 기기에만 머물러요. 계정도, 광고도, 추적도 없고 오프라인에서도 작동해요. 직접 확인하고 보내기로 한 피드백 말고는 아무것도 업로드되지 않아요.",
+        "모든 그림은 iPhone이나 iPad에서 바로 만들어지고, 사진은 직접 공유하지 않는 한 기기에만 머물러요. 계정도, 광고도, 추적도 없고 오프라인에서도 작동해요.",
         "",
         "VoiceOver, 동적 유형, 동작 줄이기를 지원하고, iPad에서는 키보드 단축키도 쓸 수 있어요."
       ]
@@ -535,7 +535,7 @@
         "Vijf schilderijen zijn gratis, en elke dag komt er een gratis schilderij terug, tot vijf. Met één eenmalige aankoop ontgrendel je onbeperkt schilderen en het tekengereedschap. Geen abonnement.",
         "",
         "PRIVÉ VAN OPZET",
-        "Elk schilderij wordt gemaakt op je iPhone of iPad, en je foto’s blijven daar, tenzij je ervoor kiest ze te delen. Geen account, geen advertenties, geen tracking, en het werkt offline. Er wordt niets geüpload behalve feedback die je zelf bekijkt en besluit te sturen.",
+        "Elk schilderij wordt gemaakt op je iPhone of iPad, en je foto’s blijven daar, tenzij je ervoor kiest ze te delen. Geen account, geen advertenties, geen tracking, en het werkt offline.",
         "",
         "Gemaakt voor VoiceOver, Dynamische tekst en Verminder beweging, met toetscombinaties op de iPad."
       ]
@@ -589,7 +589,7 @@
         "Cinco pinturas são gratuitas, e uma volta a cada dia, até cinco. Uma compra única libera pinturas ilimitadas e as ferramentas de desenho. Sem assinatura.",
         "",
         "PRIVADO DE VERDADE",
-        "Cada pintura é feita no seu iPhone ou iPad, e as suas fotos ficam lá, a menos que você escolha compartilhá-las. Sem conta, sem anúncios, sem rastreamento, e funciona offline. Nada é enviado, a não ser o feedback que você revisa e escolhe enviar.",
+        "Cada pintura é feita no seu iPhone ou iPad, e as suas fotos ficam lá, a menos que você escolha compartilhá-las. Sem conta, sem anúncios, sem rastreamento, e funciona offline.",
         "",
         "Feito para VoiceOver, Texto Dinâmico e Reduzir Movimento, com atalhos de teclado no iPad."
       ]
@@ -643,7 +643,7 @@
         "五幅画作免费，每天恢复一次，最多五次。一次性购买即可解锁无限画作和绘图工具。没有订阅。",
         "",
         "从设计上保护隐私",
-        "每幅画作都直接在你的 iPhone 或 iPad 上生成，除非你选择分享，你的照片都会留在那里。没有账户、没有广告、没有跟踪，离线也能用。除了你看过并选择发送的反馈，什么都不会上传。",
+        "每幅画作都直接在你的 iPhone 或 iPad 上生成，除非你选择分享，你的照片都会留在那里。没有账户、没有广告、没有跟踪，离线也能用。",
         "",
         "支持旁白、动态字体和减弱动态效果，iPad 上还有键盘快捷键。"
       ]
@@ -697,7 +697,7 @@
         "前五幅畫作免費，之後每天會補回一幅免費畫作，最多五幅。一次購買即可解鎖無限畫作和繪圖工具。沒有訂閱制。",
         "",
         "從設計上保護隱私",
-        "每幅畫作都直接在你的 iPhone 或 iPad 上製作，除非你選擇分享，否則照片都會留在裝置上。沒有帳號、沒有廣告、沒有追蹤，離線也能使用。除了你檢查過並選擇傳送的意見回饋，不會上傳任何東西。",
+        "每幅畫作都直接在你的 iPhone 或 iPad 上製作，除非你選擇分享，否則照片都會留在裝置上。沒有帳號、沒有廣告、沒有追蹤，離線也能使用。",
         "",
         "支援 VoiceOver、動態字體和減少動態效果，iPad 上也有鍵盤快速鍵。"
       ]

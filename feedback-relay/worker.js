@@ -11,7 +11,8 @@
 //
 // It also counts the painters' votes for a coming night's picture (POST /v1/votes, GET
 // /v1/ballots/<date>): votes.js, whose header is that part's manual. And it sends One Big Sheet's
-// templates to the print service (/v1/print/): print.js, whose header is that part's manual.
+// templates to the print service (/v1/print/): print.js, whose header is that part's manual. And it
+// keeps the app's anonymous usage counts (POST /v1/counts): counts.js, whose header is its manual.
 //
 // It commits the three files to refs/heads/main of the repository named by the variable
 // FEEDBACK_REPO, in one commit made with the Git Data API (blobs, tree, commit, ref), under
@@ -44,9 +45,11 @@
 
 import { Buffer } from "node:buffer";
 
+import { handleCounts, routesCounts, writeCounts } from "./counts.js";
 import { handlePrint, reconcilePrints, routesPrint } from "./print.js";
 import { handleVotes, routesVotes } from "./votes.js";
 
+export { Tally } from "./counts.js";
 export { PrintSheet } from "./print.js";
 export { Ballot } from "./votes.js";
 
@@ -70,9 +73,11 @@ export default {
     }
   },
 
-  // Once a day (wrangler.toml's cron): One Big Sheet's payments checked against its orders.
+  // Once a day (wrangler.toml's cron): One Big Sheet's payments checked against its orders, and
+  // the usage counts of the days before written to the feedback repository.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(reconcilePrints(env));
+    ctx.waitUntil(writeCounts(env));
   },
 };
 
@@ -83,6 +88,7 @@ export async function handle(request, env, deps = {}) {
   const url = new URL(request.url);
   if (routesVotes(url.pathname)) return handleVotes(request, env, deps);
   if (routesPrint(url.pathname)) return handlePrint(request, env, deps);
+  if (routesCounts(url.pathname)) return handleCounts(request, env);
   if (url.pathname !== PATH) return reject(404);
   if (request.method !== "POST") return reject(405, { allow: "POST" });
   if (!configured(env)) {

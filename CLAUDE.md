@@ -218,7 +218,8 @@ before planning app work).
   sends it for review (`ci/store_product_page.py`), from the same branch's `product-pages/<page>/`.
 - `feedback-relay/`: the Cloudflare Worker behind Give Feedback's Send (`worker.js`'s header is its
   contract and manual; `worker.test.js` runs with `node --test feedback-relay/worker.test.js`, in
-  CI's `core` job too). It files each report in the developers' private GitHub repository. Its
+  CI's `core` job too). It files each report in the developers' private GitHub repository, and
+  writes the app's anonymous usage counts there each day as `counts/<date>.json` (`counts.js`). Its
   deploy workflow needs the secrets `CLOUDFLARE_API_TOKEN` and `FEEDBACK_GITHUB_TOKEN` and writes
   the Worker's URL to its run summary, which `FeedbackUploader.endpoint` must match.
 - `docs/`: notes the code cites: `auto-tuning.md` (and `auto-corpus.md`), `coloring-book.md`,
@@ -523,8 +524,11 @@ Saved paintings must open in every later build. The format history is documented
 - Ship hygiene: `Resources/PrivacyInfo.xcprivacy` is the privacy manifest (no tracking; the one
   thing the app sends off the device is the feedback a painter chooses to send, declared as
   collected data not linked to them and used only for App Functionality: customer support, other
-  diagnostic data, photos or videos; `AboutTests` pins the list and `PRIVACY.md` says the same, so
-  a change to what Send uploads changes all three; required-reason APIs: UserDefaults `CA92.1`, file
+  diagnostic data, photos or videos; and from 1.7 the anonymous
+  usage counts, `UsageCounts`, a step's name alone, product interaction for Analytics, not linked,
+  sent by the App Store's build only; `AboutTests` pins the list and `PRIVACY.md` says the same, so
+  a change to what the app uploads changes all three, and the App Privacy answers in App Store
+  Connect, set by hand; required-reason APIs: UserDefaults `CA92.1`, file
   timestamps `C617.1` for purging the app's own export folders and finding a thumbnail older than its painting's progress). Using another required-reason API (file timestamps, disk space, boot time via
   `systemUptime`/`mach_absolute_time`, active keyboards) means adding its category and reason code
   there; `AboutTests` fails when the sources of the app or of `Sources/PaintCore` (not `pbn`) and

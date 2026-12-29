@@ -100,6 +100,7 @@ struct UnlockSheet: View {
         .presentationBackground(Theme.surface)
         .besideTheFold()
         .task { await loadPrice() }
+        .onAppear { UsageCounts.forLaunch.count(.paywallSeen) }
         // Bought here, restored, or approved while the sheet was up (Ask to Buy).
         .onChange(of: paintings.isUnlocked) { _, unlocked in
             if unlocked { dismiss() }

@@ -51,9 +51,10 @@ people: Paul, and the people he invites.
 
 ## Privacy
 
-Photos are turned into templates entirely on the device. The app has no accounts, no analytics
-and no tracking, and its only network code is Give Feedback's Send, so your photos and paintings
-stay on your iPhone or iPad unless you share them or send feedback. Its privacy manifest
+Photos are turned into templates entirely on the device. The app has no accounts, no tracking
+and no third-party analytics; besides Give Feedback's Send and the Museum's downloads, it sends
+only a few anonymous usage counts (a step's name, nothing else: `UsageCounts`), so your photos
+and paintings stay on your iPhone or iPad unless you share them or send feedback. Its privacy manifest
 (`App/PaintByNumber/Resources/PrivacyInfo.xcprivacy`) declares no tracking and, as collected data
 not linked to you, the feedback you choose to send; the only required-reason APIs it uses
 are `UserDefaults`, for its own settings, and file timestamps, to clean up its own temporary
