@@ -30,9 +30,10 @@ struct PrivacyManifestTests {
     /// marks and the photo if switched on (photos or videos), none of it linked to a person. And
     /// what One Big Sheet's order sends (`BigSheetService`): the printed sheet (photos or videos)
     /// and, linked to the buyer for delivery, the name, email address and postal address Apple Pay
-    /// gives, and the order (purchase history). None is used for tracking, and each is for the
-    /// app's function; PRIVACY.md says the same.
-    @Test func manifestDeclaresExactlyTheDataFeedbackAndPrintsSend() throws {
+    /// gives, and the order (purchase history). And the anonymous usage counts (`UsageCounts`):
+    /// a step's name (product interaction), not linked, for analytics. None is used for tracking,
+    /// and each but the counts is for the app's function; PRIVACY.md says the same.
+    @Test func manifestDeclaresExactlyTheDataFeedbackPrintsAndCountsSend() throws {
         let manifest = try Self.manifest()
         let entries = try #require(manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         let types = entries.compactMap { $0["NSPrivacyCollectedDataType"] as? String }
@@ -43,6 +44,7 @@ struct PrivacyManifestTests {
             "NSPrivacyCollectedDataTypeOtherDiagnosticData",
             "NSPrivacyCollectedDataTypePhotosorVideos",
             "NSPrivacyCollectedDataTypePhysicalAddress",
+            "NSPrivacyCollectedDataTypeProductInteraction",
             "NSPrivacyCollectedDataTypePurchaseHistory",
         ])
         let linked: Set = [
@@ -53,7 +55,9 @@ struct PrivacyManifestTests {
             let type = entry["NSPrivacyCollectedDataType"] as? String ?? ""
             #expect(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool == linked.contains(type))
             #expect(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool == false)
-            #expect(entry["NSPrivacyCollectedDataTypePurposes"] as? [String] == ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
+            let purpose = type == "NSPrivacyCollectedDataTypeProductInteraction"
+                ? "NSPrivacyCollectedDataTypePurposeAnalytics" : "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            #expect(entry["NSPrivacyCollectedDataTypePurposes"] as? [String] == [purpose])
         }
     }
 

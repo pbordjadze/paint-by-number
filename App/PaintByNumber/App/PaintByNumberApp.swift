@@ -21,6 +21,7 @@ struct PaintByNumberApp: App {
         EdgeDetector.ModelPool.emptiesWhenMemoryIsNeeded()
         PaintTips.configure()
         Theme.styleNavigationTitles()
+        UsageCounts.forLaunch.count(.firstLaunch)
     }
 
     var body: some Scene {

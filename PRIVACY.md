@@ -1,27 +1,30 @@
 # Paint by Moonlight: Privacy Policy
 
-*Last updated December 28, 2026*
+*Last updated December 29, 2026*
 
 Paint by Moonlight turns your photos into paint-by-numbers paintings on your iPhone or iPad. It
-has no accounts, no ads, no analytics and no tracking. The only things it can send to us are
-feedback about a painting, when you tap Send, and a print you order. This page explains what that
-means in practice.
+has no accounts, no ads, no tracking and no third-party analytics. It sends us feedback about a
+painting when you tap Send, a print you order, and a few anonymous counts of steps in the app
+(such as a first painting finished), which say nothing about who you are. This page explains
+what that means in practice.
 
 ## What the app collects
 
-Nothing, unless you choose to send feedback or order a print. There are no accounts, no ads, no analytics, no
-tracking and no third-party SDKs. The app never sends your photos, your paintings or anything
-about you or your device to us or to anyone else, except what you share yourself through the share
-sheet or Paint Together, when you tap Send in Give Feedback: then the feedback you reviewed is
-uploaded to the developers (see Sharing and feedback below), and when you order a print with One
-Big Sheet (see One Big Sheet below).
+Only anonymous usage counts, unless you choose to send feedback or order a print. There are no
+accounts, no ads, no tracking and no third-party SDKs. The app never sends your photos, your
+paintings or anything about you or your device to us or to anyone else, except what you share
+yourself through the share sheet or Paint Together, when you tap Send in Give Feedback: then the
+feedback you reviewed is uploaded to the developers (see Sharing and feedback below), and when you
+order a print with One Big Sheet (see One Big Sheet below). The usage counts carry the name of a
+step and nothing else (see Usage counts below).
 
 Feedback is not linked to you (there is no account to
 link it to), it is not used for tracking, and it is used only to fix problems in the app. The
 app's privacy manifest declares no tracking and this collected data, for the app's own functions:
 your notes (customer support), the app version, device model and system version with the
 painting's settings and the app's log of saves (other diagnostic data), and your painting with your marks, plus your
-original photo only if you switch it on (photos). A print you order is the one thing linked to you:
+original photo only if you switch it on (photos). The usage counts are declared as product
+interaction, not linked to you and used for analytics. A print you order is the one thing linked to you:
 its name, email address and postal address (contact info) and the order (purchases), used only to
 print and deliver it.
 
@@ -48,11 +51,12 @@ unlocks Edit, the drawing tools. You buy it from Apple through
 the App Store, under Apple's terms: Apple handles the payment and your Apple Account, and we never
 receive your name, email address or payment details (Apple's sales reports to developers count
 purchases without saying who made them). The app checks on your device whether you have bought
-it, and counts your free paintings on your device. Nothing about it is sent to us.
+it, and counts your free paintings on your device. Nothing about it is sent to us, but for the
+anonymous count of the first time its screen is shown (see Usage counts below).
 
 ## Sharing and feedback
 
-Nothing leaves your device unless you send or share it yourself. When you share a painting, print
+Nothing about your paintings leaves your device unless you send or share it yourself. When you share a painting, print
 it, export a time-lapse or send a template, you choose where it goes with Apple's share sheet.
 
 **Send Template** makes a file of a painting for someone else to paint: its blank template (with
@@ -90,6 +94,26 @@ the picture instead).
 - **Your choice.** Nothing is sent unless you tap Send. If sending fails you can try again, share
   the report some other way (for example Mail, Messages or AirDrop), or cancel, which keeps what
   you wrote.
+
+## Usage counts
+
+To learn where people stop on the way to painting, the app counts a few steps anonymously: the
+first time it is opened, the first painting started, the first painting finished, the first time
+the Unlimited Paintings screen or One Big Sheet's page is shown, and each print bought. Each step
+except a print bought is counted once on a device.
+
+- **What is sent.** The step's name, such as `first-painting-finished`, and nothing else: no
+  identifier, no device, app version or settings, no photo, painting or title, and nothing about
+  you. It goes to our relay on Cloudflare, which adds one to that day's count for the step.
+- **What we see.** One number per step per day, such as "3 paintings finished first on December
+  29". We can't tell whose steps they were, or which steps were one person's.
+- **Your connection.** As with any request over the internet, it reaches Cloudflare from your IP
+  address. The relay uses it only to limit how quickly one connection can send, and doesn't keep
+  it.
+- **How long it's kept.** The daily numbers are kept in the developers' private repository on
+  GitHub for as long as they are useful to us.
+- **Not tracking.** The counts are never combined with other data, shared for advertising or
+  used to identify anyone.
 
 ## One Big Sheet (prints)
 
