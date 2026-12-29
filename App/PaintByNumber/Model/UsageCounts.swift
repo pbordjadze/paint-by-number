@@ -1,4 +1,5 @@
 import Foundation
+import StoreKit
 
 /// Anonymous usage counts (painting-company row 400): how many painters reach each step on the
 /// way to painting and paying, so the developers can see where people stop. Each event is a bare
@@ -9,8 +10,9 @@ import Foundation
 /// A count lost on the way costs nothing but itself, and is not sent again.
 ///
 /// Only the App Store's build sends: Debug (demos, tests, CI) and the SideStore build
-/// (`UNRELEASED`) keep the record on the device and send nothing, so the counts are the store's
-/// painters alone. PRIVACY.md, the privacy manifest (other usage data, not linked) and `AboutTests`
+/// (`UNRELEASED`) keep the record on the device and send nothing, and a Release build sends only
+/// where StoreKit says the app came from the App Store itself (`AppTransaction`'s environment is
+/// production: not TestFlight, not Xcode), so the counts are the store's painters alone. PRIVACY.md, the privacy manifest (other usage data, not linked) and `AboutTests`
 /// say the same.
 struct UsageCounts {
     nonisolated enum Event: String, CaseIterable, Sendable {
@@ -26,8 +28,8 @@ struct UsageCounts {
     }
 
     static let sentKey = "usageCounts.sent"
-    /// The relay's counts (`FeedbackUploader.endpoint`'s Worker).
-    nonisolated static let endpoint = URL(string: "https://moonlight-feedback.paul-bordjadze.workers.dev/v1/counts")!
+    /// The relay's counts, beside `FeedbackUploader.endpoint` (the one place its address is written).
+    nonisolated static let endpoint = FeedbackUploader.endpoint.deletingLastPathComponent().appending(path: "counts")
 
     let defaults: UserDefaults
     /// Posts one event; the launch's posts to the relay.
@@ -69,6 +71,9 @@ struct UsageCounts {
 
     nonisolated private static func post(_ event: Event) {
         Task.detached(priority: .utility) {
+            guard case .verified(let transaction)? = try? await AppTransaction.shared,
+                  transaction.environment == .production
+            else { return }
             do {
                 let (_, response) = try await FeedbackUploader.session.data(for: request(for: event))
                 Log.library.info("Usage count \(event.rawValue, privacy: .public): HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")

@@ -96,7 +96,9 @@ the picture instead).
 
 To learn where people stop on the way to painting, the app counts a few steps anonymously: the
 first time it is opened, the first painting started, the first painting finished and the first
-time the Unlimited Paintings screen is shown. Each is counted once on a device.
+time the Unlimited Paintings screen is shown. Each is counted once on a device (a device updated
+from an earlier version counts as opened for the first time once, too). Only the App Store's
+version counts; test builds don't.
 
 - **What is sent.** The step's name, such as `first-painting-finished`, and nothing else: no
   identifier, no device, app version or settings, no photo, painting or title, and nothing about
