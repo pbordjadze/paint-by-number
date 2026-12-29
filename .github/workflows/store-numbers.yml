@@ -1,0 +1,60 @@
+name: Store numbers
+
+# Copies Apple's App Store analytics (store views, downloads, purchases and proceeds, sessions)
+# into the private feedback repository's `numbers/` on `main`, with a summary per week
+# (ci/store_numbers.py, its docstring the manual; painting-company row 388). Every Monday, and on
+# request: Actions › Store numbers › Run workflow. The first run asks Apple to start making the
+# reports. Nothing of the numbers reaches this public repository's logs: only file counts.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 13 * * 1'
+
+concurrency:
+  group: store-numbers
+
+permissions:
+  contents: read
+
+jobs:
+  numbers:
+    name: Fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: pbordjadze/paint-feedback
+          ref: main
+          token: ${{ secrets.FEEDBACK_GITHUB_TOKEN }}
+          path: feedback
+      - name: Python
+        id: python
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet cryptography
+      - name: Fetch
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: '"$RUNNER_TEMP/venv/bin/python" ci/store_numbers.py feedback/numbers'
+      - name: Commit
+        # What was saved goes in even when another report failed (the Fetch step is red then).
+        if: always() && steps.python.outcome == 'success'
+        working-directory: feedback
+        run: |
+          git config user.name "Store numbers"
+          git config user.email actions@users.noreply.github.com
+          [ -d numbers ] || { echo "nothing yet"; exit 0; }
+          git add numbers
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit --quiet -m "Store numbers $(TZ=America/New_York date '+%Y-%m-%d %H:%M ET')"
+          for attempt in 1 2 3 4; do
+            git push --quiet origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+            git pull --rebase --quiet origin main
+          done
+          exit 1
