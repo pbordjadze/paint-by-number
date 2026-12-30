@@ -36,7 +36,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from testflight_testers import APIError, Client, find_app, private_key  # noqa: E402
 
-CATEGORIES = ["APP_STORE_ENGAGEMENT", "APP_STORE_COMMERCE", "APP_USAGE"]
+CATEGORIES = ["APP_STORE_ENGAGEMENT", "COMMERCE", "APP_USAGE"]
 GRANULARITIES = ["DAILY", "WEEKLY", "MONTHLY"]
 # The columns a week's summary groups by, the first a report has; and the ones it sums.
 DIMENSIONS = ["Event", "Download Type", "Purchase Type", "Source Type", "Page Type"]
