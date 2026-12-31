@@ -36,6 +36,8 @@
 //       first N edits, timed, each template checked byte for byte (Trail.swift's header).
 //   editor-bench probe <template.pbnt> <edits.json> [every]
 //       what a kept template costs: decoded, encoded, the time to encode and decode it.
+//   editor-bench sizes <template.pbnt>
+//       what a template holds, array by array, in memory (what a trail's kept templates cost).
 //   editor-bench state <template.pbnt> <edits.json> <N> <out.pbnt>
 //       the template the list's first N edits make (laid as `EditTrail` lays them), written out:
 //       a run's state partway, to start another run on (a profile of one edit at N lines).
@@ -148,6 +150,23 @@ if args[1] == "probe" {
         let mapMB = Double(t.regionMap.storage.count * 4) / 1e6
         print("\(i + 1),\(format(mapMB)),\(format(Double(raw(t)) / 1e6)),\(enc.count / 1000),\(format(encMs)),\(format(decMs)),\(dec == t),\(fresh / 1000)")
     }
+    exit(0)
+}
+
+if args[1] == "sizes" {
+    // `editor-bench sizes <template.pbnt>`: what a template holds, array by array, in bytes as
+    // laid in memory (what a trail's kept templates cost), beside its encoding.
+    guard args.count == 3 else { fail("editor-bench sizes <template.pbnt>") }
+    let t = try Template(encoded: try Data(contentsOf: URL(fileURLWithPath: args[2])))
+    func mb<T>(_ a: [T]) -> String { String(format: "%.2f MB (%d)", Double(a.count * MemoryLayout<T>.stride) / 1e6, a.count) }
+    print("palette \(mb(t.palette)), regions \(mb(t.regions)), points \(mb(t.points)), edges \(mb(t.edges))")
+    print("ringEdges \(mb(t.ringEdges)), rings \(mb(t.rings)), labels \(mb(t.labels))")
+    print("mesh vertices \(mb(t.mesh.vertices)), vertexRegion \(mb(t.mesh.vertexRegion)), indices \(mb(t.mesh.indices))")
+    print("regionMap \(mb(t.regionMap.storage)), detail \(mb(t.detailRegions))")
+    if let l = t.lineArt {
+        print("lineArt edgeLayers \(mb(l.edgeLayers)), strokePoints \(mb(l.strokePoints)), strokes \(mb(l.strokes))")
+    }
+    print("encoded \(String(format: "%.2f", Double(t.encoded().count) / 1e6)) MB")
     exit(0)
 }
 

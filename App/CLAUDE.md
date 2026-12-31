@@ -1151,7 +1151,8 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     the Undo and Redo stacks live there too (`RefineHistory`, 300 steps; kept while the flow keeps
     its photo, so Refine opened again undoes what it did before; Cancel goes back to where it
     opened). Undo, Redo and Cancel cost little editing at any length: `EditTrail` keeps templates
-    along the list, the nearest decoded and more encoded, each one near the template shown and
+    along the list, the nearest decoded and the rest as pieces shared between them (`SharedTemplate`:
+    a stop costs what changed since the one beside it), each one near the template shown and
     sparser to the edge of the 300 steps, within 128 MB (`spacing(at:)`, `keptBytes`), with the
     ones the last moves left and the one Refine opened on (`markOpening`), and lays a changed
     list only from the kept template that shares the most of it (`move(to:)`); the history's

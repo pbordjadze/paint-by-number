@@ -20,8 +20,9 @@ import Foundation
 /// Taking back, putting back and changing the list cost little editing at any length (an audit of
 /// Refine for painters tracing thousands of lines: every fourth Undo laid every edit again, two
 /// minutes at 1,852 edits). The trail keeps templates it laid as stops along the way: the nearest
-/// few as they are (`snapshotsKept`), more of them encoded (`Template.encoded()`, a sixth of the
-/// memory, decoded in a few milliseconds), each one near the template shown and sparser further
+/// few as they are (`snapshotsKept`), more of them as pieces shared between them
+/// (`SharedTemplate`: a stop an edit from another costs about a hundredth of a template at
+/// 10,000 edits, and is taken back in a few milliseconds), each one near the template shown and sparser further
 /// off, to the edge of Refine's Undo (`spacing(at:)`), within `keptBytes`; the templates the last
 /// moves left (for Redo, or the Undo of a fill taken out of the middle) and the one Refine opened
 /// on (`markOpening()`, for Cancel) are kept besides. A stop is the template of a prefix of a list,
@@ -53,23 +54,27 @@ public struct EditTrail: Sendable {
     private var stops: [Stop] = []
     /// How many templates moves have left behind (`Stop.departed`).
     private var departures = 0
-    /// The bytes the encoded stops may hold: `keptBytes` (a test's smaller one shows the thinning).
+    /// The bytes the shared stops' pieces may hold: `keptBytes` (a test's smaller one shows the thinning).
     var budget = Self.keptBytes
     /// How many kept templates stay decoded: `snapshotsKept`, fewer once memory ran short (`relieve`).
     private var decodedKept = Self.snapshotsKept
+    /// The pieces the stops not decoded are made of (`SharedTemplate`), and the templates of the
+    /// stops whose pieces it counts (as `settle` last left them).
+    private var pieces = StopPieces()
+    private var counted: [ObjectIdentifier: SharedTemplate] = [:]
 
     /// How many kept templates stay decoded: a full canvas's template is 10–20 MB, most of it the
     /// region map (Instruments, painting-company row 263: the create flow peaked at 1.3 GB). The
-    /// rest are encoded: about 2.4 MB at the largest canvas (2100 × 1400), 0.2 MB at a small one.
+    /// rest are kept as shared pieces (`SharedTemplate`).
     public static let snapshotsKept = 3
 
-    /// The most the encoded stops hold, in bytes: 128 MB, about 53 templates of the largest canvas
-    /// (where the decoded ones, the base and the newest come to about 70 MB more). Over it, the
-    /// stops thin evenly, by the least thinning that fits (`spacing(at:thinning:)`), so some stay
-    /// near the end; the opening and the last moves' stay.
+    /// The most the shared stops' pieces hold, in bytes: 128 MB (where the decoded ones, the base
+    /// and the newest come to about 70 MB more at the largest canvas). Over it, the stops thin
+    /// evenly, by the least thinning that fits (`spacing(at:thinning:)`), so some stay near the
+    /// end; the opening and the last moves' stay.
     public static let keptBytes = 128 << 20
 
-    /// What the encoded stops may hold once the system has warned that memory is short
+    /// What the shared stops may hold once the system has warned that memory is short
     /// (`relieve(to:)`): a quarter of `keptBytes`.
     public static let relievedBytes = keptBytes / 4
 
@@ -93,13 +98,15 @@ public struct EditTrail: Sendable {
     /// the lists: back to where they part, then on): each one near it, sparser further off, none
     /// past Refine's 300 steps of Undo but those `markOpening()` and the last moves keep. An undo
     /// to a template not kept lays at most one less than this, and keeps the templates on the way.
+    /// Dense, since a stop shares what it has the same with the stops beside it
+    /// (`SharedTemplate`): its cost is what changed since the one before it, so stops every edit
+    /// cost about what stops every sixteen did (at 10,000 edits, a stop an edit from the next
+    /// adds about 0.2 MB, one 16 away 2.5 MB), and Undo lays at most three edits back to 376.
     static func spacing(at distance: Int) -> Int? {
         switch distance {
-        case ...8: 1
-        case ...24: 2
-        case ...56: 4
-        case ...120: 8
-        case ...376: 16
+        case ...16: 1
+        case ...64: 2
+        case ...376: 4
         default: nil
         }
     }
@@ -160,14 +167,14 @@ public struct EditTrail: Sendable {
     private struct Stop: Sendable {
         let count: Int
         /// The prints of the list it was laid from (at least `count + 1`).
-        let prints: [Print]
+        var prints: [Print]
         /// Whether each edit of that list changed the template (at least `count`), and may have
         /// what a fill's area was painted before it (`EditTrail.before`).
-        let made: [Bool]
-        let before: [SIMD3<Float>?]
-        /// The template, decoded, or `data`, its encoding.
+        var made: [Bool]
+        var before: [SIMD3<Float>?]
+        /// The template, decoded, or kept as pieces shared with the other stops.
         var raw: Template?
-        var data: Data?
+        var shared: SharedTemplate?
         /// When a move left it behind as the newest (`departures`).
         var departed: Int?
         /// The template Refine opened on (`markOpening()`).
@@ -179,14 +186,15 @@ public struct EditTrail: Sendable {
         /// is laid from further back).
         func template() -> Template? {
             if let raw { return raw }
-            return data.flatMap { try? Template(encoded: $0) }
+            return shared?.template()
         }
     }
 
     /// What the trail holds besides its base and newest template (a stop sharing their memory
     /// is not counted), for a bench to report.
     public struct Holding: Sendable, Equatable {
-        /// Templates kept decoded, and encoded, and the encoded ones' bytes.
+        /// Templates kept decoded, and as shared pieces, and the bytes the pieces (each once) and
+    /// the shared templates hold (`StopPieces.held`).
         public var decoded = 0, encoded = 0, encodedBytes = 0
     }
 
@@ -196,11 +204,12 @@ public struct EditTrail: Sendable {
             if stop.raw != nil {
                 // The opening marked where the trail stands is the newest's own memory.
                 if stop.key != prints[edits.count] { h.decoded += 1 }
-            } else if let data = stop.data {
+            } else if stop.shared != nil {
                 h.encoded += 1
-                h.encodedBytes += data.count
             }
         }
+        h.encodedBytes = countsEachStopWhole
+            ? stops.filter { $0.raw == nil }.reduce(0) { $0 + ($1.shared?.bytes ?? 0) } : pieces.held
         return h
     }
 
@@ -454,7 +463,7 @@ public struct EditTrail: Sendable {
                 if distance <= Self.snapshotsKept {
                     stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, raw: laidOn))
                 } else if let every = Self.spacing(at: distance, thinning: thinning), position % every == 0 {
-                    stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, data: laidOn.encoded()))
+                    stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, shared: SharedTemplate(laidOn, pieces: &pieces)))
                 }
             }
             let edit = target[position]
@@ -490,14 +499,14 @@ public struct EditTrail: Sendable {
     }
 
     /// Keeps the stops worth keeping (`spacing(at:)`, the opening, the last moves' templates), the
-    /// nearest few decoded and the rest encoded, within `budget`.
+    /// nearest few decoded and the rest as shared pieces, within `budget`.
     ///
     /// A stop is kept by its distance from the template shown, or from a template the last moves
     /// left if it is nearer one: Redo, and the Undo of a Cancel or of a fill taken out of the
     /// middle, go back to those, and a fill taken back near the end then lays from the stops near
     /// it (at 3,362 edits of a tracing, a fill taken back 10 edits from the end after Cancel and
-    /// its Undo laid 49 to 177). Over the budget, which holds 20 stops of 6 MB there against the
-    /// 48 `spacing(at:)` asks, the stops thin as a whole (`spacing(at:thinning:)`), with the least
+    /// its Undo laid 49 to 177). Over the budget (which held 20 stops of 6 MB there, each
+    /// encoded whole, before they shared their pieces), the stops thin as a whole (`spacing(at:thinning:)`), with the least
     /// thinning that fits: every so many edits, a power of two growing with the square root of the
     /// distance, each one near the end and sparser further off. A stop the thinning keeps stays
     /// kept as the list grows until it is far enough for the next power of two, so the stops thin
@@ -515,7 +524,7 @@ public struct EditTrail: Sendable {
                 kept[k].marked = kept[k].marked || stop.marked
                 if let departed = stop.departed { kept[k].departed = max(kept[k].departed ?? departed, departed) }
                 if kept[k].raw == nil { kept[k].raw = stop.raw }
-                if kept[k].data == nil { kept[k].data = stop.data }
+                if kept[k].shared == nil { kept[k].shared = stop.shared }
                 continue
             }
             // The newest is the trail's own.
@@ -532,7 +541,7 @@ public struct EditTrail: Sendable {
         let anchors = kept.filter { departedLately($0) && $0.key != shown }
         let distance = kept.indices.map { k in anchors.reduce(fromShown[k]) { min($0, steps(kept[k], $1.prints, $1.count)) } }
 
-        // The nearest few stay decoded; the rest are encoded.
+        // The nearest few stay decoded; the rest are kept as shared pieces.
         let order = kept.indices.sorted { fromShown[$0] < fromShown[$1] }
         var decoded = Set<Int>()
         for k in order where kept[k].raw != nil && fromShown[k] != 0 && decoded.count < decodedKept { decoded.insert(k) }
@@ -546,18 +555,50 @@ public struct EditTrail: Sendable {
         // The opening marked where the trail stands is the newest itself, its memory shared,
         // until the trail moves on.
         for k in kept.indices where staying[k] && !decoded.contains(k) && kept[k].raw != nil && fromShown[k] != 0 {
-            if kept[k].data == nil { kept[k].data = kept[k].raw?.encoded() }
+            if kept[k].shared == nil, let raw = kept[k].raw { kept[k].shared = SharedTemplate(raw, pieces: &pieces) }
             kept[k].raw = nil
+        }
+        // Every shared template kept counts its pieces once all are in (`StopPieces.retain`);
+        // a thinning's bytes are those less what the stops it leaves out alone hold.
+        var keptShared: [ObjectIdentifier: SharedTemplate] = [:]
+        for stop in kept { if let shared = stop.shared { keptShared[ObjectIdentifier(shared)] = shared } }
+        for (id, shared) in keptShared where counted[id] == nil { pieces.retain(shared) }
+        for (id, shared) in counted where keptShared[id] == nil { pieces.release(shared) }
+        func bytes(_ choice: [Bool]) -> Int {
+            if countsEachStopWhole {
+                return kept.indices.filter { choice[$0] && kept[$0].raw == nil }.reduce(0) { $0 + (kept[$1].shared?.bytes ?? 0) }
+            }
+            return pieces.held - pieces.freed(by: kept.indices.filter { !choice[$0] }.compactMap { kept[$0].shared })
         }
         thinning = 0
         for t in Self.thinnings {
             let choice = chosen(t)
-            let bytes = kept.indices.reduce(0) { $0 + (choice[$1] && kept[$1].raw == nil ? kept[$1].data?.count ?? 0 : 0) }
             staying = choice
             thinning = t
-            if bytes <= budget { break }
+            if bytes(choice) <= budget { break }
         }
+        for k in kept.indices where !staying[k] { if let shared = kept[k].shared { pieces.release(shared) } }
         stops = kept.indices.filter { staying[$0] }.map { kept[$0] }
+        counted = [:]
+        for stop in stops { if let shared = stop.shared { counted[ObjectIdentifier(shared)] = shared } }
+        // A stop on the list shown shares its prints and what each edit made with the trail, one
+        // copy for all of them, not one each (at 10,000 edits, half a megabyte a stop).
+        for k in stops.indices where stops[k].count <= n && stops[k].key == prints[stops[k].count] {
+            stops[k].prints = prints
+            stops[k].made = made
+            stops[k].before = before
+        }
+        pieces.sweep()
+    }
+
+    /// Whether the budget counts each stop as if it shared nothing: the tests' way to thin stops
+    /// of templates alike (edits that change nothing) as stops of different ones thin.
+    var countsEachStopWhole = false
+
+    /// What a stop of `template` holds when it shares nothing (the tests' unit of `budget`).
+    static func wholeBytes(of template: Template) -> Int {
+        var pieces = StopPieces()
+        return SharedTemplate(template, pieces: &pieces).bytes
     }
 
     /// The looks and repaints among the first `count` edits that changed the template.

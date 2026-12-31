@@ -219,7 +219,7 @@ struct EditTrailTests {
             let distance = list.count - count
             #expect(EditTrail.spacing(at: distance).map { count % $0 == 0 } == true, "a template kept \(distance) edits back")
         }
-        #expect(counts.count < 60 && counts.contains(list.count - 1) && counts.contains(list.count - 8))
+        #expect(counts.count < 120 && counts.contains(list.count - 1) && counts.contains(list.count - 8))
         #expect(counts.allSatisfy { list.count - $0 <= 376 })
         // Anywhere in the Undo window, the way back lays fewer edits than the spacing there.
         for back in [1, 9, 30, 100, 299] {
@@ -244,7 +244,9 @@ struct EditTrailTests {
     @Test func overTheBudgetTheStopsThinAndStillReachBack() throws {
         let list: [Edit] = (0..<400).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
         var trail = EditTrail(base: TemplateEditorTests.scene)
-        let one = TemplateEditorTests.scene.encoded().count
+        // Rubs over nothing: templates alike, which share every piece, counted as different ones.
+        trail.countsEachStopWhole = true
+        let one = EditTrail.wholeBytes(of: TemplateEditorTests.scene)
         trail.budget = 12 * one
         try trail.move(to: list)
         let counts = trail.stopCounts
@@ -272,7 +274,8 @@ struct EditTrailTests {
     @Test func addedOverTheBudgetTheStopsStayNearTheEnd() throws {
         let list: [Edit] = (0..<400).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
         var trail = EditTrail(base: TemplateEditorTests.scene)
-        trail.budget = 12 * TemplateEditorTests.scene.encoded().count
+        trail.countsEachStopWhole = true
+        trail.budget = 12 * EditTrail.wholeBytes(of: TemplateEditorTests.scene)
         for k in 1...list.count {
             try trail.move(to: Array(list.prefix(k)))
             if k == 100 { trail.markOpening() }
@@ -299,7 +302,8 @@ struct EditTrailTests {
     @Test func reliefThinsTheStopsAndKeepsTheOpening() throws {
         let list: [Edit] = (0..<400).map { .erase(path: [SIMD2(150, 130 + Float($0) / 1000)], radius: 2) }
         var trail = EditTrail(base: TemplateEditorTests.scene)
-        let one = TemplateEditorTests.scene.encoded().count
+        trail.countsEachStopWhole = true
+        let one = EditTrail.wholeBytes(of: TemplateEditorTests.scene)
         try trail.move(to: Array(list.prefix(100)))
         trail.markOpening()
         try trail.move(to: list)

@@ -91,7 +91,7 @@ struct EditClearFillTests {
     /// otherwise once recorded with 12: its fills are taken out of the list.
     @Test func aTrailOfOtherRulesTakesFillsOutOfTheList() throws {
         for editor in [9, 10] {
-            let (trail, photo) = try Self.trail(editor: editor)
+            let (trail, _) = try Self.trail(editor: editor)
             #expect(!trail.clearsInPlace([1]))
             #expect(EditFills.clearing(by: Self.inside, on: trail) == nil)
         }
