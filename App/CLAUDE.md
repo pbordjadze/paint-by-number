@@ -1198,7 +1198,7 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     `CreateModel.noteDuration`). A shape a line closed with no room for a number is not cut off but
     its line stays, and the toast says that, only when the line cut nothing off (the slivers a
     line closes crossing ink beside a junction are silent: `EditTrail.Verdict.made`), the first
-    time and again only after a quiet spell (`TooSmallNotes`). An edit
+    time and again only after a quiet spell (`TooSmallNotes`; in the spell a line is laid once, a graze not told from a shape too small, `wouldSay`, `EditTrail.add(_:tellingGrazes:)`). An edit
     with nothing to change (an eraser over bare paper) is silent.
   - `TemplateRefinements` are the painter's changes: the `edits`, and the generator's inputs
     (importance, the edge maps' gain, `LineArtInput.writing`, and `lines`, the lines drawn and

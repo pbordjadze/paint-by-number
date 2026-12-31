@@ -39,7 +39,7 @@
 //   editor-bench state <template.pbnt> <edits.json> <N> <out.pbnt>
 //       the template the list's first N edits make (laid as `EditTrail` lays them), written out:
 //       a run's state partway, to start another run on (a profile of one edit at N lines).
-//   editor-bench profile <base.pbnt> <working.ppm> <edits.json> <from> <K> [<state.pbnt>]
+//   editor-bench profile <base.pbnt> <working.ppm> <edits.json> <from> <K> [<state.pbnt>] [--untold]
 //       lays the list's first `from` edits (or takes <state.pbnt>, their template as `state` wrote
 //       it, which must be that), then times the next K one by one as `run` lays them: a draw's
 //       paints read again from the photo (`painted`), then `EditTrail.add`. For a profiler
@@ -161,8 +161,11 @@ if args[1] == "state" {
 }
 
 if args[1] == "profile" {
+    // `--untold`: lay each line as Refine does in a quiet spell, a graze not told (laid once).
+    let untold = args.contains("--untold")
+    let args = args.filter { $0 != "--untold" }
     guard args.count >= 7, let from = Int(args[5]), let k = Int(args[6]) else {
-        fail("editor-bench profile <base.pbnt> <working.ppm> <edits.json> <from> <K> [<state.pbnt>]")
+        fail("editor-bench profile <base.pbnt> <working.ppm> <edits.json> <from> <K> [<state.pbnt>] [--untold]")
     }
     let photo = try Netpbm.read(try Data(contentsOf: URL(fileURLWithPath: args[3])))
     let list = try JSONDecoder().decode([TemplateEditor.Edit].self, from: Data(contentsOf: URL(fileURLWithPath: args[4])))
@@ -180,7 +183,7 @@ if args[1] == "profile" {
         if case .draw(let points, let closed, _, let asDrawn) = edit { bare = .draw(points: points, closed: closed, paints: nil, asDrawn: asDrawn) }
         let t = trail.template
         let (painted, p) = timed { TemplateEditor.painted(bare, on: t, photo: photo) }
-        let (laid, a) = timed { trail.lay(painted) }
+        let (laid, a) = timed { trail.lay(painted, tellingGrazes: !untold) }
         if case .made(true) = laid.verdict { small += 1 }
         paintMs += p; addMs += a
     }
