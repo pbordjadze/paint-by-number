@@ -88,10 +88,13 @@ struct RefineEditsTests {
     }
 
     /// A painting with as many edits as Refine keeps is full, which Refine says in its own words
-    /// for any tool: an edit refused at the cap is not a line drawn badly.
+    /// for any tool: an edit refused at the cap is not a line drawn badly. A painting of a photo
+    /// past `maximumEdits` is frozen, not full (painting-company row 405).
     @Test func aPaintingWithEveryEditKeptIsFull() {
         var refinements = TemplateRefinements()
-        refinements.edits = Array(repeating: .eraseLine(at: .zero), count: TemplateRefinements.maximumEdits - 1)
+        refinements.edits = Array(repeating: .eraseLine(at: .zero), count: TemplateRefinements.maximumEdits + 1)
+        #expect(!refinements.isFull && refinements.isFrozen)
+        refinements.edits = Array(repeating: .eraseLine(at: .zero), count: TemplateRefinements.maximumBlankEdits - 1)
         #expect(!refinements.isFull)
         refinements.edits.append(.eraseLine(at: .zero))
         #expect(refinements.isFull)
@@ -105,6 +108,7 @@ struct RefineEditsTests {
         #expect(RefineNote.Kind(declined: .erase(path: [], radius: 1)) == .notErased)
         #expect(RefineNote.Kind(declined: .eraseLine(at: .zero)) == .notErased)
         #expect(RefineNote.Kind(declined: .fill(at: .zero, color: .zero)) == .notFilled)
+        #expect(RefineNote.Kind(declined: .clearFill(at: .zero, color: .zero)) == .notFilled)
         #expect(RefineNote.Kind(declined: .split(points: [])) == .notSplit)
         #expect(RefineNote.Kind(declined: .cellEdge(points: [])) == .notDivided)
         #expect(RefineNote.Kind(declined: .merge(points: [])) == .notMerged)

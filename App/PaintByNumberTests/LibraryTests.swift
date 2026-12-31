@@ -870,10 +870,11 @@ struct LibraryTests {
 
     /// A page from scratch saved folded (painting-company row 405): its last edits and the base
     /// its first ones made.
-    private func foldedDraft() throws -> (draft: ArtworkDraft, trail: EditTrail) {
-        let trail = try TemplateRefinementsTests.scratchTrail(rubs: 500)
+    private func foldedDraft(start: TemplateRefinements.Start = .blank) throws -> (draft: ArtworkDraft, trail: EditTrail) {
+        // A generated start folds only frozen, past `maximumEdits` edits.
+        let trail = try TemplateRefinementsTests.scratchTrail(rubs: start == .blank ? 500 : TemplateRefinements.maximumEdits)
         var refinements = TemplateRefinements()
-        refinements.start = .blank
+        refinements.start = start
         refinements.edits = trail.edits
         let saved = refinements.saving(trail: trail)
         var draft = ArtworkDraft(title: "Drawing", template: trail.template, settings: GenerationSettings())
@@ -907,6 +908,27 @@ struct LibraryTests {
             try await library.regenerate(artwork: artwork.id, settings: artwork.settings)
         }
         // Nor does the photo make it: generating from it refuses folded edits.
+        let paper = RGBAImage(width: 64, height: 64, fill: SIMD4(255, 255, 255, 255))
+        await #expect(throws: ArtworkFactory.FactoryError.foldedBaseNeeded) {
+            try await ArtworkFactory.template(from: paper, settings: artwork.settings, refinements: draft.refinements, progress: nil)
+        }
+    }
+
+    /// A painting of a photo frozen past 3,000 edits (painting-company row 405) is saved folded
+    /// as a page from scratch is, and is made again from its base, never from the photo; it
+    /// opens folded, so no Painting Length cuts it again, and it is still no blank start.
+    @Test func aFrozenPaintingIsFoldedAndMadeAgainFromItsBase() async throws {
+        let library = makeLibrary()
+        let (draft, trail) = try foldedDraft(start: .generated)
+        #expect(draft.refinements.folded > 0 && draft.refinements.start == .generated && draft.refinements.isFrozen)
+        let artwork = try await library.create(draft)
+        let store = library.store
+        #expect(store.readFoldedBase(artwork.id) == draft.base)
+        #expect(try store.readRefinements(artwork.id) == draft.refinements)
+        let opened = try await library.loadForPainting(artwork.id)
+        #expect(opened.isFolded && !opened.startsBlank)
+        let document = try await library.regenerate(artwork: artwork.id, settings: artwork.settings)
+        #expect(document.template.encoded() == trail.template.encoded() && document.isFolded && !document.startsBlank)
         let paper = RGBAImage(width: 64, height: 64, fill: SIMD4(255, 255, 255, 255))
         await #expect(throws: ArtworkFactory.FactoryError.foldedBaseNeeded) {
             try await ArtworkFactory.template(from: paper, settings: artwork.settings, refinements: draft.refinements, progress: nil)

@@ -324,13 +324,13 @@ struct TemplateRefinementsTests {
         return trail
     }
 
-    /// `folded` is written only by a blank start that folds some, so every other file is what it
-    /// was; it reads back as written (the literal is its first shape, which every later build
-    /// reads), and a generated start's, a negative or an impossible count reads 0. It is a
-    /// generator input and counts as changes. A blank start keeps far more edits than a
-    /// generated one, and is full only there; its base reads no text, so a correction on it
-    /// makes nothing again.
-    @Test func foldedIsWrittenOnlyForABlankStartThatFolds() throws {
+    /// `folded` is written only by a start that folds some (a blank one, or a generated one
+    /// frozen), so every other file is what it was; it reads back as written (the literal is its
+    /// first shape, which every later build reads), and a negative or an impossible count reads
+    /// 0. It is a generator input and counts as changes. Every start keeps far more edits than a
+    /// generated one lays on a base made again, a generated one past them frozen; a blank base
+    /// reads no text, so a correction on it makes nothing again.
+    @Test func foldedIsWrittenOnlyForAStartThatFolds() throws {
         let draw = TemplateEditor.Edit.draw(points: [SIMD2(1, 2), SIMD2(3, 4)], closed: false)
         var blank = TemplateRefinements()
         blank.start = .blank
@@ -343,16 +343,22 @@ struct TemplateRefinementsTests {
         let first = #"{"start":"blank","folded":1200,"lines":[],"edits":[{"kind":"draw","points":[[1,2],[3,4]]}],"editorVersion":"#
             + "\(TemplateEditor.version)" + #","strokes":[],"hiddenText":[],"addedText":[]}"#
         #expect(try JSONDecoder().decode(TemplateRefinements.self, from: Data(first.utf8)) == folded)
-        for wrong in [#"{"folded":5}"#, #"{"start":"blank","folded":-5}"#, #"{"start":"blank","folded":1e12}"#, #"{"start":"blank","folded":"?"}"#] {
+        for wrong in [#"{"start":"blank","folded":-5}"#, #"{"start":"blank","folded":1e12}"#, #"{"start":"blank","folded":"?"}"#, #"{"folded":-1}"#] {
             #expect(try JSONDecoder().decode(TemplateRefinements.self, from: Data(wrong.utf8)).folded == 0, "\(wrong)")
         }
+        let frozen = try JSONDecoder().decode(TemplateRefinements.self, from: Data(#"{"folded":5}"#.utf8))
+        #expect(frozen.folded == 5 && frozen.start == .generated && frozen.isFrozen && frozen.foldsEdits)
 
         let many = Array(repeating: #"{"kind":"draw","points":[[1,2],[3,4]]}"#, count: TemplateRefinements.maximumEdits + 50).joined(separator: ",")
         let long = try JSONDecoder().decode(TemplateRefinements.self, from: Data((#"{"start":"blank","edits":["# + many + "]}").utf8))
         #expect(long.edits.count == TemplateRefinements.maximumEdits + 50 && !long.isFull)
         var generated = long
         generated.start = .generated
-        #expect(generated.isFull && generated.editLimit == TemplateRefinements.maximumEdits)
+        #expect(!generated.isFull && generated.editLimit == TemplateRefinements.maximumBlankEdits && generated.isFrozen)
+        let read = try JSONDecoder().decode(TemplateRefinements.self, from: Data((#"{"edits":["# + many + "]}").utf8))
+        #expect(read.edits.count == TemplateRefinements.maximumEdits + 50 && read.isFrozen)
+        generated.edits = Array(generated.edits.prefix(TemplateRefinements.maximumEdits))
+        #expect(!generated.isFrozen && !generated.foldsEdits)
 
         var corrected = blank
         corrected.addedText = [TemplateRefinements.textLine(from: SIMD2(0.1, 0.1), to: SIMD2(0.4, 0.2))]
@@ -414,6 +420,33 @@ struct TemplateRefinementsTests {
         // Every edit folded: the template is the base, nothing left to lay.
         let all = saved.refinements.foldingAll()
         #expect(all.edits.isEmpty && all.folded == refinements.edits.count && all.changeCount == refinements.changeCount)
+    }
+
+    /// A generated start past `maximumEdits` edits is frozen (painting-company row 405): saved,
+    /// its edits but the last few hundred are folded into the template the trail kept for them,
+    /// as a blank start's are, the base and the edits left laying exactly the template on screen,
+    /// and it reads back frozen, still a generated start (its title, its photo). At the limit,
+    /// before anything is folded, it is a recipe again.
+    @Test func aGeneratedStartPastTheLimitIsFrozenAndSavedFolded() throws {
+        let trail = try Self.scratchTrail(rubs: TemplateRefinements.maximumEdits)
+        var refinements = TemplateRefinements()
+        refinements.edits = trail.edits
+        #expect(refinements.isFrozen && refinements.foldsEdits && !refinements.isFull)
+        let saved = refinements.saving(trail: trail)
+        let count = saved.refinements.folded
+        #expect(count > 0 && saved.refinements.start == .generated && saved.refinements.isFrozen)
+        #expect(saved.refinements.edits == Array(trail.edits.dropFirst(count)))
+        #expect(saved.refinements.edits.count >= TemplateRefinements.editsKept)
+        #expect(saved.refinements.changeCount == refinements.changeCount)
+        let base = try #require(saved.base)
+        let laid = try ArtworkFactory.laying(saved.refinements.edits, on: base, editor: saved.refinements.editorVersion)
+        #expect(laid.encoded() == trail.template.encoded())
+        let read = try JSONDecoder().decode(TemplateRefinements.self, from: JSONEncoder().encode(saved.refinements))
+        #expect(read == saved.refinements && read.isFrozen)
+
+        var atLimit = refinements
+        atLimit.edits = Array(trail.edits.prefix(TemplateRefinements.maximumEdits))
+        #expect(!atLimit.isFrozen && !atLimit.foldsEdits)
     }
 
     /// The pin (`TemplateRefinements.Pin`, painting-company row 278) is written only with one, so

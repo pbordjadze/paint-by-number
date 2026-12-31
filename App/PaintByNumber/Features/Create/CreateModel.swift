@@ -261,8 +261,9 @@ final class CreateModel {
 
     /// The painting is drawn on a blank start (a page from scratch, or Refine's Start From ›
     /// Blank): its base is the photo as one area, which no slider changes, so the preview offers
-    /// none (painting-company row 405).
-    var isBlankStart: Bool { isScratch || refinements.start == .blank }
+    /// none (painting-company row 405). So is a generated start frozen past
+    /// `TemplateRefinements.maximumEdits` edits (`isFrozen`): its base is the painting itself.
+    var isBlankStart: Bool { isScratch || refinements.start == .blank || refinements.isFrozen }
 
     /// Whether Start From may choose the base: not once edits are folded into it
     /// (`TemplateRefinements.folded`), though none is left to lay (every one folded, or the last
@@ -1616,6 +1617,9 @@ final class CreateModel {
     /// A correction of the text, in its turn.
     func change(_ change: RefineChange) {
         enqueue { [self] in
+            // A frozen base reads no correction either (`TemplateRefinements.isFrozen`): it is
+            // not made again, and a text corrected would be kept for nothing.
+            guard !refinements.isFrozen else { return }
             var next = refinements
             change.apply(to: &next)
             guard next != refinements else { return }

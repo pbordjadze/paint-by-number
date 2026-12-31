@@ -20,6 +20,9 @@ nonisolated struct PaintingDocument: Sendable {
     /// from scratch is known only to its draft, `CreateDraft.scratch`), so it gets no such tip
     /// either; its Photo button is there all the same.
     var startsBlank = false
+    /// Whether its base is the painting itself, its edits folded into it
+    /// (`TemplateRefinements.folded`): no Painting Length cuts it again from the photo.
+    var isFolded = false
 }
 
 /// What happened to a painting on its way to the screen.
@@ -595,15 +598,18 @@ final class Library {
         guard !artwork.needsNewerApp else { throw OpenError.needsNewerApp }
         _ = await writes[id]?.value
         let store = self.store
-        let (template, saved, hasPhoto, startsBlank) = try await Background.run { () throws -> (Template, ArtworkStore.SavedProgress, Bool, Bool) in
+        let (template, saved, hasPhoto, startsBlank, isFolded) = try await Background.run {
+            () throws -> (Template, ArtworkStore.SavedProgress, Bool, Bool, Bool) in
             guard let template = try Library.readTemplate(id, from: store) else {
                 throw OpenError.damaged(canRegenerate: ArtworkFactory.canRegenerate(artwork, store: store))
             }
-            // Refinements that can't be read just now only leave a tip to chance: never a failed open.
-            let startsBlank = (try? store.readRefinements(id))?.start == .blank
+            // Refinements that can't be read just now only leave a tip to chance: never a failed
+            // open; a folded base on disk says the painting is folded even then.
+            let refinements = try? store.readRefinements(id)
+            let isFolded = refinements.map { $0.folded > 0 } ?? store.hasFoldedBase(id)
             return (
                 template, try Library.readProgress(id, regionCount: template.regions.count, from: store), store.hasSource(id),
-                startsBlank)
+                refinements?.start == .blank, isFolded)
         }
 
         let reset: Bool
@@ -632,7 +638,7 @@ final class Library {
         }
         return PaintingDocument(
             template: template, progress: saved.progress, notice: reset ? .progressReset : nil, hasPhoto: hasPhoto,
-            startsBlank: startsBlank)
+            startsBlank: startsBlank, isFolded: isFolded)
     }
 
     /// Generates an artwork's template again from its photo (`ArtworkFactory.sourcePhoto`:
@@ -712,7 +718,7 @@ final class Library {
         replace(updated)
         return PaintingDocument(
             template: template, progress: progress, notice: .regenerated(keptProgress: progress.paintedCount > 0),
-            hasPhoto: hasPhoto, startsBlank: refinements.start == .blank)
+            hasPhoto: hasPhoto, startsBlank: refinements.start == .blank, isFolded: refinements.folded > 0)
     }
 
     /// What the painting's ✎ Change opens on (`CreateModel.load(artwork:…)`): the photo it was
@@ -802,7 +808,8 @@ final class Library {
         clearWriteFailure(id)
         replace(updated)
         return PaintingDocument(
-            template: template, progress: progress, hasPhoto: hasPhoto, startsBlank: draft.refinements.start == .blank)
+            template: template, progress: progress, hasPhoto: hasPhoto, startsBlank: draft.refinements.start == .blank,
+            isFolded: draft.refinements.folded > 0 || draft.refinements.isFrozen)
     }
 
     /// Cuts a painting not begun again at another Painting Length (the painting's length chip,

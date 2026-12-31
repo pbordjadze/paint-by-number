@@ -967,7 +967,8 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   VoiceOver hint does, and a tip once, `RefineDrawTip`; only a curve waiting to be bent says
   what comes next); Make Cell's tap (`RefineTool.fill`) makes the closed shape under it an area of its own in the photo's color
   there (a detail area, its number down to half size), and a tap in a filled area takes that fill
-  out (`EditFills`). Edit Paint (backlog row 38) shows the painting and `RefineColorsPanel`: the paints, one picked
+  out (`EditFills`: where it lies, `.clearFill`, editor 12, when the fill took that area
+  alone; else out of the list, laying every edit after it again). Edit Paint (backlog row 38) shows the painting and `RefineColorsPanel`: the paints, one picked
   there or by a tap on its area taking a new color from the system `ColorPicker` (its family
   along while Similar Colors Too is on; laid once the picker rests, or as the panel or the
   area's card goes, `RefinePendingPick`, but never over what Cancel put back,
@@ -1156,8 +1157,10 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     a quarter of that and one decoded (`CreateModel.relieveMemory`, `MemoryWarnings`,
     `EditTrail.relieve(to:)`), and so does every trail made after it until another photo comes. An
     Undo pressed while an edit is on its way, with nothing queued after it, is that edit's: if it
-    lands as nothing, nothing is taken back (`CreateModel.undo`). A tap in a filled area removes that
-    fill's edit and lays the edits after it again.
+    lands as nothing, nothing is taken back (`CreateModel.undo`). A tap in a filled area takes
+    that fill out where it lies, one `.clearFill` laid last (editor 12, `EditFills.clearing`,
+    `EditTrail.clearsInPlace`: a fill that took one area alone, on a list of editor 11's or 12's
+    rules), or else removes that fill's edit and lays the edits after it again.
   - **What still regenerates, and why.** The text corrections (the Text tool, always offered:
     a tap turning a found line off or on, a drag marking one it missed), and the sliders, are image settings: they make the base again (`startGeneration`,
     reusing a base made before, `made`) and the edits are laid on the new one, those that no
@@ -1203,8 +1206,8 @@ a length already cut while the painting is open is made again as it was, `cuts`)
     drafts refined that way regenerate that way, what they mean never changes, and nothing refines
     by it any more; a fill such a build made is part of the base, and a tap there fills again).
     A `refinements.json` without `edits` decodes as it did; an edit it can't read
-    is left out; at most `maximumEdits` are kept (a blank start's `maximumBlankEdits`, which it
-    folds as it is saved: From Scratch, below). Edits are written with the editor's version
+    is left out; at most `maximumBlankEdits` are kept, which a blank start, and a generated
+    one past `maximumEdits`, folds as it is saved (From Scratch, below). Edits are written with the editor's version
     (`editorVersion`, PaintCore's `TemplateEditor.version`; edits saved before it read 0).
     Drafts, Start (which saves the template on screen, no regeneration) and a refined painting's
     `refinements.json` carry the edits, and
@@ -1338,7 +1341,12 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   and Cancel are as they were. A folded base lost is never the painting's loss: the template the
   edits made stands for it, every edit folded (`foldingAll`; a draft's `laid.pbnt`, a painting's
   own template), and only the steps are gone. `TemplateRefinementsTests`, `DraftTests`,
-  `LibraryTests` (`aFoldedPainting…`).
+  `LibraryTests` (`aFoldedPainting…`). A painting of a photo past `maximumEdits` (3,000) edits is
+  frozen (`TemplateRefinements.isFrozen`, `foldsEdits`): saved folded the same way, its
+  sliders, suggestion and length chip gone (`isBlankStart`, `PaintingDocument.isFolded`), text
+  corrections ignored, never made again from the photo, but still a painting of its photo (its
+  title, Peek at the Photo); undone back to 3,000 before a save folded it, it is a recipe again
+  (`aFrozenPainting…`).
 - Compact windows (iPhone) show one slider at a time in the card, Colors first, under a
   segmented chooser (`TemplatePreviewView.settingChooser`; Paul's calmer menus, October 18); the
   iPad's card shows all four. In SideStore and Debug builds (`#if UNRELEASED`) the card folds them away until

@@ -30,6 +30,8 @@ struct ArtworkPaintingView: View {
     @State private var sourcePhotoLoader: SourcePhotoLoader?
     /// The painting was drawn on a blank start (`PaintingDocument.startsBlank`).
     @State private var startsBlank = false
+    /// Its base is the painting itself (`PaintingDocument.isFolded`): no length cuts it again.
+    @State private var isFolded = false
     @State private var feedbackSource: FeedbackSource?
     /// The push has finished. Only then does the painting replace its thumbnail: the zoom
     /// transition lays the screen out afresh every frame, and the painting screen rendered at
@@ -606,6 +608,7 @@ struct ArtworkPaintingView: View {
                 await library.sourcePhoto(for: artworkID, maxPixelSize: maxPixelSize)
             } : nil
             startsBlank = document.startsBlank
+            isFolded = document.isFolded
             feedbackSource = artwork.map(makeFeedbackSource)
         }
         if let notice = document.notice { show(notice) }
@@ -867,12 +870,13 @@ struct ArtworkPaintingView: View {
     /// The Painting Length chip shows on a painting not begun that was cut for a length (a
     /// picture picked, not a drawing, a page drawn, a picture refined on Start From › Blank, or a
     /// painting someone sent), and while a re-cut is under way. A blank start's base is the
-    /// photo as one area, which no length cuts (painting-company row 405).
+    /// photo as one area, which no length cuts, and a folded one's the painting itself
+    /// (painting-company row 405).
     private var showsLengthChip: Bool {
         guard let autosaver, hasLanded, let artwork else { return false }
         if recutting != nil { return true }
         return !autosaver.session.isStarted && artwork.paintingLength != nil && artwork.settings.drawing == nil
-            && artwork.receivedDigest == nil && !startsBlank
+            && artwork.receivedDigest == nil && !startsBlank && !isFolded
     }
 
     private var lengthChip: LengthChip? {

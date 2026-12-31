@@ -2,10 +2,11 @@ import Foundation
 import PaintCore
 
 // `editor-bench trail <template.pbnt> <edits.json> <N> [--check] [--steps <out.csv>] [--adds-only]
-// [--save <template.pbnt>]`: Refine's history on a list's first N edits, timed as the app asks
+// [--save <template.pbnt>] [--photo <working.ppm>] [--no-take-back]`: Refine's history on a list's first N edits, timed as the app asks
 // for it (`EditTrail`): the edits added one by one (Refine opened 300 edits before the end,
 // `markOpening`), Undo 300 times in a row and Redo as many,
-// Cancel, a fill taken out of the middle at three depths and its Undo, and the trail taken up
+// Cancel, a fill taken out of the middle at three depths and its Undo, the same fill taken out
+// where it lies (editor 12's `.clearFill`) and its Undo, and the trail taken up
 // again (`EditTrail(base:resuming:)`, ✎ Change reopened); with what the trail holds after each.
 // Every template a step shows is checked byte for byte against the template the same list makes
 // laid edit by edit from the base (the hashes of the adds for prefixes; with --check, a fresh
@@ -13,7 +14,8 @@ import PaintCore
 // kind, verdict, milliseconds, pen lines so far, template hash and a hash of the editor's whole
 // outcome (its counts, the too-small pieces, the regions touched) in `run`'s steps.csv columns,
 // so compare.py compares two builds' adds edit for edit; --adds-only stops after the adds, and
-// --save writes the template they made.
+// --save writes the template they made; --no-take-back skips taking fills out of the list (tens
+// of minutes at 10,000 edits), timing only the clears in place.
 
 /// The process's resident memory now and at its peak, from /proc (Linux), in MB.
 func residentMB() -> String {
@@ -118,7 +120,7 @@ func trailBench(_ args: [String]) throws {
     print("its undo (forward \(list.count - opening) edits): \(format(backMs)) ms")
 
     // A fill taken back from the middle, at three depths, and its Undo.
-    for depth in [10, 100, 1000] where depth < list.count {
+    for depth in [10, 100, 1000] where depth < list.count && !args.contains("--no-take-back") {
         guard let at = list.indices.reversed().first(where: { list.count - $0 >= depth && isFill(list[$0]) })
         else { continue }
         var target = list
@@ -135,6 +137,30 @@ func trailBench(_ args: [String]) throws {
         let (undoReplay, undoMs) = try timed { try trail.move(to: list, tellingGrazes: false) }
         check(trail, list.count, "undo of take-back")
         print(line + "; its undo \(format(undoMs)) ms (\(undoReplay.made + undoReplay.left) laid), \(held(trail))")
+    }
+
+    // The same fills taken out where they lie (editor 12: `.clearFill` laid after the rest, as
+    // Refine's tap does when the fill took one area alone), and that clear's Undo. The clear takes
+    // the photo's color there (`EditFills.clearing`) with --photo, else the fill's own, which
+    // leaves a fill of an area that was a detail area already as it is.
+    var clearPhoto: RGBAImage?
+    if let i = args.firstIndex(of: "--photo"), i + 1 < args.count {
+        clearPhoto = try Netpbm.read(try Data(contentsOf: URL(fileURLWithPath: args[i + 1])))
+    }
+    for depth in [10, 100, 1000] where depth < list.count {
+        guard let at = list.indices.reversed().first(where: { list.count - $0 >= depth && isFill(list[$0]) }),
+              case .fill(let point, let color) = list[at] else { continue }
+        let fills = EditFills.cleared(by: point, edits: list, on: trail.template)
+        guard fills.contains(at) else { print("fill \(list.count - at) from the end: no longer shows"); continue }
+        guard trail.clearsInPlace(fills) else {
+            print("fill \(list.count - at) from the end: joined cells, taken out of the list only"); continue
+        }
+        let clear = clearPhoto.flatMap { EditFills.clearing(by: point, on: trail, photo: $0) } ?? .clearFill(at: point, color: color)
+        let (laid, clearMs) = timed { trail.lay(clear) }
+        let detail = trail.template.region(at: point).map(trail.template.isDetailRegion) ?? true
+        let (_, undoMs) = try timed { try trail.move(to: list, tellingGrazes: false) }
+        check(trail, list.count, "undo of a clear")
+        print("fill \(list.count - at) from the end taken out where it lies: \(format(clearMs)) ms (\(laid.verdict), area \(detail ? "STILL FILLED" : "cleared")); its undo \(format(undoMs)) ms, \(held(trail))")
     }
 
     // ✎ Change reopened on the trail kept at Done.

@@ -194,14 +194,15 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
 
     /// What the base starts from (see above): a generator input, so a change makes the base again.
     var start: Start = .generated
-    /// How many of a blank start's edits are folded into its base (painting-company row 405):
-    /// a page drawn from scratch is saved as its painting and its last edits, not as every line
-    /// from the first (`saving(trail:)`). Its base is then no longer the photo as one area but
+    /// How many of a blank or frozen start's edits are folded into its base (painting-company row
+    /// 405): a page drawn from scratch, or a painting of a photo past `maximumEdits` edits
+    /// (`isFrozen`), is saved as its painting and its last edits, not as every line from the
+    /// first (`saving(trail:)`). Its base is then no longer the photo as one area, or as the generator makes it, but
     /// the template those edits made, kept beside the refinements (a draft's `base.pbnt`,
     /// `DraftStore`; a painting's `base.pbnt`, `ArtworkStore.File.base`), which nothing makes
     /// again from the photo: `edits` are the ones after them, laid on it. A generator input,
     /// since it says which base the edits are laid on; 0 (absent from the file) for every
-    /// refinements before it and every generated start.
+    /// refinements before it and every generated start not frozen.
     var folded = 0
     /// The lines drawn and erased and the shapes filled by builds that refined through the
     /// generator, in the order they were (the generator's input; see above).
@@ -231,11 +232,20 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
 
     /// It has as many edits as are kept (`editLimit`): Refine lays no more, and says so.
     var isFull: Bool { edits.count >= editLimit }
-    /// How many edits Refine lays: `maximumEdits` on a generated start, whose base is made again
-    /// and its edits laid on it whenever a setting changes; on a blank start, which folds its
-    /// edits into its base as it is saved (`folded`), as many as a file is read with
-    /// (`maximumBlankEdits`), far more than one sitting draws.
-    var editLimit: Int { start == .blank ? Self.maximumBlankEdits : Self.maximumEdits }
+    /// How many edits Refine lays: as many as a file is read with (`maximumBlankEdits`), far
+    /// more than one sitting draws. A blank start folds its edits into its base as it is saved
+    /// (`folded`); so does a generated start past `maximumEdits` (`isFrozen`).
+    var editLimit: Int { Self.maximumBlankEdits }
+    /// A generated start whose base is frozen (painting-company row 405): past `maximumEdits`
+    /// edits, laid again on a base made again whenever a setting changed, minutes on a phone, it
+    /// is saved as a blank start is, its edits but the last few folded into the template they
+    /// made (`saving(trail:)`), and from then on it is the painting itself, never made again from
+    /// the photo: no slider, suggestion, length or text correction changes its base. Undone back
+    /// to `maximumEdits` in the sitting that went past them, before anything was folded, it is a
+    /// recipe again.
+    var isFrozen: Bool { start == .generated && (folded > 0 || edits.count > Self.maximumEdits) }
+    /// Whether its saves fold its old edits into its base: a blank start's, and a frozen one's.
+    var foldsEdits: Bool { start == .blank || isFrozen }
     var strokes: [Stroke] = []
     /// Lines of text the app found that the painter turned off, as they were found.
     var hiddenText: [[SIMD2<Float>]] = []
@@ -365,7 +375,7 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
 
     /// What to save of these refinements, `trail` the trail on screen: one on the base of their
     /// generator inputs (its edits theirs, once all are laid). A generated start's are saved as
-    /// they are, with the trail that laid them; a blank start's edits but the last `editsKept`
+    /// they are, with the trail that laid them; a blank or frozen start's (`foldsEdits`) edits but the last `editsKept`
     /// are folded into its base, as far back as the trail keeps a template
     /// (`EditTrail.foldPoint(keeping:)`, `kept(foldedAt:)`), so a page of thousands of lines is
     /// saved as its painting and a few hundred edits: none is laid again when it is opened, and
@@ -378,7 +388,7 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
         guard let trail else { return Saved(refinements: self) }
         guard trail.edits == edits else { return Saved(refinements: self, base: folded > 0 ? trail.base : nil) }
         let point = trail.foldPoint(keeping: Self.editsKept) ?? (edits.count > 2 * Self.editsKept ? trail.foldPoint(keeping: 1) : nil)
-        guard start == .blank, let count = point, let kept = trail.kept(foldedAt: count) else {
+        guard foldsEdits, let count = point, let kept = trail.kept(foldedAt: count) else {
             return Saved(refinements: self, trail: trail.kept, base: folded > 0 ? trail.base : nil)
         }
         var next = self
@@ -387,8 +397,9 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
         return Saved(refinements: next, trail: kept, base: kept.base)
     }
 
-    /// Every edit folded into the base, the template they made (a blank start whose base is
-    /// lost: its painting is the base from here on, and nothing is lost but the edits' steps).
+    /// Every edit folded into the base, the template they made (a blank or frozen start whose
+    /// base is lost: its painting is the base from here on, and nothing is lost but the edits'
+    /// steps).
     func foldingAll() -> TemplateRefinements {
         var next = self
         next.folded = folded + edits.count
@@ -411,11 +422,13 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
     static let radiusRange: ClosedRange<Float> = 0.002...0.25
     static let maximumStrokes = 2000
     static let maximumPoints = 4000
-    /// How many edits are kept and laid: each is a pass over the template, tens of milliseconds.
+    /// How many edits a generated start lays on a base the photo makes again: each is a pass
+    /// over the template, tens of milliseconds, all laid again when a setting changes. Past it
+    /// the base is frozen (`isFrozen`).
     static let maximumEdits = 3000
-    /// How many edits of a blank start a file is read with (`editLimit`): its saved edits are its
-    /// last `editsKept` or so (`saving(trail:)`), and only ✎ Change's unsaved ones
-    /// (`change.json`, one sitting's) are more.
+    /// How many edits a file is read with (`editLimit`): a blank or frozen start's saved edits
+    /// are its last `editsKept` or so (`saving(trail:)`), a generated one's at most
+    /// `maximumEdits`, and only ✎ Change's unsaved ones (`change.json`, one sitting's) are more.
     static let maximumBlankEdits = 100_000
     /// How many of a blank start's last edits are saved as edits, the ones before them folded
     /// into its base (`saving(trail:)`): Refine's Undo reaches as far (`RefineHistory.limit`).
@@ -622,14 +635,14 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         start = (try? c.decodeIfPresent(Start.self, forKey: .start)) ?? .generated
-        // Only a blank start folds; a count past any a painter could draw is a damaged file's.
+        // A blank start folds, and a generated one frozen (`isFrozen`); a count past any a
+        // painter could draw is a damaged file's.
         let folded = (try? c.decodeIfPresent(Int.self, forKey: .folded)) ?? 0
-        self.folded = start == .blank && (0...Self.maximumFolded).contains(folded) ? folded : 0
+        self.folded = (0...Self.maximumFolded).contains(folded) ? folded : 0
         lines = ((try? c.decodeIfPresent([Lossy<Line>].self, forKey: .lines)) ?? []).compactMap(\.value)
-        let limit = start == .blank ? Self.maximumBlankEdits : Self.maximumEdits
         edits = Array(
             ((try? c.decodeIfPresent([Lossy<TemplateEditor.Edit>].self, forKey: .edits)) ?? []).compactMap(\.value)
-                .prefix(limit))
+                .prefix(Self.maximumBlankEdits))
         editorVersion = (try? c.decodeIfPresent(Int.self, forKey: .editorVersion)) ?? (edits.isEmpty ? TemplateEditor.version : 0)
         strokes = ((try? c.decodeIfPresent([Lossy<Stroke>].self, forKey: .strokes)) ?? []).compactMap(\.value)
         hiddenText = (try? c.decodeIfPresent([[SIMD2<Float>]].self, forKey: .hiddenText)) ?? []
