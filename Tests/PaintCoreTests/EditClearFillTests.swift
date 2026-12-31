@@ -143,6 +143,60 @@ struct EditClearFillTests {
         #expect(EditFills.cleared(by: centre, edits: trail.edits, on: trail.template).isEmpty)
     }
 
+    /// The paint of the area under `point`.
+    static func paint(at point: SIMD2<Float>, on t: Template) throws -> SIMD3<Float> {
+        t.palette[Int(t.regions[try #require(t.region(at: point))].colorIndex)].oklab
+    }
+
+    /// A look and a repaint laid before the fill are in the paint the area had: the clear gives
+    /// that paint back as it was, not recolored by them again.
+    @Test func aClearAfterALookAndARepaintGivesThePaintBack() throws {
+        let photo = BlankTemplateTests.photo()
+        var trail = EditTrail(base: try BlankTemplateTests.blank())
+        #expect(trail.add(.look(.moonlit, strength: 1)).isMade)
+        let blue = try Self.paint(at: SIMD2(140, 20), on: trail.template)
+        #expect(trail.add(.repaint(from: blue, to: SIMD3(0.55, -0.08, -0.12), family: false)).isMade)
+        #expect(trail.add(TemplateEditor.painted(.draw(points: Self.square, closed: true, asDrawn: true), on: trail.template, photo: photo)).isMade)
+        let before = try Self.paint(at: Self.inside, on: trail.template)
+        #expect(trail.add(.fill(at: Self.inside, color: Self.pink)).isMade)
+        #expect(ColorScience.distance(try Self.paint(at: Self.inside, on: trail.template), before) > 0.05)
+        let clearing = try #require(EditFills.clearing(by: Self.inside, on: trail))
+        #expect(trail.add(clearing).isMade)
+        #expect(ColorScience.distance(try Self.paint(at: Self.inside, on: trail.template), before) < 1e-4)
+    }
+
+    /// A repaint laid between the fill and the clear repaints the paint the area had before the
+    /// fill: the clear gives the area that paint as the repaint made it.
+    @Test func aRepaintAfterTheFillRepaintsThePaintTheClearGivesBack() throws {
+        // Ink alone: the square keeps the blue half's paint, which the half keeps past the fill.
+        var trail = EditTrail(base: try BlankTemplateTests.blank())
+        #expect(trail.add(.draw(points: Self.square, closed: true, asDrawn: true)).isMade)
+        let before = try Self.paint(at: Self.inside, on: trail.template)
+        #expect(try Self.paint(at: SIMD2(140, 20), on: trail.template) == before)
+        #expect(trail.add(.fill(at: Self.inside, color: Self.pink)).isMade)
+        let repaint = Edit.repaint(from: before, to: SIMD3(0.5, -0.05, -0.1), family: false)
+        #expect(trail.add(repaint).isMade)
+        let clearing = try #require(EditFills.clearing(by: Self.inside, on: trail))
+        #expect(trail.add(clearing).isMade)
+        let now = try Self.paint(at: Self.inside, on: trail.template)
+        #expect(ColorScience.distance(now, TemplateEditor.recolor(before, by: repaint)) < 1e-4)
+        #expect(ColorScience.distance(now, before) > 0.05)
+    }
+
+    /// A trail taken up again learns a fill's paint before it once it lays the fill anew, and
+    /// keeps it as it goes back to the list it was taken up on.
+    @Test func aTrailTakenUpAgainLearnsAFillItLaysAnew() throws {
+        let (trail, _) = try Self.trail()
+        var resumed = try #require(EditTrail(base: trail.base, resuming: trail.kept))
+        #expect(resumed.paintBefore(fill: 1) == nil)
+        let list = trail.edits
+        try resumed.move(to: Array(list.prefix(3)))
+        #expect(resumed.paintBefore(fill: 1) == trail.paintBefore(fill: 1))
+        try resumed.move(to: list)
+        #expect(resumed.template.encoded() == trail.template.encoded())
+        #expect(resumed.paintBefore(fill: 1) == trail.paintBefore(fill: 1) && resumed.clearsInPlace([1]))
+    }
+
     /// On an area no fill made, or off every detail area, the clear does nothing; and it decodes as
     /// it was written.
     @Test func aClearWithNoFillThereDoesNothing() throws {

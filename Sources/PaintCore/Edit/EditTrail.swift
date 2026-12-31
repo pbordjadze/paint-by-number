@@ -48,6 +48,9 @@ public struct EditTrail: Sendable {
     /// every edit of a trail taken up again (`init(base:resuming:editor:)`), where it isn't known
     /// (`clearsInPlace(_:)`, `paintBefore(fill:)`).
     private var before: [SIMD3<Float>?] = []
+    /// How many of the first edits' `before` aren't known, nil whatever they were: a trail taken
+    /// up again knows none of its edits' until it lays them anew.
+    private var unknownBelow = 0
     /// The fingerprint of each prefix of `edits`, the empty one first: `edits.count + 1` of them.
     private var prints: [Print] = [Print()]
     /// The templates kept besides the base and the newest.
@@ -172,6 +175,8 @@ public struct EditTrail: Sendable {
         /// what a fill's area was painted before it (`EditTrail.before`).
         var made: [Bool]
         var before: [SIMD3<Float>?]
+        /// How many of its first edits' `before` aren't known (a trail taken up again).
+        var unknownBelow: Int
         /// The template, decoded, or kept as pieces shared with the other stops.
         var raw: Template?
         var shared: SharedTemplate?
@@ -309,6 +314,7 @@ public struct EditTrail: Sendable {
         edits = kept.edits
         made = kept.made
         before = Array(repeating: nil, count: kept.made.count)
+        unknownBelow = kept.made.count
         template = kept.template
         prints = Print.extended([Print()], by: kept.edits, from: 0)
     }
@@ -317,7 +323,7 @@ public struct EditTrail: Sendable {
     /// Cancel goes back to.
     public mutating func markOpening() {
         for k in stops.indices { stops[k].marked = false }
-        stops.append(Stop(count: edits.count, prints: prints, made: made, before: before, raw: template, marked: true))
+        stops.append(Stop(count: edits.count, prints: prints, made: made, before: before, unknownBelow: unknownBelow, raw: template, marked: true))
         settle()
     }
 
@@ -338,9 +344,14 @@ public struct EditTrail: Sendable {
     /// editor's rules aren't editor 12's (`TemplateEditor.sameRules`): the list, recorded with
     /// editor 12 once it holds a clear, must lay its earlier edits as they were laid.
     /// The paint (OKLab) the area of the fill at `index` of `edits` had before it, where the fill
-    /// took one area alone and the trail laid it (`clearsInPlace(_:)`).
+    /// took one area alone and the trail laid it (`clearsInPlace(_:)`), as the looks and
+    /// repaints laid since make it: the paint it would have now, had the fill not been laid. A
+    /// clear's color is the template's as it stands (`TemplateEditor.recolored` leaves it as
+    /// sent), so the recolors before the fill, already in it, are not laid on it again.
     public func paintBefore(fill index: Int) -> SIMD3<Float>? {
-        before.indices.contains(index) ? before[index] : nil
+        guard before.indices.contains(index), let paint = before[index] else { return nil }
+        return edits.indices.dropFirst(index + 1).filter { made[$0] && TemplateEditor.isRecolor(edits[$0]) }
+            .reduce(paint) { TemplateEditor.recolor($0, by: edits[$1]) }
     }
 
     public func clearsInPlace(_ indices: [Int]) -> Bool {
@@ -406,7 +417,7 @@ public struct EditTrail: Sendable {
         let (next, laid) = Self.lay(
             edit, on: template, after: recolors(before: edits.count), editor: editor, tellingGrazes: tellingGrazes)
         guard laid.verdict.isMade else { return laid }
-        if !edits.isEmpty { stops.append(Stop(count: edits.count, prints: prints, made: made, before: before, raw: template)) }
+        if !edits.isEmpty { stops.append(Stop(count: edits.count, prints: prints, made: made, before: before, unknownBelow: unknownBelow, raw: template)) }
         prints.append(prints[edits.count].then(edit))
         edits.append(edit)
         made.append(true)
@@ -433,17 +444,18 @@ public struct EditTrail: Sendable {
 
         // Where to lay from: the most edits of `target` a template at hand has laid.
         var stops = self.stops
-        let current = Stop(count: edits.count, prints: prints, made: made, before: before, raw: template)
+        let current = Stop(count: edits.count, prints: prints, made: made, before: before, unknownBelow: unknownBelow, raw: template)
         var starts = stops.filter { $0.count <= target.count && $0.key == targetPrints[$0.count] }
         if common == edits.count { starts.append(current) }
         starts.sort { $0.count > $1.count }
-        var position = 0, laidOn = base, made: [Bool] = [], before: [SIMD3<Float>?] = []
+        var position = 0, laidOn = base, made: [Bool] = [], before: [SIMD3<Float>?] = [], unknown = 0
         for start in starts {
             guard let kept = start.template() else { continue }
             position = start.count
             laidOn = kept
             made = Array(start.made.prefix(start.count))
             before = Array(start.before.prefix(start.count))
+            unknown = min(start.unknownBelow, start.count)
             break
         }
 
@@ -461,9 +473,9 @@ public struct EditTrail: Sendable {
             if position > from {
                 let distance = target.count - position
                 if distance <= Self.snapshotsKept {
-                    stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, raw: laidOn))
+                    stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, unknownBelow: unknown, raw: laidOn))
                 } else if let every = Self.spacing(at: distance, thinning: thinning), position % every == 0 {
-                    stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, shared: SharedTemplate(laidOn, pieces: &pieces)))
+                    stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, unknownBelow: unknown, shared: SharedTemplate(laidOn, pieces: &pieces)))
                 }
             }
             let edit = target[position]
@@ -491,6 +503,7 @@ public struct EditTrail: Sendable {
         edits = target
         self.made = made
         self.before = before
+        unknownBelow = unknown
         prints = targetPrints
         template = laidOn
         self.stops = stops
@@ -525,6 +538,7 @@ public struct EditTrail: Sendable {
                 if let departed = stop.departed { kept[k].departed = max(kept[k].departed ?? departed, departed) }
                 if kept[k].raw == nil { kept[k].raw = stop.raw }
                 if kept[k].shared == nil { kept[k].shared = stop.shared }
+                if stop.unknownBelow < kept[k].unknownBelow { kept[k].before = stop.before; kept[k].unknownBelow = stop.unknownBelow }
                 continue
             }
             // The newest is the trail's own.
@@ -583,10 +597,18 @@ public struct EditTrail: Sendable {
         for stop in stops { if let shared = stop.shared { counted[ObjectIdentifier(shared)] = shared } }
         // A stop on the list shown shares its prints and what each edit made with the trail, one
         // copy for all of them, not one each (at 10,000 edits, half a megabyte a stop).
-        for k in stops.indices where stops[k].count <= n && stops[k].key == prints[stops[k].count] {
+        // One laid anew since the trail was taken up again knows what its first edits' areas were
+        // painted before them; the trail learns it, as the same edits laid on the same base.
+        let onList = stops.indices.filter { stops[$0].count <= n && stops[$0].key == prints[stops[$0].count] }
+        for k in onList.sorted(by: { stops[$0].unknownBelow < stops[$1].unknownBelow }) where stops[k].unknownBelow < unknownBelow {
+            for i in stops[k].unknownBelow..<min(unknownBelow, stops[k].count) where before[i] == nil { before[i] = stops[k].before[i] }
+            if unknownBelow <= stops[k].count { unknownBelow = stops[k].unknownBelow }
+        }
+        for k in onList where unknownBelow <= stops[k].unknownBelow {
             stops[k].prints = prints
             stops[k].made = made
             stops[k].before = before
+            stops[k].unknownBelow = unknownBelow
         }
         pieces.sweep()
     }
