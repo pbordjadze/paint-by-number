@@ -134,8 +134,9 @@ struct MuseumQueryTests {
         _ = Color(museumHex: "6a8a7c")
     }
 
-    /// A work picked from a mode's + menu names the painting after itself; any other picture
-    /// keeps the name it had.
+    #if UNRELEASED
+    /// A work picked from a mode's + menu (SideStore and Debug builds) names the painting after
+    /// itself; any other picture keeps the name it had.
     @MainActor @Test func aWorkPickedInAModeNamesThePainting() throws {
         let photo = RGBAImage(width: 1, height: 1, pixels: [255, 255, 255, 255])
         #expect(ModePicture(photo: photo, sample: nil, work: "Water Lilies").title == "Water Lilies")
@@ -143,4 +144,5 @@ struct MuseumQueryTests {
         let sample = try #require(Sample.all.first)
         #expect(ModePicture(photo: photo, sample: sample).title == sample.title)
     }
+    #endif
 }

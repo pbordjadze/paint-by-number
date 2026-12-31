@@ -521,8 +521,8 @@ Saved paintings must open in every later build. The format history is documented
   five, one back each day, every new painting taking one, a mosaic too (1.0: three, the painter's
   own photos alone). Received and remade paintings are always free; no ads, no subscription. StoreKit 2 checks it on the device and
   SideStore builds sell nothing (`UnlimitedPaintings`; App/CLAUDE.md › Unlimited Paintings).
-- Ship hygiene: `Resources/PrivacyInfo.xcprivacy` is the privacy manifest (no tracking; the one
-  thing the app sends off the device is the feedback a painter chooses to send, declared as
+- Ship hygiene: `Resources/PrivacyInfo.xcprivacy` is the privacy manifest (no tracking; what the
+  app sends off the device is the feedback a painter chooses to send, declared as
   collected data not linked to them and used only for App Functionality: customer support, other
   diagnostic data, photos or videos; and from 1.7 the anonymous
   usage counts, `UsageCounts`, a step's name alone, product interaction for Analytics, not linked,

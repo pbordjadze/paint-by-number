@@ -56,7 +56,7 @@ and no third-party analytics; besides Give Feedback's Send and the Museum's down
 only a few anonymous usage counts (a step's name, nothing else: `UsageCounts`), so your photos
 and paintings stay on your iPhone or iPad unless you share them or send feedback. Its privacy manifest
 (`App/PaintByNumber/Resources/PrivacyInfo.xcprivacy`) declares no tracking and, as collected data
-not linked to you, the feedback you choose to send; the only required-reason APIs it uses
+not linked to you, the feedback you choose to send and the anonymous usage counts; the only required-reason APIs it uses
 are `UserDefaults`, for its own settings, and file timestamps, to clean up its own temporary
 exports. Third-party credits and licenses are in
 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md); the app's privacy policy is [PRIVACY.md](PRIVACY.md), and
