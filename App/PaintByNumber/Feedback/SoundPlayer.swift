@@ -15,10 +15,20 @@ import os
 ///
 /// The engine and everything below live on `queue`, which plays the sounds in the order they're
 /// asked for: starting the engine blocks its caller, on CI's simulator long enough that a
-/// painting screen starting it on the main thread stopped answering.
+/// painting screen starting it on the main thread stopped answering. Making the engine and its
+/// nodes waits on Audio Toolbox's lock too, seconds on CI's simulator while another player's
+/// engine started, so they are made on `queue` as well, the first time a sound sets up,
+/// not where the player is made (the main thread, as the painting screen first appears).
 nonisolated final class SoundPlayer: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.pbordjadze.paintbynumber.sounds", qos: .userInitiated)
-    private let engine = AVAudioEngine()
+    private var madeEngine: AVAudioEngine?
+    /// Made at its first use, on `queue` (a `lazy` property is refused in a `nonisolated` type).
+    private var engine: AVAudioEngine {
+        if let madeEngine { return madeEngine }
+        let made = AVAudioEngine()
+        madeEngine = made
+        return made
+    }
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
     private var voices: [AVAudioPlayerNode] = []
     private var nextVoice = 0
@@ -32,7 +42,13 @@ nonisolated final class SoundPlayer: @unchecked Sendable {
     private var eraMade: [EraVoice: AVAudioPCMBuffer] = [:]
     /// The voice of the hidden modes' long sounds (a passage, an era's bell, a finish), so the
     /// short ones going round `voices` never cut one off.
-    private let longVoice = AVAudioPlayerNode()
+    private var madeLongVoice: AVAudioPlayerNode?
+    private var longVoice: AVAudioPlayerNode {
+        if let madeLongVoice { return madeLongVoice }
+        let made = AVAudioPlayerNode()
+        madeLongVoice = made
+        return made
+    }
     #endif
     private var isBuilt = false
     private var isSetUp = false
@@ -361,7 +377,7 @@ nonisolated final class SoundPlayer: @unchecked Sendable {
     /// interruptions round, painting-company row 263). The next sound starts it again.
     func rest() {
         queue.async { [self] in
-            if engine.isRunning { engine.pause() }
+            if isBuilt, engine.isRunning { engine.pause() }
         }
     }
 
