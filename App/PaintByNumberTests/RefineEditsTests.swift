@@ -108,7 +108,7 @@ struct RefineEditsTests {
         #expect(RefineNote.Kind(declined: .erase(path: [], radius: 1)) == .notErased)
         #expect(RefineNote.Kind(declined: .eraseLine(at: .zero)) == .notErased)
         #expect(RefineNote.Kind(declined: .fill(at: .zero, color: .zero)) == .notFilled)
-        #expect(RefineNote.Kind(declined: .clearFill(at: .zero, color: .zero)) == .notFilled)
+        #expect(RefineNote.Kind(declined: .clearFill(at: .zero, color: .zero)) == .notCleared)
         #expect(RefineNote.Kind(declined: .split(points: [])) == .notSplit)
         #expect(RefineNote.Kind(declined: .cellEdge(points: [])) == .notDivided)
         #expect(RefineNote.Kind(declined: .merge(points: [])) == .notMerged)
@@ -124,7 +124,7 @@ struct RefineEditsTests {
         #expect(RefineNote.Kind(declined: .reshape(from: .zero, to: .one, target: .edge), because: .lineHeldThere) == .grabEdge)
         #expect(RefineNote.Kind(declined: .moveLabel(from: .zero, to: .one), because: .noNumberNear) == .grabNumber)
         #expect(RefineNote.Kind(declined: .paintArea(at: .zero, color: .zero)) == .notRecolored)
-        let kinds: [RefineNote.Kind] = [.notDrawn, .notErased, .notFilled, .notSplit, .notDivided, .notMerged, .notPainted,
+        let kinds: [RefineNote.Kind] = [.notDrawn, .notErased, .notFilled, .notCleared, .notSplit, .notDivided, .notMerged, .notPainted,
                                         .notReshaped, .notMoved, .tooSmall, .grabNumber, .grabLine, .grabEdge, .doublesBack,
                                         .tapLine, .pickPaint, .left(1), .left(3), .full, .oneArea]
         let texts = kinds.map { RefineNote(kind: $0).text }
@@ -192,5 +192,19 @@ struct RefineEditsTests {
             _ = notes.made(tooSmall: false, at: now)
         }
         #expect(notes.wouldSay(at: now + .seconds(1)))
+    }
+
+    /// A line laid without telling a graze (`wouldSay` false as it was sent) says nothing as it
+    /// lands, even past the quiet spell, and starts the spell again as a shape too small does.
+    @Test func aLineLaidUntoldSaysNothingAsItLands() {
+        var notes = TooSmallNotes()
+        let start = ContinuousClock.now
+        var said = notes.made(tooSmall: true, at: start)
+        #expect(said)
+        let late = start + TooSmallNotes.quietTime + .seconds(5)
+        for k in 0..<TooSmallNotes.quietEdits + 1 { _ = notes.made(tooSmall: false, at: start + .seconds(Double(k))) }
+        said = notes.made(tooSmall: true, at: late, told: false)
+        #expect(!said)
+        #expect(!notes.wouldSay(at: late + .seconds(1)), "the untold one keeps the spell quiet")
     }
 }

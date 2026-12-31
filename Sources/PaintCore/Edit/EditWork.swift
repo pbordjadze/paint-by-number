@@ -86,6 +86,8 @@ struct EditWork {
         var lines = 0, joins = 0, regionsSplit = 0, regionsMerged = 0, detailAreas = 0, strokes = 0, erased = 0
         var fills = 0, paintsAdded = 0, recolored = 0, paintsChanged = 0, paintsMerged = 0, reshaped = 0, labelsMoved = 0
         var declined: [SIMD2<Float>] = []
+        /// A fill that took one area alone: the paint (OKLab) the area had before it.
+        var paintBefore: SIMD3<Float>?
         var touched = Set<Int>()
         /// The pieces drawn lines cut regions into (`splitRegion`).
         var pieces = Set<Int>()

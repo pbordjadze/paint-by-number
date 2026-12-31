@@ -9,8 +9,23 @@ nonisolated struct Artwork: Identifiable, Hashable, Codable, Sendable {
     /// `formatVersion` bump or a new *required* template chunk. Such apps list the artwork
     /// read-only (`needsNewerApp`) instead of misreading it. Set whenever the folder's
     /// template is written; opening or painting keeps the recorded format.
-    /// 1: format-1 templates. 2: templates are written in `Template.formatVersion` 2.
-    static let currentFormat = 2
+    /// 1: format-1 templates. 2: templates are written in `Template.formatVersion` 2. 3: the
+    /// painting's refinements fold edits into a base kept beside them, or a photo's painting is
+    /// frozen past `TemplateRefinements.maximumEdits` (painting-company row 405): an app before
+    /// 3 reads such refinements as a recipe of only the edits kept and would make the painting
+    /// again from its photo, losing the rest, so it lists the painting read-only. Only those
+    /// paintings are written as 3 (`format(for:)`); every other one is written as 2, as before.
+    static let currentFormat = 3
+    /// What a painting whose refinements fold nothing is written as.
+    static let plainFormat = 2
+
+    /// What a painting with `refinements` is written as: 3 when they fold edits or freeze a
+    /// photo's painting, else `plainFormat`.
+    static func format(for refinements: TemplateRefinements?) -> Int {
+        guard let refinements else { return plainFormat }
+        return refinements.folded > 0 || refinements.edits.count > TemplateRefinements.maximumEdits
+            ? currentFormat : plainFormat
+    }
 
     var id: UUID
     var title: String
@@ -101,7 +116,7 @@ nonisolated struct Artwork: Identifiable, Hashable, Codable, Sendable {
         completedAt = progress?.isComplete == true ? self.modifiedAt : nil
         thumbnailVersion = 1
         self.sampleName = sampleName
-        format = Self.currentFormat
+        format = Self.plainFormat
     }
 
     var fractionComplete: Double {
@@ -152,7 +167,7 @@ nonisolated struct Artwork: Identifiable, Hashable, Codable, Sendable {
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         nicknameVersion = (try? c.decodeIfPresent(Int.self, forKey: .nicknameVersion)) ?? 1
-        format = try c.decodeIfPresent(Int.self, forKey: .format) ?? Self.currentFormat
+        format = try c.decodeIfPresent(Int.self, forKey: .format) ?? Self.plainFormat
         guard format <= Self.currentFormat else {
             // A newer app may have changed any field; take what still reads so the gallery can
             // show the artwork (and offer to delete it) instead of hiding it.

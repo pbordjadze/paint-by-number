@@ -1884,11 +1884,14 @@ final class CreateModel {
         // lies, one edit laid after the rest, when it took one area alone (`EditFills.clearing`,
         // editor 12); else out of the list, which lays every edit after it again (minutes,
         // thousands of edits on) and brings back the cells it joined.
+        // A clear that then changes nothing or is declined takes them out of the list instead.
+        var clearsFills: [Int]?
         if tapped, case .fill(let point, _) = edit {
             let cleared = EditFills.cleared(by: point, edits: before.edits, on: current.template)
-            if !cleared.isEmpty, current.edits == before.edits, prior.count < before.editLimit, let photo = source?.image,
-               let clearing = EditFills.clearing(by: point, on: current, photo: photo) {
+            if !cleared.isEmpty, current.edits == before.edits, prior.count < before.editLimit,
+               let clearing = EditFills.clearing(by: point, on: current) {
                 edit = clearing
+                clearsFills = cleared
             } else if !cleared.isEmpty {
                 var next = before
                 next.edits = before.edits.indices.filter { !cleared.contains($0) }.map { before.edits[$0] }
@@ -1905,10 +1908,13 @@ final class CreateModel {
         }
         var next = before
         next.edits = prior + [edit]
+        // Whether a graze is told from a shape too small decides, as the line lands, whether a
+        // shape too small is said (`TooSmallNotes.made(tooSmall:at:told:)`).
+        let tells = tooSmallNotes.wouldSay(at: .now)
         do {
             let laid = try await Self.laying(
                 edit, on: current, after: prior, photo: source?.image, settings: key.settings, refinements: next,
-                style: previewStyle, tellingGrazes: tooSmallNotes.wouldSay(at: .now))
+                style: previewStyle, tellingGrazes: tells)
             next.edits[next.edits.count - 1] = laid.edit
             guard refinements == before, trailKey == key else {
                 // The photo it was made on is gone (`forgetEdits`): it has no place among another's.
@@ -1933,6 +1939,14 @@ final class CreateModel {
                 handled(serial)
                 return
             }
+            if let cleared = clearsFills, !laid.verdict.isMade {
+                var out = before
+                out.edits = before.edits.indices.filter { !cleared.contains($0) }.map { before.edits[$0] }
+                history.push(before)
+                await settle(on: out)
+                handled(serial)
+                return
+            }
             switch laid.verdict {
             case .made(let tooSmall):
                 history.take(before, step: placement.isStep)
@@ -1953,7 +1967,7 @@ final class CreateModel {
                         \(now.regions.count) and \(now.palette.count) after
                         """)
                 }
-                if tooSmallNotes.made(tooSmall: tooSmall, at: .now) { say(.tooSmall) }
+                if tooSmallNotes.made(tooSmall: tooSmall, at: .now, told: tells) { say(.tooSmall) }
                 if TemplateEditor.isRecolor(laid.edit), laid.trail.template.palette.count < current.template.palette.count {
                     say(.alike)
                 }

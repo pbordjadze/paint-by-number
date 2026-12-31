@@ -28,20 +28,22 @@ struct EditClearFillTests {
         return (trail, photo)
     }
 
-    /// The square goes back to an ordinary area in the photo's color, the paint the fill brought
-    /// leaves, and everything drawn after the fill stays as it is: the same template as the fill
-    /// taken out of the list, but for the area's number and the order of the paints.
+    /// The square goes back to an ordinary area in the paint it had before the fill, the paint the
+    /// fill brought leaves, and everything drawn after the fill stays as it is: the same template
+    /// as the fill taken out of the list, but for the area's number.
     @Test func aFillTakenOutWhereItLiesIsTheListWithoutIt() throws {
-        var (trail, photo) = try Self.trail()
+        var (trail, _) = try Self.trail()
         let filled = trail.template
         let area = try #require(filled.region(at: Self.inside))
         #expect(filled.isDetailRegion(area) && filled.palette.count == 2)
         let fills = EditFills.cleared(by: Self.inside, edits: trail.edits, on: filled)
         #expect(fills == [1])
         #expect(trail.clearsInPlace(fills))
-        let clearing = try #require(EditFills.clearing(by: Self.inside, on: trail, photo: photo))
+        let clearing = try #require(EditFills.clearing(by: Self.inside, on: trail))
         guard case .clearFill(let at, _) = clearing else { Issue.record("not a clear: \(clearing)"); return }
         #expect(at == Self.inside)
+        #expect(clearing == .clearFill(at: Self.inside, color: try #require(trail.paintBefore(fill: 1))))
+        #expect(trail.paintBefore(fill: 0) == nil, "a draw is no fill")
         #expect(trail.add(clearing).isMade)
         let cleared = trail.template
         expectValid(cleared)
@@ -51,7 +53,7 @@ struct EditClearFillTests {
         let removed = without.template
         #expect(cleared.regions.count == removed.regions.count && cleared.edges == removed.edges && cleared.points == removed.points)
         #expect(cleared.detailRegions == removed.detailRegions && Set(cleared.palette) == Set(removed.palette))
-        // The square's paint went with the fill and comes back last: the same colors, numbered anew.
+        // The square takes back the paint it had: the same colors in the same places.
         #expect(cleared.regions.indices.map { cleared.palette[Int(cleared.regions[$0].colorIndex)] }
             == removed.regions.indices.map { removed.palette[Int(removed.regions[$0].colorIndex)] })
         #expect(cleared.lineArt == removed.lineArt && cleared.regionMap == removed.regionMap)
@@ -72,7 +74,7 @@ struct EditClearFillTests {
         let fills = EditFills.cleared(by: Self.inside + SIMD2(4, 0), edits: trail.edits, on: trail.template)
         #expect(fills == [2])
         #expect(!trail.clearsInPlace(fills))
-        #expect(EditFills.clearing(by: Self.inside + SIMD2(4, 0), on: trail, photo: photo) == nil)
+        #expect(EditFills.clearing(by: Self.inside + SIMD2(4, 0), on: trail) == nil)
     }
 
     /// A trail taken up again doesn't know which fills joined cells: they are taken out of the list.
@@ -80,6 +82,7 @@ struct EditClearFillTests {
         let (trail, _) = try Self.trail()
         let resumed = try #require(EditTrail(base: trail.base, resuming: trail.kept))
         #expect(trail.clearsInPlace([1]) && !resumed.clearsInPlace([1]))
+        #expect(resumed.paintBefore(fill: 1) == nil && EditFills.clearing(by: Self.inside, on: resumed) == nil)
         #expect(!trail.clearsInPlace([0]), "a draw is no fill")
         #expect(!trail.clearsInPlace([]) && !trail.clearsInPlace([99]))
     }
@@ -90,9 +93,54 @@ struct EditClearFillTests {
         for editor in [9, 10] {
             let (trail, photo) = try Self.trail(editor: editor)
             #expect(!trail.clearsInPlace([1]))
-            #expect(EditFills.clearing(by: Self.inside, on: trail, photo: photo) == nil)
+            #expect(EditFills.clearing(by: Self.inside, on: trail) == nil)
         }
         #expect(try Self.trail(editor: 11).0.clearsInPlace([1]), "11's rules are 12's")
+    }
+
+    /// A narrow strip between two lines across the blue half, a detail area as drawn (room only
+    /// for a detail area's number), filled; and a point in it.
+    static func detailShape(fill color: (SIMD3<Float>) -> SIMD3<Float>) throws -> (EditTrail, SIMD2<Float>) {
+        let photo = BlankTemplateTests.photo()
+        for gap in stride(from: Float(3), through: 24, by: 1) {
+            var trail = EditTrail(base: try BlankTemplateTests.blank())
+            for y in [Float(50), 50 + gap] {
+                let line = TemplateEditor.painted(.draw(points: [SIMD2(90, y), SIMD2(160, y)], asDrawn: true), on: trail.template, photo: photo)
+                guard trail.add(line).isMade else { break }
+            }
+            guard trail.edits.count == 2 else { continue }
+            let centre = SIMD2<Float>(125, 50 + gap / 2)
+            guard let r = trail.template.region(at: centre), trail.template.isDetailRegion(r) else { continue }
+            let paint = trail.template.palette[Int(trail.template.regions[r].colorIndex)].oklab
+            guard trail.add(.fill(at: centre, color: color(paint))).isMade else { continue }
+            return (trail, centre)
+        }
+        throw TemplateEditor.Failure.unsupported("no gap makes a detail area")
+    }
+
+    /// A fill of a detail area in the paint it had: its clear in place changes nothing (the app
+    /// and pbn take the fill out of the list instead).
+    @Test func aClearThatWouldChangeNothingIsNothing() throws {
+        var (trail, centre) = try Self.detailShape { $0 }
+        let fills = EditFills.cleared(by: centre, edits: trail.edits, on: trail.template)
+        #expect(fills == [2] && trail.clearsInPlace(fills))
+        let clearing = try #require(EditFills.clearing(by: centre, on: trail))
+        #expect(trail.add(clearing) == .nothing)
+    }
+
+    /// A detail area filled another paint and cleared takes back its paint and stays a detail
+    /// area, as it was drawn: no fill is found there any more, so a tap fills it again.
+    @Test func aClearedDetailAreaHasNoFillLeft() throws {
+        var (trail, centre) = try Self.detailShape { _ in Self.pink }
+        var shown = EditTrail(base: trail.base)
+        try shown.move(to: Array(trail.edits.prefix(2)))
+        let clearing = try #require(EditFills.clearing(by: centre, on: trail))
+        #expect(trail.add(clearing).isMade)
+        let area = try #require(trail.template.region(at: centre))
+        #expect(trail.template.isDetailRegion(area))
+        #expect(trail.template.palette[Int(trail.template.regions[area].colorIndex)].oklab
+            == shown.template.palette[Int(shown.template.regions[area].colorIndex)].oklab)
+        #expect(EditFills.cleared(by: centre, edits: trail.edits, on: trail.template).isEmpty)
     }
 
     /// On an area no fill made, or off every detail area, the clear does nothing; and it decodes as

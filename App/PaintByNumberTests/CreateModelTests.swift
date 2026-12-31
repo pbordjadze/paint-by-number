@@ -821,6 +821,10 @@ struct CreateModelTests {
             #expect(model.refinements.editorVersion >= TemplateEditor.clearFillVersion)
             #expect(cleared.regionMap == before.regionMap && cleared.detailRegions == before.detailRegions)
             #expect(cleared.lineArt == before.lineArt)
+            // The area takes back the paint it had before the fill.
+            let area = try #require(before.region(at: point))
+            #expect(cleared.palette[Int(cleared.regions[area].colorIndex)].oklab == before.palette[Int(before.regions[area].colorIndex)].oklab)
+            #expect(Set(cleared.palette.map(\.oklab)) == Set(before.palette.map(\.oklab)))
         } else {
             #expect(model.refinements.edits.isEmpty)
             #expect(cleared == before)

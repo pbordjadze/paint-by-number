@@ -42,10 +42,11 @@ public struct EditTrail: Sendable {
     public private(set) var template: Template
     /// Whether each of `edits` changed the template it was laid on.
     private var made: [Bool] = []
-    /// Whether each of `edits` may have joined areas (`Outcome.regionsMerged`): true where it did,
-    /// and for every edit of a trail taken up again (`init(base:resuming:editor:)`), which isn't
-    /// known (`clearsInPlace(_:)`).
-    private var joined: [Bool] = []
+    /// For each of `edits` that was a fill taking one area alone, the paint (OKLab) the area had
+    /// before it (`Outcome.paintBefore`); nil for every other edit, a fill that joined areas, and
+    /// every edit of a trail taken up again (`init(base:resuming:editor:)`), where it isn't known
+    /// (`clearsInPlace(_:)`, `paintBefore(fill:)`).
+    private var before: [SIMD3<Float>?] = []
     /// The fingerprint of each prefix of `edits`, the empty one first: `edits.count + 1` of them.
     private var prints: [Print] = [Print()]
     /// The templates kept besides the base and the newest.
@@ -161,9 +162,9 @@ public struct EditTrail: Sendable {
         /// The prints of the list it was laid from (at least `count + 1`).
         let prints: [Print]
         /// Whether each edit of that list changed the template (at least `count`), and may have
-        /// joined areas.
+        /// what a fill's area was painted before it (`EditTrail.before`).
         let made: [Bool]
-        let joined: [Bool]
+        let before: [SIMD3<Float>?]
         /// The template, decoded, or `data`, its encoding.
         var raw: Template?
         var data: Data?
@@ -298,7 +299,7 @@ public struct EditTrail: Sendable {
         self.editor = editor
         edits = kept.edits
         made = kept.made
-        joined = kept.made
+        before = Array(repeating: nil, count: kept.made.count)
         template = kept.template
         prints = Print.extended([Print()], by: kept.edits, from: 0)
     }
@@ -307,7 +308,7 @@ public struct EditTrail: Sendable {
     /// Cancel goes back to.
     public mutating func markOpening() {
         for k in stops.indices { stops[k].marked = false }
-        stops.append(Stop(count: edits.count, prints: prints, made: made, joined: joined, raw: template, marked: true))
+        stops.append(Stop(count: edits.count, prints: prints, made: made, before: before, raw: template, marked: true))
         settle()
     }
 
@@ -327,8 +328,14 @@ public struct EditTrail: Sendable {
     /// out of the list instead, which brings the cells back. So is any fill of a trail whose
     /// editor's rules aren't editor 12's (`TemplateEditor.sameRules`): the list, recorded with
     /// editor 12 once it holds a clear, must lay its earlier edits as they were laid.
+    /// The paint (OKLab) the area of the fill at `index` of `edits` had before it, where the fill
+    /// took one area alone and the trail laid it (`clearsInPlace(_:)`).
+    public func paintBefore(fill index: Int) -> SIMD3<Float>? {
+        before.indices.contains(index) ? before[index] : nil
+    }
+
     public func clearsInPlace(_ indices: [Int]) -> Bool {
-        TemplateEditor.sameRules(editor, TemplateEditor.clearFillVersion) && !indices.isEmpty && indices.allSatisfy { $0 >= 0 && $0 < edits.count && made[$0] && !joined[$0] && edits[$0].kind == .fill }
+        TemplateEditor.sameRules(editor, TemplateEditor.clearFillVersion) && !indices.isEmpty && indices.allSatisfy { $0 >= 0 && $0 < edits.count && made[$0] && before[$0] != nil && edits[$0].kind == .fill }
     }
 
     /// What one edit did to the template it was laid on.
@@ -390,11 +397,11 @@ public struct EditTrail: Sendable {
         let (next, laid) = Self.lay(
             edit, on: template, after: recolors(before: edits.count), editor: editor, tellingGrazes: tellingGrazes)
         guard laid.verdict.isMade else { return laid }
-        if !edits.isEmpty { stops.append(Stop(count: edits.count, prints: prints, made: made, joined: joined, raw: template)) }
+        if !edits.isEmpty { stops.append(Stop(count: edits.count, prints: prints, made: made, before: before, raw: template)) }
         prints.append(prints[edits.count].then(edit))
         edits.append(edit)
         made.append(true)
-        joined.append(laid.outcome.regionsMerged > 0)
+        before.append(laid.outcome.paintBefore)
         template = next
         settle()
         return laid
@@ -417,17 +424,17 @@ public struct EditTrail: Sendable {
 
         // Where to lay from: the most edits of `target` a template at hand has laid.
         var stops = self.stops
-        let current = Stop(count: edits.count, prints: prints, made: made, joined: joined, raw: template)
+        let current = Stop(count: edits.count, prints: prints, made: made, before: before, raw: template)
         var starts = stops.filter { $0.count <= target.count && $0.key == targetPrints[$0.count] }
         if common == edits.count { starts.append(current) }
         starts.sort { $0.count > $1.count }
-        var position = 0, laidOn = base, made: [Bool] = [], joined: [Bool] = []
+        var position = 0, laidOn = base, made: [Bool] = [], before: [SIMD3<Float>?] = []
         for start in starts {
             guard let kept = start.template() else { continue }
             position = start.count
             laidOn = kept
             made = Array(start.made.prefix(start.count))
-            joined = Array(start.joined.prefix(start.count))
+            before = Array(start.before.prefix(start.count))
             break
         }
 
@@ -445,9 +452,9 @@ public struct EditTrail: Sendable {
             if position > from {
                 let distance = target.count - position
                 if distance <= Self.snapshotsKept {
-                    stops.append(Stop(count: position, prints: targetPrints, made: made, joined: joined, raw: laidOn))
+                    stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, raw: laidOn))
                 } else if let every = Self.spacing(at: distance, thinning: thinning), position % every == 0 {
-                    stops.append(Stop(count: position, prints: targetPrints, made: made, joined: joined, data: laidOn.encoded()))
+                    stops.append(Stop(count: position, prints: targetPrints, made: made, before: before, data: laidOn.encoded()))
                 }
             }
             let edit = target[position]
@@ -459,7 +466,7 @@ public struct EditTrail: Sendable {
                 (next, laid) = Self.lay(moved, on: laidOn, after: recolors, editor: editor, tellingGrazes: tellingGrazes)
             }
             made.append(laid.verdict.isMade)
-            joined.append(laid.verdict.isMade && laid.outcome.regionsMerged > 0)
+            before.append(laid.verdict.isMade ? laid.outcome.paintBefore : nil)
             switch laid.verdict {
             case .made(let tooSmall):
                 replay.made += 1
@@ -474,7 +481,7 @@ public struct EditTrail: Sendable {
         if common < edits.count { departures += 1 }
         edits = target
         self.made = made
-        self.joined = joined
+        self.before = before
         prints = targetPrints
         template = laidOn
         self.stops = stops

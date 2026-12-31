@@ -176,11 +176,14 @@ nonisolated struct TooSmallNotes: Sendable {
     }
 
     /// An edit was made at `now`; `tooSmall`, whether it left a shape too small for a number.
-    /// Whether to say so.
-    mutating func made(tooSmall: Bool, at now: ContinuousClock.Instant) -> Bool {
+    /// Whether to say so. `told`: what `wouldSay` answered as it was sent; a line laid without
+    /// telling a graze from a shape too small says nothing as it lands, whenever that is, though
+    /// it keeps the spell quiet as a shape too small would.
+    mutating func made(tooSmall: Bool, at now: ContinuousClock.Instant, told: Bool = true) -> Bool {
         count += 1
         guard tooSmall else { return false }
         defer { last = (now, count) }
+        guard told else { return false }
         guard let last else { return true }
         return now - last.at >= Self.quietTime && count - last.count > Self.quietEdits
     }
@@ -198,6 +201,8 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         case notErased
         /// A shape that could not be filled (no room for the number of its paint).
         case notFilled
+        /// A tap in a filled area whose fill could not be taken out again.
+        case notCleared
         /// A Color Splitter stroke that could not split an area (it closed none off, or its sides
         /// would keep one paint).
         case notSplit
@@ -253,7 +258,8 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
                 self = grabbedNothing ? (target == .edge ? .grabEdge : .grabLine) : .notReshaped
             case .moveLabel: self = reason == .noNumberNear ? .grabNumber : .notMoved
             case .erase, .eraseLine: self = .notErased
-            case .fill, .clearFill: self = .notFilled
+            case .fill: self = .notFilled
+            case .clearFill: self = .notCleared
             case .look, .repaint, .paintArea: self = .notRecolored
             }
         }
@@ -273,6 +279,9 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         case .notFilled:
             String(localized: "refine.note.notFilled", defaultValue: "That shape couldn’t be filled.",
                    comment: "Refine screen toast: a Fill tap could not make its shape an area (no room for the number of its paint); nothing changed")
+        case .notCleared:
+            String(localized: "refine.note.notCleared", defaultValue: "That fill couldn’t be taken out.",
+                   comment: "Refine screen toast: a tap in an area Make Cell filled could not take that fill out again; nothing changed")
         case .notSplit:
             String(localized: "refine.note.notSplit", defaultValue: "That area couldn’t be split there.",
                    comment: "Refine screen toast: a Color Splitter stroke could not divide an area's color (it closed off no area, or both sides would have kept the same paint); nothing changed")
@@ -345,7 +354,7 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
         case .grabNumber, .grabLine, .grabEdge, .tapLine, .pickPaint: "hand.point.up.left"
         case .alike, .repainted: "swatchpalette"
         case .restored: "clock.arrow.circlepath"
-        case .notDrawn, .doublesBack, .notErased, .notFilled, .notSplit, .notDivided, .notMerged, .oneArea, .notPainted, .notReshaped,
+        case .notDrawn, .doublesBack, .notErased, .notFilled, .notCleared, .notSplit, .notDivided, .notMerged, .oneArea, .notPainted, .notReshaped,
              .notMoved, .notRecolored, .left, .full:
             "exclamationmark.circle"
         }

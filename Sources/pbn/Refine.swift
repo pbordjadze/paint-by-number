@@ -221,6 +221,8 @@ func runRefine(_ options: Options) throws {
         var edit: TemplateEditor.Edit?
         var step = RefineReport.Step(tool: g.tool, caption: g.caption, verdict: "none", picture: "", touches: "", milliseconds: 0)
         var target: [TemplateEditor.Edit]?
+        // A fill's clear in place that changes nothing takes the fills out of the list instead.
+        var fallback: [TemplateEditor.Edit]?
 
         switch g.tool {
         case "pen":
@@ -309,9 +311,11 @@ func runRefine(_ options: Options) throws {
             let cleared = EditFills.cleared(by: canvasAt, edits: trail.edits, on: t)
             if cleared.isEmpty {
                 edit = .fill(at: canvasAt, color: LineEdit.photoColor(at: at, in: photo))
-            } else if let clearing = EditFills.clearing(by: canvasAt, on: trail, photo: photo) {
-                // Taken out where it lies, as the app takes it (`CreateModel.lay`).
+            } else if let clearing = EditFills.clearing(by: canvasAt, on: trail) {
+                // Taken out where it lies, as the app takes it (`CreateModel.lay`), or out of the
+                // list should that change nothing.
                 edit = clearing
+                fallback = trail.edits.indices.filter { !cleared.contains($0) }.map { trail.edits[$0] }
             } else {
                 target = trail.edits.indices.filter { !cleared.contains($0) }.map { trail.edits[$0] }
                 step.verdict = "cleared"
@@ -347,10 +351,16 @@ func runRefine(_ options: Options) throws {
             // The counts below are of this laying, the one that made the template, its colors
             // through the looks and repaints before it.
             let laid = trail.lay(painted)
+            let tookOut = fallback != nil && !laid.verdict.isMade
+            if let fallback, tookOut { try trail.move(to: fallback) }
             let layTook = ContinuousClock.now - laying
             step.layMilliseconds = Double(layTook.components.seconds) * 1000 + Double(layTook.components.attoseconds) / 1e15
             let outcome = laid.outcome
-            switch laid.verdict {
+            switch tookOut ? .made(tooSmall: false) : laid.verdict {
+            case .made where tookOut:
+                undo.append(before)
+                redo.removeAll()
+                step.verdict = "cleared"
             case .made(let tooSmall):
                 undo.append(before)
                 redo.removeAll()

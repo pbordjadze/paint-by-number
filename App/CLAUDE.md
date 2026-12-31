@@ -968,7 +968,9 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   what comes next); Make Cell's tap (`RefineTool.fill`) makes the closed shape under it an area of its own in the photo's color
   there (a detail area, its number down to half size), and a tap in a filled area takes that fill
   out (`EditFills`: where it lies, `.clearFill`, editor 12, when the fill took that area
-  alone; else out of the list, laying every edit after it again). Edit Paint (backlog row 38) shows the painting and `RefineColorsPanel`: the paints, one picked
+  alone, the area taking back the paint it had, `EditTrail.paintBefore(fill:)`; else, or where
+  that clear would change nothing or is declined, out of the list, laying every edit after it
+  again; a clear that fails says so, `RefineNote.Kind.notCleared`). Edit Paint (backlog row 38) shows the painting and `RefineColorsPanel`: the paints, one picked
   there or by a tap on its area taking a new color from the system `ColorPicker` (its family
   along while Similar Colors Too is on; laid once the picker rests, or as the panel or the
   area's card goes, `RefinePendingPick`, but never over what Cancel put back,
@@ -1346,7 +1348,10 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   sliders, suggestion and length chip gone (`isBlankStart`, `PaintingDocument.isFolded`), text
   corrections ignored, never made again from the photo, but still a painting of its photo (its
   title, Peek at the Photo); undone back to 3,000 before a save folded it, it is a recipe again
-  (`aFrozenPainting…`).
+  (`aFrozenPainting…`). A painting whose refinements fold or freeze is written as
+  `Artwork` format 3 (`Artwork.format(for:)`), which every app before it lists read-only, as they
+  would make it again from the photo with only its kept edits; every other painting stays 2
+  (`aFoldedPaintingIsWrittenForAppsThatKnowFolds`).
 - Compact windows (iPhone) show one slider at a time in the card, Colors first, under a
   segmented chooser (`TemplatePreviewView.settingChooser`; Paul's calmer menus, October 18); the
   iPad's card shows all four. In SideStore and Debug builds (`#if UNRELEASED`) the card folds them away until

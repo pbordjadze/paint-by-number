@@ -2,7 +2,7 @@ import Foundation
 import PaintCore
 
 // `editor-bench trail <template.pbnt> <edits.json> <N> [--check] [--steps <out.csv>] [--adds-only]
-// [--save <template.pbnt>] [--photo <working.ppm>] [--no-take-back]`: Refine's history on a list's first N edits, timed as the app asks
+// [--save <template.pbnt>] [--no-take-back]`: Refine's history on a list's first N edits, timed as the app asks
 // for it (`EditTrail`): the edits added one by one (Refine opened 300 edits before the end,
 // `markOpening`), Undo 300 times in a row and Redo as many,
 // Cancel, a fill taken out of the middle at three depths and its Undo, the same fill taken out
@@ -140,22 +140,19 @@ func trailBench(_ args: [String]) throws {
     }
 
     // The same fills taken out where they lie (editor 12: `.clearFill` laid after the rest, as
-    // Refine's tap does when the fill took one area alone), and that clear's Undo. The clear takes
-    // the photo's color there (`EditFills.clearing`) with --photo, else the fill's own, which
-    // leaves a fill of an area that was a detail area already as it is.
-    var clearPhoto: RGBAImage?
-    if let i = args.firstIndex(of: "--photo"), i + 1 < args.count {
-        clearPhoto = try Netpbm.read(try Data(contentsOf: URL(fileURLWithPath: args[i + 1])))
-    }
+    // Refine's tap does when the fill took one area alone, its color the paint the area had
+    // before, `EditFills.clearing`), and that clear's Undo.
     for depth in [10, 100, 1000] where depth < list.count {
         guard let at = list.indices.reversed().first(where: { list.count - $0 >= depth && isFill(list[$0]) }),
-              case .fill(let point, let color) = list[at] else { continue }
+              case .fill(let point, _) = list[at] else { continue }
         let fills = EditFills.cleared(by: point, edits: list, on: trail.template)
         guard fills.contains(at) else { print("fill \(list.count - at) from the end: no longer shows"); continue }
         guard trail.clearsInPlace(fills) else {
             print("fill \(list.count - at) from the end: joined cells, taken out of the list only"); continue
         }
-        let clear = clearPhoto.flatMap { EditFills.clearing(by: point, on: trail, photo: $0) } ?? .clearFill(at: point, color: color)
+        guard let clear = EditFills.clearing(by: point, on: trail) else {
+            print("fill \(list.count - at) from the end: its paint before isn't known, taken out of the list only"); continue
+        }
         let (laid, clearMs) = timed { trail.lay(clear) }
         let detail = trail.template.region(at: point).map(trail.template.isDetailRegion) ?? true
         let (_, undoMs) = try timed { try trail.move(to: list, tellingGrazes: false) }

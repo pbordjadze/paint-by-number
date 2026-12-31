@@ -45211,6 +45211,78 @@
         }
       }
     },
+    "refine.note.notCleared" : {
+      "comment" : "Refine screen toast: a tap in an area Make Cell filled could not take that fill out again; nothing changed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Füllung ließ sich nicht entfernen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That fill couldn’t be taken out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese relleno no se pudo quitar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de retirer ce remplissage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile togliere quel riempimento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その塗りつぶしは取り消せませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 채우기를 지울 수 없었어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die vulling kon niet weggehaald worden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível tirar esse preenchimento."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法去掉这个填充。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法去掉那個填色。"
+          }
+        }
+      }
+    },
     "refine.note.notDrawn" : {
       "comment" : "Refine screen toast: a line the painter drew could not be added to the drawing (it lay too close to other lines; a line that doubles back on itself has its own note); nothing changed",
       "extractionState" : "manual",

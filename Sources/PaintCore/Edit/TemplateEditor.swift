@@ -375,6 +375,9 @@ public enum TemplateEditor {
         /// Where a cut was not made because the piece had no room for a number: the piece's
         /// centre.
         public var tooSmall: [SIMD2<Float>] = []
+        /// A fill that took one area alone: the paint (OKLab) the area had before it, which a
+        /// clear in place gives it back (`EditFills.clearing`); nil for any other edit.
+        public var paintBefore: SIMD3<Float>?
         /// Regions of the new template a drawn line cut a region into (each piece, the one that
         /// kept the region's index too).
         public var pieces: [Int] = []
@@ -619,6 +622,7 @@ public enum TemplateEditor {
         outcome.labelsMoved = s.labelsMoved
         outcome.pieces = mapping.pieces
         outcome.tooSmall = s.declined
+        outcome.paintBefore = s.paintBefore
         outcome.touchedRegions = mapping.touched
         outcome.continued = mapping.continued
         return (result, outcome)

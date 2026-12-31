@@ -198,6 +198,7 @@ final class Library {
             settingsOrigin: draft.settingsOrigin, paintingLength: draft.paintingLength,
             progress: draft.progress, sampleName: draft.sampleName)
         made.receivedDigest = draft.receivedDigest
+        made.format = Artwork.format(for: draft.refinements)
         if !draft.isNamed {
             made.title = PhotoNaming.distinct(draft.title, among: Set(artworks.map(\.title)))
             made.titled = false
@@ -703,7 +704,7 @@ final class Library {
 
         var updated = self.artwork(with: id) ?? artwork
         updated.adopt(template, settings: settings)
-        updated.format = Artwork.currentFormat
+        updated.format = Artwork.format(for: refinements)
         updated.record(progress)
         updated.thumbnailVersion += 1
         let snapshot = updated
@@ -793,7 +794,7 @@ final class Library {
         try Task.checkCancellation()
         var updated = self.artwork(with: id) ?? artwork
         updated.adopt(template, settings: draft.settings)
-        updated.format = Artwork.currentFormat
+        updated.format = Artwork.format(for: draft.refinements)
         updated.record(progress)
         updated.thumbnailVersion += 1
         let snapshot = updated, refinements = draft.refinements, trail = draft.trail, base = draft.base

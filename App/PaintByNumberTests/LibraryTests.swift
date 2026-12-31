@@ -580,7 +580,7 @@ struct LibraryTests {
     /// current-format template, and the metadata says so.
     @Test func olderMetaFormatStaysOpenable() async throws {
         let artwork = try await makeLibrary().create(draft(painted: [0], photo: try stripesPhoto()))
-        #expect(artwork.format == Artwork.currentFormat)
+        #expect(artwork.format == Artwork.plainFormat)
         var older = artwork
         older.format = 1
         let store = ArtworkStore(root: root)
@@ -598,8 +598,8 @@ struct LibraryTests {
 
         _ = try await library.regenerate(artwork: artwork.id, settings: artwork.settings)
         await library.flush()
-        #expect(library.artwork(with: artwork.id)?.format == Artwork.currentFormat)
-        #expect(try store.readMeta(artwork.id).format == Artwork.currentFormat)
+        #expect(library.artwork(with: artwork.id)?.format == Artwork.plainFormat)
+        #expect(try store.readMeta(artwork.id).format == Artwork.plainFormat)
     }
 
     @Test func progressMismatchIsGraceful() async throws {
@@ -935,6 +935,62 @@ struct LibraryTests {
         }
     }
 
+    /// A painting whose refinements fold (a page from scratch, a photo's frozen past 3,000 edits)
+    /// is written as format 3, which every app before it lists read-only: they would read the
+    /// edits kept as the whole recipe and make it again from the photo. Every other painting is
+    /// written as 2, as before, and one unfolded by ✎ Change goes back to 2.
+    @Test(arguments: [TemplateRefinements.Start.blank, .generated])
+    func aFoldedPaintingIsWrittenForAppsThatKnowFolds(start: TemplateRefinements.Start) async throws {
+        let library = makeLibrary()
+        let plain = try await library.create(draft())
+        let meta = { (id: UUID) throws -> Int? in
+            let data = try Data(contentsOf: library.store.url(.meta, of: id))
+            return (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["format"] as? Int
+        }
+        #expect(plain.format == Artwork.plainFormat && Artwork.plainFormat == 2)
+        #expect(try meta(plain.id) == 2)
+
+        let (folded, _) = try foldedDraft(start: start)
+        let artwork = try await library.create(folded)
+        #expect(artwork.format == 3 && Artwork.currentFormat == 3 && !artwork.needsNewerApp)
+        #expect(try meta(artwork.id) == 3)
+        let reloaded = makeLibrary()
+        #expect(reloaded.artwork(with: artwork.id)?.format == 3)
+        _ = try await reloaded.loadForPainting(artwork.id)
+        reloaded.rename(artwork.id, to: "Renamed")
+        await reloaded.flush()
+        #expect(try meta(artwork.id) == 3, "a rename keeps it")
+        _ = try await reloaded.regenerate(artwork: artwork.id, settings: artwork.settings)
+        #expect(try meta(artwork.id) == 3, "made again from its base, still folded")
+
+        var unfolded = folded
+        unfolded.refinements = TemplateRefinements()
+        unfolded.refinements.start = start
+        unfolded.base = nil
+        unfolded.trail = nil
+        _ = try await reloaded.adopt(unfolded, into: artwork.id)
+        #expect(try meta(artwork.id) == 2 && reloaded.artwork(with: artwork.id)?.format == 2)
+
+        // Edits past the limit with nothing folded yet freeze it all the same.
+        var frozen = TemplateRefinements()
+        frozen.start = .generated
+        frozen.edits = Array(repeating: .erase(path: [SIMD2(1, 1)], radius: 1), count: TemplateRefinements.maximumEdits + 1)
+        #expect(Artwork.format(for: frozen) == 3 && Artwork.format(for: TemplateRefinements()) == 2 && Artwork.format(for: nil) == 2)
+    }
+
+    /// meta.json as each format writes it decodes in this app: format 3 opens, 4 is a newer app's.
+    @Test func everyFormatUpToThreeDecodes() throws {
+        for format in 1...4 {
+            let json = #"{"id":"6C1D7E0A-3C1B-4C0E-9C8E-2B9C6C3F1A10","title":"Night","width":10,"height":20,"regionCount":5,"format":\#(format)}"#
+            let artwork = try JSONDecoder().decode(Artwork.self, from: Data(json.utf8))
+            #expect(artwork.format == format && artwork.needsNewerApp == (format > 3))
+            #expect(artwork.title == "Night" && artwork.regionCount == 5)
+        }
+        // A meta.json without a format, from before formats, is a plain one, rewritten as 2.
+        let bare = try JSONDecoder().decode(Artwork.self, from: Data(#"{"id":"6C1D7E0A-3C1B-4C0E-9C8E-2B9C6C3F1A10","width":10,"height":20,"regionCount":5}"#.utf8))
+        #expect(bare.format == Artwork.plainFormat)
+    }
+
     /// ✎ Change's Done keeps the folded base on disk when its refinements fold as many and give
     /// none, writes the one they give, and with neither folds every edit into the painting's
     /// template: whole, only its steps lost. Refinements that fold nothing leave no base behind.
@@ -1226,7 +1282,7 @@ struct LibraryTests {
         #expect(fields.removeValue(forKey: "isFavorite") != nil)
         let old = try JSONDecoder().decode(Artwork.self, from: JSONSerialization.data(withJSONObject: fields))
         #expect(!old.isFavorite)
-        #expect(old.format == Artwork.currentFormat)
+        #expect(old.format == Artwork.plainFormat)
     }
 
     /// Where the settings came from and the painting length are recorded in `meta.json`; files
@@ -1242,7 +1298,7 @@ struct LibraryTests {
         await library.flush()
         let reloaded = try #require(makeLibrary().artwork(with: artwork.id))
         #expect(reloaded.settingsOrigin == "custom" && reloaded.paintingLength == "quick")
-        #expect(reloaded.format == Artwork.currentFormat)
+        #expect(reloaded.format == Artwork.plainFormat)
 
         let encoded = try JSONEncoder().encode(artwork)
         var fields = try #require(try JSONSerialization.jsonObject(with: encoded) as? [String: Any])
@@ -1250,7 +1306,7 @@ struct LibraryTests {
         #expect(fields.removeValue(forKey: "paintingLength") != nil)
         let old = try JSONDecoder().decode(Artwork.self, from: JSONSerialization.data(withJSONObject: fields))
         #expect(old.settingsOrigin == nil && old.paintingLength == nil)
-        #expect(old.settings == artwork.settings && old.format == Artwork.currentFormat)
+        #expect(old.settings == artwork.settings && old.format == Artwork.plainFormat)
 
         fields["settingsOrigin"] = "tuned"
         fields["paintingLength"] = "marathon"

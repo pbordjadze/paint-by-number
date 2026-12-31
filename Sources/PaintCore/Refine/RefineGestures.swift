@@ -22,12 +22,17 @@ public enum RefineShape: CaseIterable, Hashable, Sendable {
 /// The fills a tap of the Fill tool takes out.
 public enum EditFills {
     /// The positions in `edits` of the fills that made the detail area under `point` (canvas
-    /// units) of `template`: those whose own point lies in that area. None where the tap is not in
-    /// a detail area, or in one no fill made (a piece too small for the usual number is a detail
-    /// area too); a tap there makes a fill.
+    /// units) of `template`: those whose own point lies in that area and that no clear laid after
+    /// them took out there (`Edit.clearFill`: an area too small for the usual number stays a
+    /// detail area once cleared). None where the tap is not in a detail area, or in one no fill
+    /// made (a piece too small for the usual number is a detail area too); a tap there makes a fill.
     public static func cleared(by point: SIMD2<Float>, edits: [TemplateEditor.Edit], on template: Template) -> [Int] {
         guard let area = template.region(at: point), template.isDetailRegion(area) else { return [] }
-        return edits.indices.filter { index in
+        let since = edits.lastIndex { edit in
+            guard case .clearFill(let at, _) = edit else { return false }
+            return template.region(at: at) == area
+        }.map { $0 + 1 } ?? 0
+        return edits.indices.dropFirst(since).filter { index in
             guard case .fill(let at, _) = edits[index] else { return false }
             return template.region(at: at) == area
         }
@@ -35,15 +40,14 @@ public enum EditFills {
 
     /// The edit that takes the fills a tap at `point` clears (`cleared(by:edits:on:)`) out where
     /// they lie, laid after the rest (`TemplateEditor.Edit.clearFill`, editor 12), its color the
-    /// photo's over the area as a drawn line's piece reads it; nil where there is no fill there,
-    /// or where the trail takes them out of the list instead (`EditTrail.clearsInPlace(_:)`: a
-    /// fill that joined cells, which only that brings back).
-    public static func clearing(by point: SIMD2<Float>, on trail: EditTrail, photo: RGBAImage) -> TemplateEditor.Edit? {
-        let template = trail.template
-        let fills = cleared(by: point, edits: trail.edits, on: template)
-        guard trail.clearsInPlace(fills), let area = template.region(at: point),
-              let color = LineEdit.photoColor(ofRegion: area, in: template, image: photo)
-        else { return nil }
+    /// paint the area had before the first of them (`EditTrail.paintBefore(fill:)`), so the area
+    /// takes that paint back; nil where there is no fill there, or where the trail takes them out
+    /// of the list instead (`EditTrail.clearsInPlace(_:)`: a fill that joined cells, which only
+    /// that brings back). A clear that then changes nothing, or is declined (`Verdict`), is no
+    /// clear: the fills are taken out of the list instead.
+    public static func clearing(by point: SIMD2<Float>, on trail: EditTrail) -> TemplateEditor.Edit? {
+        let fills = cleared(by: point, edits: trail.edits, on: trail.template)
+        guard trail.clearsInPlace(fills), let first = fills.first, let color = trail.paintBefore(fill: first) else { return nil }
         return .clearFill(at: point, color: color)
     }
 }

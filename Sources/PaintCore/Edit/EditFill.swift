@@ -49,6 +49,7 @@ extension EditWork {
             guard let plan = labelPlan(
                 rings: polygons(of: keep), color: color, detail: true, hints: hints(from: [keep]), region: keep, keepOut: [])
             else { throw EditFailure.invalid("the area has no room for the number of its paint") }
+            summary.paintBefore = t.palette[Int(t.regions[keep].colorIndex)].oklab
             t.regions[keep].colorIndex = color
             labels[keep] = plan.labels
             regionDetail[keep] = true
@@ -113,8 +114,9 @@ extension EditWork {
 extension EditWork {
     /// A fill taken out where it lies (editor 12, Refine's tap in a filled area): the detail area
     /// under `p` becomes an ordinary area again, numbered at the usual floor, painted the paint
-    /// nearest `color` (the photo's color of the area, as a drawn line's piece takes its paint:
-    /// within `TemplateEditor.paintTolerance`, else a new paint added last). An area with room
+    /// nearest `color` (as Refine sends it, the paint the area had before the fill,
+    /// `EditFills.clearing`, so the same paint where it is still there; within
+    /// `TemplateEditor.paintTolerance`, else a new paint of that color added last). An area with room
     /// only for a detail area's number stays a detail area, as a piece a line cut that small is
     /// one. A paint it leaves with no area leaves the palette, as a fill's does. Nothing else
     /// changes: the template the edits after the fill made stays as it is, where taking the fill

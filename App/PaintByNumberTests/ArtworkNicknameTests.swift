@@ -27,7 +27,7 @@ struct ArtworkNicknameTests {
         let meta = library.store.url(.meta, of: artwork.id)
         #expect(try fields(at: meta)["nicknameVersion"] as? Int == ColorNickname.currentVersion)
         #expect(makeLibrary().artwork(with: artwork.id)?.nicknameVersion == ColorNickname.currentVersion)
-        #expect(artwork.format == Artwork.currentFormat)
+        #expect(artwork.format == Artwork.plainFormat)
     }
 
     @Test func oldMetaStaysUntouchedUntilSaved() async throws {
