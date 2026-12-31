@@ -1,6 +1,6 @@
 # Paint by Moonlight: Privacy Policy
 
-*Last updated November 22, 2026*
+*Last updated December 31, 2026*
 
 Paint by Moonlight turns your photos into paint-by-numbers paintings on your iPhone or iPad. It
 has no accounts, no ads, no analytics and no tracking. The only thing it can send to us is
@@ -106,6 +106,15 @@ saves for them on your device (in a folder only the app and its widgets and stic
 Paint One Area on a widget is counted on your device and painted in by the app the next time you
 open it. Nothing about them leaves your device, except a sticker you choose to send in Messages,
 which goes where you send it, under Apple's terms.
+
+## The Museum
+
+The Museum shows public-domain artworks that museums publish openly. To show them, the app
+downloads the list of works from GitHub (where the app's code is kept) and each work's pictures
+from the museum that holds it, as a web browser would. Like any request over the internet, these
+reach those servers from your device's IP address, under their own terms. The app sends them
+nothing else: no search, no account, nothing about you or your paintings. The pictures are kept in
+the app's cache on your device.
 
 ## TestFlight
 

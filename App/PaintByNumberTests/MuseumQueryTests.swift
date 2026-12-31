@@ -1,4 +1,3 @@
-#if UNRELEASED
 import Foundation
 import PaintCore
 import SwiftUI
@@ -145,4 +144,3 @@ struct MuseumQueryTests {
         #expect(ModePicture(photo: photo, sample: sample).title == sample.title)
     }
 }
-#endif

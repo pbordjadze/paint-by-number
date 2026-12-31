@@ -1,4 +1,3 @@
-#if UNRELEASED
 import Foundation
 import ImageIO
 import SwiftUI
@@ -224,4 +223,3 @@ private struct TrailingIconLabel: LabelStyle {
         }
     }
 }
-#endif

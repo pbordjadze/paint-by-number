@@ -1280,7 +1280,7 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   stretches every duration N times for their `Slowed` runs, and `-handoffFallback S` sets the
   seconds a painting has to draw: CI's simulators take several to open one, and stall their main
   thread for seconds meanwhile, so a motion of half a second is a frame or two there.
-- The Museum (SideStore and Debug builds, `#if UNRELEASED`; painting-company row 369;
+- The Museum (in the release from 1.7; painting-company row 369;
   `Features/Museum/`, in `App/Shared` with the frame): Your Own's Museum tile opens `MuseumView` over the Paint page, the
   open-access works of museums (`MuseumCatalog`: one JSON that `tools/museum/catalog.py` writes
   and the `museum` branch serves, kept in the caches folder and fetched again after a day) by
@@ -1291,7 +1291,7 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   hangs in a little frame on the wall, and one with a painting under way says Resume on its
   page, which closes the flow and opens that painting (`MuseumPainted`: by the painting's name,
   and the ids Paint This records; the shell's `resumePainting`). Every mode's + menu opens it
-  too (`ModeShell`, The frame every mode shares). Pictures go through `MuseumImages`, a
+  too in SideStore and Debug builds (`ModeShell`, The frame every mode shares). Pictures go through `MuseumImages`, a
   URL cache of their own on disk. Its scenarios are `museum` (with `-dark`), `museum-art-nouveau`
   and `museum-work` (with `-dark`), which need the network; `-demoMuseumPaint YES` paints the
   opened work once it is fetched.
