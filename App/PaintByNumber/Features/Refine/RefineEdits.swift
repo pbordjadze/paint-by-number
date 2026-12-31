@@ -244,7 +244,7 @@ nonisolated struct RefineNote: Equatable, Sendable, Identifiable {
                 self = grabbedNothing ? (target == .edge ? .grabEdge : .grabLine) : .notReshaped
             case .moveLabel: self = reason == .noNumberNear ? .grabNumber : .notMoved
             case .erase, .eraseLine: self = .notErased
-            case .fill: self = .notFilled
+            case .fill, .clearFill: self = .notFilled
             case .look, .repaint, .paintArea: self = .notRecolored
             }
         }

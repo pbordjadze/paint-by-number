@@ -306,7 +306,7 @@ final class RefineModel {
                     lines.append(.init(kind: .eraseLine, radius: 0, points: bent.original))
                     lines.append(.init(kind: .draw, radius: 0, points: bent.moved))
                 }
-            case .fill, .split, .cellEdge, .merge, .brush, .look, .repaint, .paintArea, .moveLabel:
+            case .fill, .clearFill, .split, .cellEdge, .merge, .brush, .look, .repaint, .paintArea, .moveLabel:
                 // `RefineFillLayer` shows fills, `brushes` the brush's strokes; a split, a cell
                 // edge, a merge and paint draw nothing.
                 break

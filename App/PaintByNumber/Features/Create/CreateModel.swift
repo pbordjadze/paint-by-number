@@ -1840,6 +1840,7 @@ final class CreateModel {
     /// keeps it when it changed the template (`MARK: Refine`). `serial` is its number
     /// (`edit(_:)`); a look or a repaint has none.
     private func lay(_ edit: TemplateEditor.Edit, serial: Int?, tapped: Bool, placement: Placement = .last) async {
+        var edit = edit
         let before = refinements
         let epoch = refineEpoch
         let prior = placement.prior(before.edits)
@@ -1875,10 +1876,16 @@ final class CreateModel {
             handled(serial, shown: false)
             return
         }
-        // A tap in an area a fill made takes that fill out, with any other that made it.
+        // A tap in an area a fill made takes that fill out, with any other that made it: where it
+        // lies, one edit laid after the rest, when it took one area alone (`EditFills.clearing`,
+        // editor 12); else out of the list, which lays every edit after it again (minutes,
+        // thousands of edits on) and brings back the cells it joined.
         if tapped, case .fill(let point, _) = edit {
             let cleared = EditFills.cleared(by: point, edits: before.edits, on: current.template)
-            if !cleared.isEmpty {
+            if !cleared.isEmpty, current.edits == before.edits, prior.count < before.editLimit, let photo = source?.image,
+               let clearing = EditFills.clearing(by: point, on: current, photo: photo) {
+                edit = clearing
+            } else if !cleared.isEmpty {
                 var next = before
                 next.edits = before.edits.indices.filter { !cleared.contains($0) }.map { before.edits[$0] }
                 history.push(before)

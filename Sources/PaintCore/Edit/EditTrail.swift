@@ -324,9 +324,11 @@ public struct EditTrail: Sendable {
     /// lie, by an `Edit.clearFill` laid after the rest (editor 12): when each of them took one area
     /// alone, so its area comes back an ordinary area as it was. A fill that joined cells (or one
     /// of a trail taken up again, `init(base:resuming:editor:)`, where that isn't known) is taken
-    /// out of the list instead, which brings the cells back.
+    /// out of the list instead, which brings the cells back. So is any fill of a trail whose
+    /// editor's rules aren't editor 12's (`TemplateEditor.sameRules`): the list, recorded with
+    /// editor 12 once it holds a clear, must lay its earlier edits as they were laid.
     public func clearsInPlace(_ indices: [Int]) -> Bool {
-        !indices.isEmpty && indices.allSatisfy { $0 >= 0 && $0 < edits.count && made[$0] && !joined[$0] && edits[$0].kind == .fill }
+        TemplateEditor.sameRules(editor, TemplateEditor.clearFillVersion) && !indices.isEmpty && indices.allSatisfy { $0 >= 0 && $0 < edits.count && made[$0] && !joined[$0] && edits[$0].kind == .fill }
     }
 
     /// What one edit did to the template it was laid on.

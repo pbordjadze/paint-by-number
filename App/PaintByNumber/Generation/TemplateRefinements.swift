@@ -211,10 +211,14 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
     /// regenerated one, stays here and does nothing again (`EditTrail`).
     var edits: [TemplateEditor.Edit] = [] {
         // A line laid as drawn joining edits an earlier editor began: an editor before it would
-        // lay the line nudged, and its Done write it away so.
+        // lay the line nudged, and its Done write it away so. Likewise a fill taken out in place.
         didSet {
             if editorVersion < TemplateEditor.asDrawnVersion, edits.contains(where: TemplateEditor.isAsDrawn) {
                 editorVersion = TemplateEditor.asDrawnVersion
+            }
+            // A fill taken out where it lies, which an editor before it leaves out (and shows the fill).
+            if editorVersion < TemplateEditor.clearFillVersion, edits.contains(where: TemplateEditor.isClearFill) {
+                editorVersion = TemplateEditor.clearFillVersion
             }
         }
     }
@@ -222,7 +226,7 @@ nonisolated struct TemplateRefinements: Codable, Equatable, Sendable {
     /// does) of the build that began these edits: new refinements carry this build's, and
     /// refinements read from a file keep the file's (a newer app's too), as a draft does while it
     /// goes on being refined here, raised to `TemplateEditor.asDrawnVersion` once a line laid as
-    /// drawn joins them. A file with edits from before the editor kept a version reads 0. It is about the edits alone: written only with some, and no input of the generator.
+    /// drawn joins them (and to `TemplateEditor.clearFillVersion` once a fill taken out in place does). A file with edits from before the editor kept a version reads 0. It is about the edits alone: written only with some, and no input of the generator.
     var editorVersion = TemplateEditor.version
 
     /// It has as many edits as are kept (`editLimit`): Refine lays no more, and says so.

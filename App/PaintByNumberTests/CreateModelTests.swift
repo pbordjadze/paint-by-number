@@ -795,7 +795,8 @@ struct CreateModelTests {
     }
 
     /// A tap of Fill makes the shape under it an area, and a tap in that area takes the fill out
-    /// again: the template is the one it was.
+    /// again: where it lies (editor 12, one edit laid after it) when the fill took that area
+    /// alone, the areas as they were; else out of the list, the template the one it was.
     @Test func aTapInAFilledAreaClearsTheFill() async throws {
         let model = CreateModel()
         model.load(sample: try #require(Sample.named("red-fox")))
@@ -809,9 +810,21 @@ struct CreateModelTests {
         #expect(model.refinements.edits == [.fill(at: point, color: color)])
         #expect(filled.detailRegions.count == before.detailRegions.count + 1)
 
+        var alone = EditTrail(base: before)
+        #expect(alone.add(.fill(at: point, color: color)).isMade)
+        let inPlace = alone.clearsInPlace([0])
         try await waitForEdits(model, model.fill(at: point, color: color))
-        #expect(model.refinements.edits.isEmpty)
-        #expect(model.preview?.template == before)
+        let cleared = try #require(model.preview?.template)
+        if inPlace {
+            #expect(model.refinements.edits.count == 2 && model.refinements.edits.first == .fill(at: point, color: color))
+            #expect(model.refinements.edits.last.map(TemplateEditor.isClearFill) == true)
+            #expect(model.refinements.editorVersion >= TemplateEditor.clearFillVersion)
+            #expect(cleared.regionMap == before.regionMap && cleared.detailRegions == before.detailRegions)
+            #expect(cleared.lineArt == before.lineArt)
+        } else {
+            #expect(model.refinements.edits.isEmpty)
+            #expect(cleared == before)
+        }
         model.undo()
         try await waitUntil { model.refinements.edits.count == 1 && model.isFinal }
         #expect(model.preview?.template == filled)

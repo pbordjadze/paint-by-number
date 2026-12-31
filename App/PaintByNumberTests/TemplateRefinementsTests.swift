@@ -256,6 +256,24 @@ struct TemplateRefinementsTests {
         #expect(kept.editorVersion == 99)
     }
 
+    /// A fill taken out in place joining edits editor 11 began records them with editor 12, whose
+    /// rules are 11's, so an older build asks for an update rather than leave the clear out; a
+    /// newer file keeps its own.
+    @Test func aClearInPlaceRaisesTheEditorTo12() throws {
+        let old = #"{"edits":[{"kind":"fill","points":[[10,20]],"color":[0.5,0.1,-0.1]}],"editorVersion":11}"#
+        var refinements = try JSONDecoder().decode(TemplateRefinements.self, from: Data(old.utf8))
+        #expect(refinements.editorVersion == 11)
+        refinements.edits.append(.clearFill(at: SIMD2(10, 20), color: SIMD3(0.5, 0.1, -0.1)))
+        #expect(refinements.editorVersion == TemplateEditor.clearFillVersion)
+        #expect(TemplateEditor.sameRules(11, TemplateEditor.clearFillVersion))
+        let read = try JSONDecoder().decode(TemplateRefinements.self, from: JSONEncoder().encode(refinements))
+        #expect(read == refinements)
+        let newer = #"{"edits":[{"kind":"fill","points":[[10,20]],"color":[0.5,0.1,-0.1]}],"editorVersion":99}"#
+        var kept = try JSONDecoder().decode(TemplateRefinements.self, from: Data(newer.utf8))
+        kept.edits.append(.clearFill(at: SIMD2(10, 20), color: SIMD3(0.5, 0.1, -0.1)))
+        #expect(kept.editorVersion == 99)
+    }
+
     /// A blank start is kept in the file and is a refinement and a generator input, though it
     /// counts no change; one that starts from the generator's template writes no `start`, so its
     /// file is what it was before starts; a file from before them, or with a start this app

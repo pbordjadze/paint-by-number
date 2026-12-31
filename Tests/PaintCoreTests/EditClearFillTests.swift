@@ -13,9 +13,9 @@ struct EditClearFillTests {
     static let pink = SIMD3<Float>(0.8, 0.15, 0.02)
 
     /// A blank page with a square drawn in its blue half, filled pink, then more lines away from it.
-    static func trail() throws -> (EditTrail, RGBAImage) {
+    static func trail(editor: Int = TemplateEditor.version) throws -> (EditTrail, RGBAImage) {
         let photo = BlankTemplateTests.photo()
-        var trail = EditTrail(base: try BlankTemplateTests.blank())
+        var trail = EditTrail(base: try BlankTemplateTests.blank(), editor: editor)
         let square = TemplateEditor.painted(.draw(points: square, closed: true, asDrawn: true), on: trail.template, photo: photo)
         #expect(trail.add(square).isMade)
         #expect(trail.add(.fill(at: inside, color: pink)).isMade)
@@ -82,6 +82,17 @@ struct EditClearFillTests {
         #expect(trail.clearsInPlace([1]) && !resumed.clearsInPlace([1]))
         #expect(!trail.clearsInPlace([0]), "a draw is no fill")
         #expect(!trail.clearsInPlace([]) && !trail.clearsInPlace([99]))
+    }
+
+    /// A list begun by an editor whose rules aren't 12's (9's, 10's) would lay its earlier edits
+    /// otherwise once recorded with 12: its fills are taken out of the list.
+    @Test func aTrailOfOtherRulesTakesFillsOutOfTheList() throws {
+        for editor in [9, 10] {
+            let (trail, photo) = try Self.trail(editor: editor)
+            #expect(!trail.clearsInPlace([1]))
+            #expect(EditFills.clearing(by: Self.inside, on: trail, photo: photo) == nil)
+        }
+        #expect(try Self.trail(editor: 11).0.clearsInPlace([1]), "11's rules are 12's")
     }
 
     /// On an area no fill made, or off every detail area, the clear does nothing; and it decodes as
