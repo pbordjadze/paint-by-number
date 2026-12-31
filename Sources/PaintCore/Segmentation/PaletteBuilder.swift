@@ -35,9 +35,12 @@ enum PaletteBuilder {
         // concurrently.
         var rng = SplitMix64(seed: p.seed)
         // A task's cancellation shows only on the calling thread, and the restarts run on several:
-        // the first check that sees it stops them all.
+        // the first check that sees it stops them all. The calling thread may run none of them
+        // (three restarts, idle workers that take all three), so it checks before and after too,
+        // as `AutoSettings.choose` does, and a cancelled build always ends cancelled.
         let flag = CancellationFlag()
         let check = CancellationCheck { flag.isSet || (cancel.isCancelled && flag.set()) }
+        try check.throwIfCancelled()
         let seeds = (0..<p.paletteRestarts).map { _ in seedPlusPlus(samples, k: k, rng: &rng) }
         let results = Parallel.mapBands(seeds.count) { range in
             range.map { r in
@@ -47,6 +50,7 @@ enum PaletteBuilder {
                 }
             }
         }.joined()
+        try check.throwIfCancelled()
         var best: [SIMD3<Float>] = []
         var bestCost = Float.infinity
         for result in results {
