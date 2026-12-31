@@ -189,6 +189,7 @@ extension TemplateEditor {
             return .draw(points: points, closed: closed, paints: paints.map(map), asDrawn: asDrawn)
         case .split(let points, let closed, let paints): return .split(points: points, closed: closed, paints: map(paints))
         case .fill(let point, let color): return .fill(at: point, color: map(color))
+        case .clearFill(let point, let color): return .clearFill(at: point, color: map(color))
         default: return edit
         }
     }

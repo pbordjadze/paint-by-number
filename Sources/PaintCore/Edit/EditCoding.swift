@@ -16,6 +16,7 @@ import Foundation
 ///     {"kind": "eraseLine", "points": [[x, y]],      "reach": 8}
 ///     {"kind": "fill",      "points": [[x, y]],      "color": [L, a, b]}
 ///     {"kind": "paintArea", "points": [[x, y]],      "color": [L, a, b]}
+///     {"kind": "clearFill", "points": [[x, y]],      "color": [L, a, b]}
 ///     {"kind": "look",      "points": [], "look": "moonlit", "strength": 1, "lightness": [L, ...]}
 ///     {"kind": "repaint",   "points": [], "from": [L, a, b], "color": [L, a, b], "family": true}
 ///
@@ -32,7 +33,9 @@ import Foundation
 /// with paints was before; an older reader skips it and lays the line nudged.
 /// An older reader skips `paints` and lays such a draw as before, in the paints it had. `look` and
 /// `repaint` (Refine's Looks and Edit Paint) have no points; an older reader leaves them, and a `paintArea`, out
-/// of the list, and the painting it saved keeps their colors. A look's name is a
+/// of the list, and the painting it saved keeps their colors. A `clearFill` (editor 12) too, and
+/// the fill it took out shows; a list holding one records editor 12 at least
+/// (`TemplateEditor.clearFillVersion`), so such a reader says it needs an update first. A look's name is a
 /// `TemplateEditor.Look`; one this build does not know fails the edit as an unknown kind does. A
 /// missing `lightness` is none, a missing `family` false. An older reader leaves a `cellEdge` out
 /// of the list too, and the cells it divided stay one; a `merge` too, and the cells it joined stay
@@ -52,7 +55,7 @@ import Foundation
 extension TemplateEditor.Edit: Codable {
     /// The kinds of edit, by the names a file keeps them under (`"kind"`).
     public enum Kind: String, Sendable, CaseIterable {
-        case draw, split, cellEdge, merge, brush, reshape, moveLabel, erase, eraseLine, fill, paintArea, look, repaint
+        case draw, split, cellEdge, merge, brush, reshape, moveLabel, erase, eraseLine, fill, paintArea, look, repaint, clearFill
     }
 
     public var kind: Kind {
@@ -68,6 +71,7 @@ extension TemplateEditor.Edit: Codable {
         case .eraseLine: .eraseLine
         case .fill: .fill
         case .paintArea: .paintArea
+        case .clearFill: .clearFill
         case .look: .look
         case .repaint: .repaint
         }
@@ -175,6 +179,8 @@ extension TemplateEditor.Edit: Codable {
             self = .fill(at: try point(), color: try paint())
         case .paintArea:
             self = .paintArea(at: try point(), color: try paint())
+        case .clearFill:
+            self = .clearFill(at: try point(), color: try lab(.color))
         case .look:
             let name = try c.decode(String.self, forKey: .look)
             guard let look = TemplateEditor.Look(rawValue: name) else {
@@ -227,7 +233,7 @@ extension TemplateEditor.Edit: Codable {
         case .fill(let point, let color):
             try c.encode([point], forKey: .points)
             try c.encode([color.x, color.y, color.z], forKey: .color)
-        case .paintArea(let point, let color):
+        case .paintArea(let point, let color), .clearFill(let point, let color):
             try c.encode([point], forKey: .points)
             try c.encode([color.x, color.y, color.z], forKey: .color)
         case .look(let look, let strength, let lightness):

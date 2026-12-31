@@ -42,6 +42,8 @@ extension TemplateEditor.Edit {
             return .fill(at: p(point), color: color)
         case .paintArea(let point, let color):
             return .paintArea(at: p(point), color: color)
+        case .clearFill(let point, let color):
+            return .clearFill(at: p(point), color: color)
         case .look, .repaint:
             return self
         }

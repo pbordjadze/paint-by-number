@@ -109,3 +109,37 @@ extension EditWork {
         try joinAreas(paintedBefore: before)
     }
 }
+
+extension EditWork {
+    /// A fill taken out where it lies (editor 12, Refine's tap in a filled area): the detail area
+    /// under `p` becomes an ordinary area again, numbered at the usual floor, painted the paint
+    /// nearest `color` (the photo's color of the area, as a drawn line's piece takes its paint:
+    /// within `TemplateEditor.paintTolerance`, else a new paint added last). An area with room
+    /// only for a detail area's number stays a detail area, as a piece a line cut that small is
+    /// one. A paint it leaves with no area leaves the palette, as a fill's does. Nothing else
+    /// changes: the template the edits after the fill made stays as it is, where taking the fill
+    /// out of the list laid every one of them again (minutes, thousands of edits on). Where a fill
+    /// took one area alone, the area comes back as it was before the fill but for its number's
+    /// place and, where the paint it had went with the fill, that paint's number; the app takes a
+    /// fill that joined cells out of the list instead, which brings them back (`EditTrail.clearsInPlace`).
+    /// A tap on an area that is no detail area changes nothing.
+    mutating func clearFill(at p: LatticePoint, color: SIMD3<Float>) throws {
+        guard let r = locate(p) else { throw EditFailure.invalid("the tap is off the canvas") }
+        guard regionDetail[r] else { return }
+        let used = livePaints
+        let paint = UInt32(paint(matching: color, within: TemplateEditor.paintTolerance(t.palette)))
+        guard let plan = labelPlan(
+            rings: polygons(of: r), color: paint, detail: false, hints: hints(from: [r]), region: r, keepOut: freshInk[r] ?? [])
+        else { throw EditFailure.invalid("the area has no room for the number of its paint") }
+        // Too small to be anything but a detail area, and in that paint already: as it was.
+        guard !plan.needsDetail || paint != t.regions[r].colorIndex else { return }
+        t.regions[r].colorIndex = paint
+        labels[r] = plan.labels
+        regionDetail[r] = plan.needsDetail
+        regionTouched[r] = true
+        refreshColorWeights(around: r)
+        summary.touched.insert(r)
+        try dropPaints(emptiedFrom: used)
+        summary.fills += 1
+    }
+}

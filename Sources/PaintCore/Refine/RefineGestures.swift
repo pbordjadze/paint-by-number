@@ -32,6 +32,20 @@ public enum EditFills {
             return template.region(at: at) == area
         }
     }
+
+    /// The edit that takes the fills a tap at `point` clears (`cleared(by:edits:on:)`) out where
+    /// they lie, laid after the rest (`TemplateEditor.Edit.clearFill`, editor 12), its color the
+    /// photo's over the area as a drawn line's piece reads it; nil where there is no fill there,
+    /// or where the trail takes them out of the list instead (`EditTrail.clearsInPlace(_:)`: a
+    /// fill that joined cells, which only that brings back).
+    public static func clearing(by point: SIMD2<Float>, on trail: EditTrail, photo: RGBAImage) -> TemplateEditor.Edit? {
+        let template = trail.template
+        let fills = cleared(by: point, edits: trail.edits, on: template)
+        guard trail.clearsInPlace(fills), let area = template.region(at: point),
+              let color = LineEdit.photoColor(ofRegion: area, in: template, image: photo)
+        else { return nil }
+        return .clearFill(at: point, color: color)
+    }
 }
 
 /// The Refine screen as its gestures see it: how large the picture is on screen and at what
@@ -333,7 +347,7 @@ public enum RefineGestures {
                     let inCanvas = chain.map { CGPoint(x: CGFloat($0.x) * canvas.width, y: CGFloat($0.y) * canvas.height) }
                     lines = SnapLines.erasing(lines, by: [(inCanvas, 1.5)])
                 }
-            case .fill, .paintArea, .split, .cellEdge, .merge, .brush, .reshape, .moveLabel, .look, .repaint:
+            case .fill, .clearFill, .paintArea, .split, .cellEdge, .merge, .brush, .reshape, .moveLabel, .look, .repaint:
                 // The lines a merge takes out, or a reshape moves, go when the template shows it.
                 break
             }

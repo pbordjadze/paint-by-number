@@ -309,6 +309,9 @@ func runRefine(_ options: Options) throws {
             let cleared = EditFills.cleared(by: canvasAt, edits: trail.edits, on: t)
             if cleared.isEmpty {
                 edit = .fill(at: canvasAt, color: LineEdit.photoColor(at: at, in: photo))
+            } else if let clearing = EditFills.clearing(by: canvasAt, on: trail, photo: photo) {
+                // Taken out where it lies, as the app takes it (`CreateModel.lay`).
+                edit = clearing
             } else {
                 target = trail.edits.indices.filter { !cleared.contains($0) }.map { trail.edits[$0] }
                 step.verdict = "cleared"
@@ -375,6 +378,7 @@ func runRefine(_ options: Options) throws {
                 case .moveLabel: step.toast = why == .noNumberNear ? "Start the drag on a number." : "There’s no room for that number there."
                 case .erase, .eraseLine: step.toast = "That couldn’t be erased."
                 case .fill: step.toast = "That shape couldn’t be filled."
+                case .clearFill: step.toast = "That fill couldn’t be taken out."
                 case .paintArea, .look: step.toast = "Those colors couldn’t be changed."
                 case .repaint: break
                 }
@@ -402,7 +406,7 @@ func runRefine(_ options: Options) throws {
         case .draw(let points, _, _, _)?, .split(let points, _, _)?, .cellEdge(let points, _)?: around += points
         case .erase(let path, _)?, .merge(let path)?, .brush(let path, _, _)?: around += path
         case .reshape(let from, let to, _, _)?, .moveLabel(let from, let to, _)?: around += [from, to]
-        case .eraseLine(let at, _)?, .fill(let at, _)?, .paintArea(let at, _)?: around.append(at)
+        case .eraseLine(let at, _)?, .fill(let at, _)?, .paintArea(let at, _)?, .clearFill(let at, _)?: around.append(at)
         case .look?, .repaint?, nil: break
         }
         if let first = around.first {

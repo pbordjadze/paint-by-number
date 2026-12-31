@@ -168,8 +168,12 @@ public enum TemplateEditor {
     /// lays it. Where 11 lays a line otherwise than 10, beyond the strokes it no longer meets: a far
     /// sliver 10 met and judged no longer changes the piece beside the line, and in a dense web
     /// of tiny shapes a line declined may let other pieces go than 10 let go; each a valid
-    /// template.
-    public static let version = 11
+    /// template. 12 (December 31, 2026): a fill is taken out where it lies (`Edit.clearFill`),
+    /// the edits after it left as they are, where Refine took it out of the list and laid every
+    /// edit after it again (minutes, thousands of edits on; painting-company row 405). Nothing
+    /// else changes: 12's rules are 11's (`Rules`), and a list without the new edit lays as 11
+    /// lays it.
+    public static let version = 12
 
     /// The rules of laying that differ between editor versions, the one place a version gates
     /// what an edit makes: a list laid with an `editor` (`apply(_:to:verify:editor:)`,
@@ -208,6 +212,17 @@ public enum TemplateEditor {
     /// least, so an older build says it needs an update rather than lay the line nudged.
     public static let asDrawnVersion = 8
 
+    /// The first editor that knows `Edit.clearFill`: a list holding one is recorded with it at
+    /// least, so an older build says it needs an update rather than leave the edit out and show
+    /// the fill.
+    public static let clearFillVersion = 12
+
+    /// Whether `edit` takes a fill out where it lies.
+    public static func isClearFill(_ edit: Edit) -> Bool {
+        if case .clearFill = edit { return true }
+        return false
+    }
+
     public enum Edit: Sendable, Hashable {
         /// A polyline; `closed` joins the last point back to the first. `paints`, the photo's
         /// colors of the pieces it cuts, nil for a draw made before lines took them (no nudge, no
@@ -243,6 +258,10 @@ public enum TemplateEditor {
         /// The region under `point` alone painted `color` (OKLab, a color of the template on
         /// screen, which looks laid before it don't move).
         case paintArea(at: SIMD2<Float>, color: SIMD3<Float>)
+        /// The fill under `point` taken out where it lies (Refine's tap in a filled area, editor
+        /// 12): the detail area there an ordinary area again, painted `color` (OKLab, the photo's
+        /// color of the area, as a drawn line's piece takes its paint; `EditWork.clearFill`).
+        case clearFill(at: SIMD2<Float>, color: SIMD3<Float>)
         /// Every paint in `look` at `strength` (0 to 1); `lightness`, the painting's lightness
         /// quantiles when the look was chosen (`TemplateEditor.look(_:strength:on:)`).
         case look(Look, strength: Float, lightness: [Float] = [])
@@ -549,14 +568,14 @@ public enum TemplateEditor {
         case .eraseLine(let point, let reach):
             guard point.x.isFinite, point.y.isFinite else { break }
             try work.eraseLine(near: Lattice.clampedPoint(point), reach: latticeReach(reach))
-        case .fill(let point, let color), .paintArea(let point, let color):
+        case .fill(let point, let color), .paintArea(let point, let color), .clearFill(let point, let color):
             guard point.x.isFinite, point.y.isFinite, color.x.isFinite, color.y.isFinite, color.z.isFinite else { break }
             // A color OKLab can hold: lightness 0 to 1, chroma axes within the gamuts' reach.
             let lab = pointwiseMin(pointwiseMax(color, SIMD3(0, -0.5, -0.5)), SIMD3(1, 0.5, 0.5))
-            if case .fill = edit {
-                try work.fill(at: Lattice.clampedPoint(point), color: lab)
-            } else {
-                try work.paintArea(at: Lattice.clampedPoint(point), color: lab)
+            switch edit {
+            case .fill: try work.fill(at: Lattice.clampedPoint(point), color: lab)
+            case .clearFill: try work.clearFill(at: Lattice.clampedPoint(point), color: lab)
+            default: try work.paintArea(at: Lattice.clampedPoint(point), color: lab)
             }
         case .look, .repaint:
             try work.recolor(edit)

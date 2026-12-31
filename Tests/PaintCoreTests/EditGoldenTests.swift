@@ -50,11 +50,22 @@ struct EditGoldenTests {
         1: 0x609c_c372_67f9_af85, 2: 0x609c_c372_67f9_af85, 3: 0x609c_c372_67f9_af85, 4: 0x609c_c372_67f9_af85,
         5: 0x609c_c372_67f9_af85, 6: 0xfc89_3354_b530_d48d, 7: 0xfc89_3354_b530_d48d, 8: 0xfc89_3354_b530_d48d,
         9: 0xfc89_3354_b530_d48d, 10: 0xfc89_3354_b530_d48d, 11: 0xfc89_3354_b530_d48d,
+        12: 0xfc89_3354_b530_d48d,
+    ]
+
+    /// The digest of `edits-v12-clearfill.json` laid on the same base, by editor version from 12,
+    /// the first that knows its last edit (`TemplateEditor.Edit.clearFill`): a square drawn, filled,
+    /// and its fill taken out where it lies.
+    static let clearFillPins: [Int: UInt64] = [
+        12: 0xd0dc_c0c9_0ff4_7339,
     ]
 
     /// The kinds of edit, one per case of `TemplateEditor.Edit`.
     enum Kind: CaseIterable {
-        case draw, split, cellEdge, merge, brush, reshape, moveLabel, erase, eraseLine, fill, paintArea, look, repaint
+        case draw, split, cellEdge, merge, brush, reshape, moveLabel, erase, eraseLine, fill, paintArea, look, repaint, clearFill
+
+        /// The kinds a later fixture brings (`clearFillPins`), which `edits-v1.json` predates.
+        static let later: Set<Kind> = [.clearFill]
     }
 
     static func kind(_ edit: TemplateEditor.Edit) -> Kind {
@@ -70,6 +81,7 @@ struct EditGoldenTests {
         case .eraseLine: .eraseLine
         case .fill: .fill
         case .paintArea: .paintArea
+        case .clearFill: .clearFill
         case .look: .look
         case .repaint: .repaint
         }
@@ -91,7 +103,8 @@ struct EditGoldenTests {
         let edits = try JSONDecoder().decode([TemplateEditor.Edit].self, from: TestFixtures.data("edits-v1.json"))
         #expect(edits.count == 15)
         let kinds = Set(edits.map(Self.kind))
-        #expect(kinds == Set(Kind.allCases), "missing from the fixture: \(Set(Kind.allCases).subtracting(kinds))")
+        let expected = Set(Kind.allCases).subtracting(Kind.later)
+        #expect(kinds == expected, "missing from the fixture: \(expected.subtracting(kinds))")
         #expect(try JSONDecoder().decode([TemplateEditor.Edit].self, from: JSONEncoder().encode(edits)) == edits)
 
         var trail = EditTrail(base: base)
@@ -116,5 +129,30 @@ struct EditGoldenTests {
         try again.move(to: edits)
         let read = try Template(encoded: result.encoded())
         #expect(Self.digest(again.template) == digest && Self.digest(read) == digest)
+    }
+
+    @Test func aFillTakenOutWhereItLiesLaysAsPinned() throws {
+        let base = try Template(encoded: TestFixtures.data("template-v2-writing.pbnt"))
+        let edits = try JSONDecoder().decode([TemplateEditor.Edit].self, from: TestFixtures.data("edits-v12-clearfill.json"))
+        #expect(Set(edits.map(Self.kind)).isSuperset(of: Kind.later))
+        #expect(try JSONDecoder().decode([TemplateEditor.Edit].self, from: JSONEncoder().encode(edits)) == edits)
+        var trail = EditTrail(base: base)
+        let replay = try trail.move(to: edits)
+        #expect(replay.made == edits.count && replay.left == 0, "every edit changes the template it is laid on")
+        let result = trail.template
+        expectValid(result)
+        let area = try #require(result.region(at: SIMD2(145, 105)))
+        #expect(!result.isDetailRegion(area), "the square is an ordinary area again")
+
+        #expect(Self.clearFillPins.keys.max() == TemplateEditor.version, "TemplateEditor.version \(TemplateEditor.version) has no pin")
+        let digest = Self.digest(result)
+        let pinned = Self.clearFillPins[TemplateEditor.version]
+        #expect(
+            digest == pinned,
+            """
+            edits-v12-clearfill.json laid makes \(Self.hex(digest)), where editor version \(TemplateEditor.version) pinned \
+            \(pinned.map(Self.hex) ?? "nothing"): a change to what edits make bumps TemplateEditor.version in the same \
+            commit, and its digest joins `clearFillPins` under the new version
+            """)
     }
 }
