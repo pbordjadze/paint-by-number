@@ -46,9 +46,11 @@
   "versionLocalization": {
     "promotionalText": "Your own paint by numbers from any photo, made right on your iPhone or iPad. Paint it here, redraw it by hand, or print it and paint with real brushes.",
     "whatsNew": [
-      "Gentler: the wait for your painting is calmer, and the menu stays smooth.",
-      "• The short Making-of is softer: a slower pencil, lines that fuse in gently, a moment's rest before the picture lifts, and fewer stars.",
-      "• Choosing a Painting Length no longer freezes the menu while your painting catches up.",
+      "The Museum: paint the great works of art.",
+      "• The Museum: thousands of public-domain paintings, prints, stained glass windows and illuminated manuscripts from four great museums, by movement. Tap + and choose Museum, then paint any of them.",
+      "• Edit keeps your work: unsaved changes survive the app closing, and holding Undo no longer runs away.",
+      "• Lines stay just as you draw them, without little snags at corners.",
+      "• Undo, redo and reopening stay quick, even after thousands of edits, and a Blank Page has no edit limit.",
       "• Smaller touches and fixes."
     ],
     "keywords": "custom,creator,maker,make,pet,dog,cat,portrait,picture,printable,coloring,color,kit,diy,canvas,gift",
@@ -103,9 +105,9 @@
       "",
       "To try it: tap + (New Painting) and pick Tonight's Picture or a picture in The Library: the painting forms and opens by itself (tens of seconds on iPhone the first time). Paint by tapping areas whose number matches the paint selected in the palette. To draw on it, tap the pencil button (Edit) beside Undo (on a narrow iPhone, in the More menu); Blank Page on the New Painting screen starts a drawing of your own. Both come with the purchase. The first launch also prepares two starter paintings in the gallery, which can take a minute.",
       "",
-      "Everything runs on the device, including the on-device models that draw the lines. The app makes no network requests of its own except when someone taps Send in Give Feedback (the More menu on a painting): that uploads the report they reviewed to the developers.",
+      "Everything runs on the device, including the on-device models that draw the lines. The app makes network requests of its own only when someone taps Send in Give Feedback (the More menu on a painting), which uploads the report they reviewed to the developers, and for the Museum (new in 1.7): opening it downloads the catalog of works from the app's GitHub repository, and its pictures come from the museums' own image servers. Nothing about the user is sent.",
       "",
-      "New in 1.6, polish: the short animation that plays while a painting is made (a pencil sketch, its lines burning in, the numbers appearing) is gentler, and choosing a Painting Length no longer freezes its menu while the painting catches up. Nothing new is sent or downloaded.",
+      "New in 1.7: the Museum. Tap + (New Painting), then Museum under Your Own: public-domain paintings, prints, stained glass and manuscripts from The Art Institute of Chicago, The Cleveland Museum of Art, the National Gallery of Art and The Metropolitan Museum of Art, each released by its museum as public domain (CC0, open access). Browse by movement or search, open a work for its wall label, and tap Paint This to make it a painting like any picture. Works whose titles or subjects mention nudity are left out of the catalog. Also in 1.7: Edit (the drawing tools) keeps unsaved changes, lines stay as drawn, and undo stays quick at thousands of edits.",
       "",
       "Paint Together (SharePlay, from 1.3): during a FaceTime call, open a painting that isn't finished and choose More (the ⋯ button) > Paint Together; the other person joins from the SharePlay prompt and receives the same painting, and each one's fills appear on both screens. The painting and the fills travel only between the people on the call; nothing goes to us. Widgets and the iMessage sticker pack (from 1.3) read pictures the app saves in its own app group; they make no network requests.",
       "",
@@ -159,9 +161,11 @@
       "keywords": "eigenes,personalisiert,Haustier,Hund,Katze,Porträt,Vorlage,drucken,ausmalen,Leinwand,Geschenk,DIY",
       "promotionalText": "Dein eigenes Malen nach Zahlen aus jedem Foto, direkt auf deinem iPhone oder iPad. Male es hier, zeichne es von Hand neu oder druck es aus und male mit echten Pinseln.",
       "whatsNew": [
-        "Sanfter: Das Warten auf dein Bild ist ruhiger, und das Menü bleibt flüssig.",
-        "• Das kurze Making-of ist weicher: ein langsamerer Bleistift, Linien, die sanft einbrennen, ein kurzer Moment der Ruhe, bevor sich das Bild hebt, und weniger Sterne.",
-        "• Wenn du eine Maldauer wählst, friert das Menü nicht mehr ein, während dein Bild aufholt.",
+        "Das Museum: male die großen Kunstwerke.",
+        "• Das Museum: Tausende gemeinfreie Gemälde, Drucke, Glasfenster und Buchmalereien aus vier großen Museen, nach Stilrichtung. Tippe auf + und wähle Museum, dann male, was dir gefällt.",
+        "• Bearbeiten bewahrt deine Arbeit: Ungesicherte Änderungen bleiben erhalten, wenn die App schließt, und gehaltenes Widerrufen läuft nicht mehr davon.",
+        "• Linien bleiben genau so, wie du sie zeichnest, ohne kleine Zacken an Ecken.",
+        "• Widerrufen, Wiederholen und erneutes Öffnen bleiben schnell, auch nach Tausenden Änderungen, und ein leeres Blatt hat keine Grenze.",
         "• Kleinere Verbesserungen und Fehlerbehebungen."
       ],
       "description": [
@@ -211,9 +215,11 @@
       "keywords": "personalizado,arte,mascota,perro,gato,retrato,imprimir,colorear,pintura,lienzo,regalo,kit,cuadro,diy",
       "promotionalText": "Tu propio cuadro para pintar por números a partir de cualquier foto, hecho en tu iPhone o iPad. Píntalo aquí, redibújalo a mano o imprímelo y píntalo con pinceles reales.",
       "whatsNew": [
-        "Más suave: la espera de tu cuadro es más tranquila y el menú va fluido.",
-        "• El Cómo se hizo corto es más suave: un lápiz más lento, líneas que se funden con calma, un momento de descanso antes de que el cuadro se levante y menos estrellas.",
-        "• Al elegir una Duración del cuadro, el menú ya no se congela mientras tu cuadro se pone al día.",
+        "El Museo: pinta las grandes obras de arte.",
+        "• El Museo: miles de cuadros, grabados, vidrieras y manuscritos iluminados de dominio público de cuatro grandes museos, por movimiento. Toca + y elige Museo, y pinta el que quieras.",
+        "• Editar guarda tu trabajo: los cambios sin guardar se conservan si la app se cierra, y mantener Deshacer ya no se descontrola.",
+        "• Las líneas quedan tal como las dibujas, sin pequeños picos en las esquinas.",
+        "• Deshacer, rehacer y volver a abrir siguen siendo rápidos, incluso tras miles de cambios, y una página en blanco no tiene límite.",
         "• Pequeños detalles y correcciones."
       ],
       "description": [
@@ -266,9 +272,11 @@
       "keywords": "personnalisé,coloriage,couleur,chien,chat,animal,portrait,imprimable,kit,toile,cadeau,dessin,créer",
       "promotionalText": "Votre propre peinture par numéros à partir de n’importe quelle photo, créée sur votre iPhone ou iPad. Peignez-la ici, redessinez-la, ou imprimez-la.",
       "whatsNew": [
-        "Plus doux : l’attente de votre tableau est plus calme, et le menu reste fluide.",
-        "• Le court Making-of est plus doux : un crayon plus lent, des lignes qui se fondent tout en douceur, un instant de repos avant que l’image ne se lève, et moins d’étoiles.",
-        "• Choisir une Durée du tableau ne fige plus le menu pendant que votre tableau se met à jour.",
+        "Le Musée : peignez les grands chefs-d’œuvre.",
+        "• Le Musée : des milliers de tableaux, d’estampes, de vitraux et d’enluminures du domaine public, issus de quatre grands musées, classés par mouvement. Touchez + puis Musée, et peignez celui qui vous plaît.",
+        "• Modifier garde votre travail : les changements non enregistrés survivent à la fermeture de l’app, et maintenir Annuler ne s’emballe plus.",
+        "• Les traits restent tels que vous les dessinez, sans petits accrocs aux angles.",
+        "• Annuler, rétablir et rouvrir restent rapides, même après des milliers de modifications, et une page blanche n’a plus de limite.",
         "• Petites retouches et corrections."
       ],
       "description": [
@@ -321,9 +329,11 @@
       "keywords": "personalizzato,crea,ritratto,cane,gatto,animali,stampabile,colorare,regalo,kit,fai da te,tela,quadro",
       "promotionalText": "Il tuo quadro da dipingere con i numeri, da qualsiasi foto, creato su iPhone o iPad. Dipingilo qui, ridisegnalo a mano, o stampalo e usa pennelli veri.",
       "whatsNew": [
-        "Più dolce: l’attesa del tuo quadro è più tranquilla e il menu resta fluido.",
-        "• Il breve making-of è più morbido: una matita più lenta, linee che si fondono con calma, un attimo di riposo prima che l’immagine si sollevi e meno stelle.",
-        "• Scegliere una Durata non blocca più il menu mentre il tuo quadro si aggiorna.",
+        "Il Museo: dipingi i grandi capolavori.",
+        "• Il Museo: migliaia di dipinti, stampe, vetrate e manoscritti miniati di pubblico dominio da quattro grandi musei, per movimento. Tocca + e scegli Museo, poi dipingi quello che preferisci.",
+        "• Modifica conserva il tuo lavoro: le modifiche non salvate restano se l’app si chiude, e tenere premuto Annulla non va più fuori controllo.",
+        "• Le linee restano come le disegni, senza piccoli scatti negli angoli.",
+        "• Annulla, ripeti e riapri restano rapidi anche dopo migliaia di modifiche, e una pagina bianca non ha limiti.",
         "• Piccoli ritocchi e correzioni."
       ],
       "description": [
@@ -373,10 +383,12 @@
       "keywords": "ぬりえ,ペイント,ナンバー,オリジナル,作成,ペット,犬,猫,似顔絵,ポートレート,印刷,プリント,キット,手作り,キャンバス,ギフト,プレゼント,イラスト,絵画,絵の具,色塗り,大人,癒し,線画",
       "promotionalText": "どんな写真からも、自分だけの数字塗り絵を。iPhoneやiPadの中で作れます。ここで塗っても、手で描き直しても、印刷して本物の絵筆で塗っても。",
       "whatsNew": [
-        "もっとやさしく：絵ができるまでの待ち時間が穏やかになり、メニューもなめらかです。",
-        "• 短いメイキングがやわらかくなりました。鉛筆はゆっくり、線はそっと焼き付き、絵が浮かび上がる前にひと呼吸おいて、星も少なめです。",
-        "• 塗る時間を選んでも、絵が追いつくあいだメニューが固まらなくなりました。",
-        "• そのほか細かな改善と修正。"
+        "美術館：名画を塗ろう。",
+        "• 美術館：四つの名だたる美術館から、パブリックドメインの絵画、版画、ステンドグラス、彩飾写本を何千点も、様式ごとに。＋から「美術館」を選んで、好きな作品を塗れます。",
+        "• 編集が作業を守ります：アプリが閉じても未保存の変更は残り、取り消すを長押ししても止まらなくなることはありません。",
+        "• 線は描いたとおりに残り、角に小さな引っかかりができません。",
+        "• 何千回編集しても、取り消し・やり直し・再表示はすばやいまま。白紙には編集の上限がありません。",
+        "• そのほかの細かな改善と修正。"
       ],
       "description": [
         "どんな写真も、自分だけの数字塗り絵に。iPhoneやiPadが、愛犬や庭、家族の写真を、すっきりした線と番号つきのエリア、写真そのものから混ぜた絵の具で、塗り絵に描き起こします。",
@@ -425,10 +437,12 @@
       "keywords": "컬러링북,컬러링,색칠공부,색칠놀이,명화,도안,인쇄,반려동물,강아지,고양이,펫,초상화,가족,선물,DIY,캔버스,키트,페인팅,그림,유화,힐링,커스텀,맞춤,피포",
       "promotionalText": "어떤 사진이든 iPhone이나 iPad에서 바로 나만의 숫자 색칠 도안으로. 앱에서 칠하거나, 손으로 다시 그리거나, 인쇄해서 진짜 붓으로 칠해 보세요.",
       "whatsNew": [
-        "더 부드럽게: 그림을 기다리는 시간이 한결 차분해지고, 메뉴도 매끄러워요.",
-        "• 짧은 메이킹이 더 부드러워졌어요. 연필은 더 천천히, 선은 살며시 새겨지고, 그림이 떠오르기 전에 잠깐 쉬고, 별은 더 적어요.",
-        "• 그리는 시간을 고를 때 그림이 따라잡는 동안 메뉴가 멈추지 않아요.",
-        "• 그 밖의 작은 개선과 수정."
+        "미술관: 위대한 명작을 칠해 보세요.",
+        "• 미술관: 네 곳의 큰 미술관이 공개한 퍼블릭 도메인 회화, 판화, 스테인드글라스, 채색 필사본 수천 점을 사조별로. +를 누르고 미술관을 고른 뒤 마음에 드는 작품을 칠해 보세요.",
+        "• 편집이 작업을 지켜요: 앱이 닫혀도 저장하지 않은 변경이 남고, 실행 취소를 길게 눌러도 더 이상 멈추지 않고 계속되지 않아요.",
+        "• 선이 그린 그대로 남고, 모서리에 작은 걸림이 생기지 않아요.",
+        "• 수천 번 편집해도 실행 취소, 다시 실행, 다시 열기가 빠르고, 빈 페이지에는 편집 제한이 없어요.",
+        "• 자잘한 개선과 수정."
       ],
       "description": [
         "어떤 사진이든 나만의 숫자 색칠 그림으로 바꿔 보세요. iPhone이나 iPad가 강아지, 정원, 가족 사진을 컬러링북처럼 그려 줘요. 깔끔한 선, 숫자가 적힌 영역, 그리고 사진에서 섞어 낸 물감이 준비돼요.",
@@ -477,9 +491,11 @@
       "keywords": "number,eigen,persoonlijk,maken,huisdier,hond,kat,portret,printen,kleurplaat,kleuren,doek,cadeau,diy",
       "promotionalText": "Je eigen schilderen op nummer van elke foto, gemaakt op je iPhone of iPad. Schilder het hier, teken het met de hand opnieuw, of print het en schilder met echte penselen.",
       "whatsNew": [
-        "Zachter: het wachten op je schilderij is rustiger en het menu blijft soepel.",
-        "• De korte making-of is zachter: een tragere potlood, lijnen die rustig inbranden, even rust voordat het plaatje opstijgt en minder sterren.",
-        "• Een Schilderduur kiezen laat het menu niet meer vastlopen terwijl je schilderij bijkomt.",
+        "Het Museum: schilder de grote meesterwerken.",
+        "• Het Museum: duizenden schilderijen, prenten, glas-in-loodramen en verluchte handschriften uit het publieke domein, van vier grote musea, per stroming. Tik op + en kies Museum, en schilder wat je mooi vindt.",
+        "• Bewerken bewaart je werk: niet-bewaarde wijzigingen blijven als de app sluit, en Herstel ingedrukt houden schiet niet meer door.",
+        "• Lijnen blijven precies zoals je ze tekent, zonder kleine haakjes in hoeken.",
+        "• Herstellen, opnieuw en heropenen blijven snel, ook na duizenden wijzigingen, en een leeg blad heeft geen limiet.",
         "• Kleine verbeteringen en reparaties."
       ],
       "description": [
@@ -529,9 +545,11 @@
       "keywords": "personalizado,criar,pintar,colorir,pet,cachorro,gato,retrato,imprimir,kit,tela,presente,diy,desenho",
       "promotionalText": "Sua própria pintura por números a partir de qualquer foto, feita no seu iPhone ou iPad. Pinte aqui, redesenhe à mão ou imprima e pinte com pincéis de verdade.",
       "whatsNew": [
-        "Mais suave: a espera pela sua pintura é mais calma, e o menu fica fluido.",
-        "• O making-of curto está mais suave: um lápis mais lento, linhas que se fundem com calma, um instante de descanso antes de a imagem subir e menos estrelas.",
-        "• Escolher uma Duração da pintura não trava mais o menu enquanto sua pintura se atualiza.",
+        "O Museu: pinte as grandes obras de arte.",
+        "• O Museu: milhares de pinturas, gravuras, vitrais e manuscritos iluminados em domínio público de quatro grandes museus, por movimento. Toque em + e escolha Museu, e pinte o que quiser.",
+        "• Editar guarda seu trabalho: alterações não salvas continuam se o app fechar, e segurar Desfazer não dispara mais.",
+        "• As linhas ficam como você desenha, sem pequenos tropeços nos cantos.",
+        "• Desfazer, refazer e reabrir continuam rápidos mesmo depois de milhares de edições, e uma página em branco não tem limite.",
         "• Pequenos ajustes e correções."
       ],
       "description": [
@@ -581,10 +599,12 @@
       "keywords": "定制,自制,私人订制,宠物,狗,猫,肖像,人像,头像,图片,填色,涂色,涂色本,画画,绘画,手绘,线稿,打印,礼物,画布,DIY,解压,放松,治愈,生成器,风景",
       "promotionalText": "用任意一张照片，在 iPhone 或 iPad 上做出你自己的数字油画。在这里涂色，亲手重画线条，或者打印出来，拿起真正的画笔。",
       "whatsNew": [
-        "更温柔：等待画作的时间更平静，菜单也更流畅。",
-        "• 简短的制作过程更柔和：铅笔更慢，线条轻轻融入，画面升起前稍作停顿，星星也更少。",
-        "• 选择绘画时长时，菜单不再在画作赶上进度时卡住。",
-        "• 其他细节改进与修复。"
+        "美术馆：来画伟大的名作。",
+        "• 美术馆：来自四家大型博物馆的数千件公有领域画作、版画、彩色玻璃窗和泥金手抄本，按流派浏览。点按 + 选择“美术馆”，挑一幅来画。",
+        "• 编辑会保住你的作品：应用关闭时未保存的改动也会留下，按住撤销也不会一路撤个不停。",
+        "• 线条保持你画的样子，转角不再有小毛刺。",
+        "• 即使编辑上千次，撤销、重做和重新打开依然很快；空白页不再有编辑上限。",
+        "• 其他细节改进和修正。"
       ],
       "description": [
         "把任意一张照片变成你自己的数字油画。你的 iPhone 或 iPad 会把你的狗、你的花园或你的家人画成一本涂色画，线条干净，区域编好数字，颜料从照片本身调出。",
@@ -633,10 +653,12 @@
       "keywords": "填色,著色,塗色,客製,訂製,自製,寵物,狗,貓,肖像,人像,列印,禮物,材料包,DIY,畫布,彩繪,手繪,名畫,畫畫,紓壓,療癒,圖片,照片轉畫,著色本,填色本,藝術,手作,放鬆,繪圖",
       "promotionalText": "用任何照片，在你的 iPhone 或 iPad 上做出專屬的數字油畫。在 App 裡上色、親手重畫，或印出來用真正的畫筆來畫。",
       "whatsNew": [
-        "更溫柔：等待畫作的時間更平靜，選單也更流暢。",
-        "• 簡短的幕後花絮更柔和：鉛筆更慢，線條輕輕融入，畫面升起前稍作停頓，星星也更少。",
-        "• 選擇作畫時長時，選單不再在畫作趕上進度時卡住。",
-        "• 其他細節改進與修正。"
+        "美術館：來畫偉大的名作。",
+        "• 美術館：來自四家大型博物館的數千件公有領域畫作、版畫、彩繪玻璃窗和泥金手抄本，依流派瀏覽。點一下 + 選擇「美術館」，挑一幅來畫。",
+        "• 編輯會保住你的作品：App 關閉時未儲存的變更也會留下，按住還原也不會一路還原個不停。",
+        "• 線條保持你畫的樣子，轉角不再有小毛刺。",
+        "• 即使編輯上千次，還原、重做和重新打開依然很快；空白頁不再有編輯上限。",
+        "• 其他細節改進和修正。"
       ],
       "description": [
         "把任何照片變成你專屬的數字油畫。你的 iPhone 或 iPad 會把你的狗、你的花園或你的家人畫成一本著色本：線條乾淨、區塊都標上數字，顏料則從照片本身調出來。",

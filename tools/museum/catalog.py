@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Builds the Museum's catalog (painting-company row 369): every open-access painting, print,
-drawing and watercolor three museums offer that the app can paint, one record each, with the
+drawing and watercolor four museums offer that the app can paint, one record each, with the
 movement it belongs to and how colorful it is.
 
     tools/museum/catalog.py wikidata
-    tools/museum/catalog.py gather --out DIR [--sources aic,cma,nga] [--limit N]
+    tools/museum/catalog.py gather --out DIR [--sources aic,cma,nga,met] [--limit N]
     tools/museum/catalog.py measure --out DIR [--workers 12]
-    tools/museum/catalog.py write --out DIR
+    tools/museum/catalog.py write --out DIR [--base museum.json]
 
 `gather` reads the museums' APIs into DIR/raw/<source>.jsonl (a rerun of the later steps needs no
 network). `measure` fetches each work's smallest rendition and keeps its colorfulness (Hasler and
 Süsstrunk's M, 2003, on sRGB: about 0 for a grey print, 30 to 60 for most paintings, over 80 for
 the loudest) and its average color, in DIR/measured.jsonl, resuming where it stopped. `write`
 puts the catalog the app downloads in DIR/museum.json (and .json.gz), whose shape is
-`MuseumCatalog`'s doc comment in the app.
+`MuseumCatalog`'s doc comment in the app. With `--base` (the catalog published before), the works
+of a source not gathered into DIR are kept as that catalog has them, so adding a museum needs
+only its own `gather` and `measure`.
 
 Sources, each read through the museum's own public-domain flag, which is the license (CC0):
   aic  The Art Institute of Chicago, `is_public_domain`; images through its IIIF server
@@ -22,7 +24,13 @@ Sources, each read through the museum's own public-domain flag, which is the lic
        opendata, CC0), a work whose primary image is `openaccess`; images through its IIIF server.
        Its medieval miniatures and the Index of American Design's watercolors (folk art drawn in
        the 1930s, the catalog's Folk Art) are what the other two lack.
-The Met's image CDN refuses cloud fetches (painting-company row 368), so it is not a source yet.
+  met  The Metropolitan Museum of Art, `isPublicDomain` (its Open Access, CC0), through its
+       collection API (`/v1.1/search`, then each object); images from its own CDN, whose
+       originals are full size (often 4,000 px and several MB), so `measure` reads each
+       original's first bytes for its size and length. Its paintings, the Cloisters' and
+       Medieval Art's stained glass and illuminated manuscripts, the Islamic department's
+       manuscript pages and the posters of Drawings and Prints (Art Nouveau). Its CDN refused
+       cloud fetches until December 2026 (painting-company row 368).
 
 The rules are lighter than Tonight's Picture's (tools/nights/catalog.py, a picture everyone gets):
 the painter chooses here. A work needs a known maker or culture, an image at least 1500 px on its
@@ -50,6 +58,8 @@ from pathlib import Path
 
 UA = "PaintByMoonlight-museum/1.0 (open-access catalog)"
 MIN_EDGE = 1500
+# The largest original the app downloads to paint from (the Met's run to tens of MB).
+MAX_BYTES = 24 << 20
 REFUSED_RE = re.compile(r"\b(nudes?|naked|nudity|erotic\w*|shunga|undress\w*)\b", re.IGNORECASE)
 
 
@@ -290,7 +300,94 @@ NGA_STYLES = {"Impressionist": "impressionism", "Post-Impressionist": "post-impr
               "Shaker": "folk art", "Spanish Southwest": "folk art", "Ukiyo-e": "ukiyo-e"}
 
 
-SOURCES = {"aic": (aic_raw, aic_record), "cma": (cma_raw, cma_record), "nga": (nga_raw, nga_record)}
+# ---- The Metropolitan Museum of Art ----------------------------------------------------------
+
+MET = "https://collectionapi.metmuseum.org/public/collection"
+# (search parameters, the classifications kept from it; None keeps every one): the paintings,
+# stained glass, manuscripts and posters among the collection's half a million objects.
+MET_QUERIES = [
+    ({"medium": "Paintings", "q": "*"}, None),
+    ({"q": "stained glass"}, ("Glass-Stained",)),
+    ({"q": "manuscript", "departmentId": 17}, ("Manuscripts and Illuminations",)),
+    ({"q": "manuscript", "departmentId": 7}, ("Manuscripts and Illuminations",)),
+    ({"q": "manuscript", "departmentId": 15}, ("Manuscripts and Illuminations",)),
+    ({"medium": "Codices", "q": "*"}, ("Codices",)),
+    ({"q": "poster", "departmentId": 9}, ("Prints",)),
+]
+MET_KINDS = {"Paintings": "painting", "Codices": "painting", "Manuscripts and Illuminations": "painting",
+             "Glass-Stained": "painting", "Prints": "print", "Drawings": "drawing"}
+
+
+def met_class(r):
+    """The object's classification; the American Wing leaves it empty and names the object."""
+    return r.get("classification") or {"Painting": "Paintings", "Drawing": "Drawings", "Print": "Prints"}.get(
+        r.get("objectName"), "")
+
+
+def met_kind(classification):
+    for prefix, kind in MET_KINDS.items():
+        if (classification or "").startswith(prefix):
+            return kind
+    return None
+
+
+def met_raw(limit):
+    ids = {}
+    for params, keep in MET_QUERIES:
+        offset = 0
+        while True:
+            q = {"isPublicDomain": "true", "hasImages": "true", "limit": 500, "offset": offset, **params}
+            d = fetch(f"{MET}/v1.1/search?" + urllib.parse.urlencode(q), pause=0.3)
+            found = (d or {}).get("objectIDs") or []
+            for i in found:
+                ids.setdefault(i, keep)
+            offset += 500
+            print(f"met {params}: {offset}/{(d or {}).get('total')}, {len(ids)} ids", file=sys.stderr, flush=True)
+            if not found or offset >= d["total"]:
+                break
+    order = list(ids)[:limit] if limit else list(ids)
+
+    def one(i):
+        return i, fetch(f"{MET}/v1/objects/{i}", pause=0.25, tries=5)
+
+    rows = []
+    with cf.ThreadPoolExecutor(4) as pool:
+        for n, (i, r) in enumerate(pool.map(one, order)):
+            keep = ids[i]
+            if (r and r.get("isPublicDomain") and r.get("primaryImage") and met_kind(met_class(r))
+                    and (keep is None or any(met_class(r).startswith(k) for k in keep))):
+                rows.append(r)
+            if n % 500 == 0:
+                print(f"met objects: {n}/{len(order)}, {len(rows)} kept", file=sys.stderr, flush=True)
+    return rows
+
+
+def met_record(r):
+    try:
+        date = int(r.get("objectEndDate")) if r.get("objectEndDate") not in (None, "") else None
+    except (TypeError, ValueError):
+        date = None
+    place = ", ".join(x for x in (r.get("culture"), r.get("country"), r.get("city")) if x)
+    tags = [t.get("term", "") for t in (r.get("tags") or []) if isinstance(t, dict)]
+    return {
+        "id": f"met-{r['objectID']}", "source": "met", "kind": met_kind(met_class(r)),
+        "title": r.get("title") or "", "artist": r.get("artistDisplayName") or "",
+        "artist_display": " ".join(x for x in (r.get("artistNationality"), r.get("artistDisplayBio")) if x),
+        "year": r.get("objectDate") or "", "date": date,
+        "styles": [], "place": place,
+        "image": r["primaryImage"], "thumb": r.get("primaryImageSmall") or "",
+        "probe": r.get("primaryImageSmall") or "",
+        "page": r.get("objectURL") or "",
+        # Its size is the original's, read by `measure` (the API gives none).
+        "width": 0, "height": 0, "sized": True,
+        "medium": r.get("medium") or "",
+        "terms": [r.get("classification") or "", r.get("objectName") or "", r.get("period") or ""] + tags,
+        "department": r.get("department") or "",
+    }
+
+
+SOURCES = {"aic": (aic_raw, aic_record), "cma": (cma_raw, cma_record), "nga": (nga_raw, nga_record),
+           "met": (met_raw, met_record)}
 
 
 def rules(c):
@@ -451,7 +548,8 @@ ARTISTS["Arts and Crafts"] += ["Arthur Wesley Dow", "Helen Hyde", "Bertha Lum", 
                                "Frances Gearhart", "Pedro Joseph de Lemos", "Gustave Baumann", "B. J. O. Nordfeldt",
                                "Ethel Mars", "Edna Boies Hopkins", "Blanche Lazzell", "Tod Lindenmuth",
                                "William Seltzer Rice", "Elizabeth Colborne", "Arthur W. Dow"]
-ARTISTS["Art Nouveau"] += ["Carl Moll", "Emil Orlik", "Carl Thiemann", "Walter Klemm", "Ludwig Heinrich Jungnickel",
+ARTISTS["Art Nouveau"] += ["Louis Comfort Tiffany", "Tiffany Studios", "Tiffany Glass and Decorating Company",
+                           "Carl Moll", "Emil Orlik", "Carl Thiemann", "Walter Klemm", "Ludwig Heinrich Jungnickel",
                            "Franz von Zülow", "Josef Hoffmann", "Henri Rivière", "Maxfield Parrish", "Georges de Feure",
                            "Manuel Orazi", "Paul Berthon", "Maurice Pillard Verneuil"]
 
@@ -583,15 +681,30 @@ def colorfulness(data):
     return round(float(m), 1), "%02x%02x%02x" % tuple(int(x) for x in mean)
 
 
+def original_size(url):
+    """An image's pixel size and length in bytes from its first 64 KB (a JPEG's header)."""
+    from PIL import Image, ImageFile
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Range": "bytes=0-65535"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            head = r.read()
+            total = r.headers.get("Content-Range", "").rpartition("/")[2]
+        ImageFile.LOAD_TRUNCATED_IMAGES = True
+        w, h = Image.open(io.BytesIO(head)).size
+        return w, h, int(total) if total.isdigit() else len(head)
+    except Exception:
+        return None
+
+
 def measure_one(c):
     data = fetch(c["probe"], pause=0, raw=True, tries=3, timeout=15)
     if not data:
-        return c["id"], None, None
+        return c["id"], None, None, None
     try:
         m, avg = colorfulness(data)
     except Exception:
-        return c["id"], None, None
-    return c["id"], m, avg
+        return c["id"], None, None, None
+    return c["id"], m, avg, original_size(c["image"]) if c.get("sized") else None
 
 
 # ---- Commands --------------------------------------------------------------------------------
@@ -644,8 +757,8 @@ def measure(a):
     with path.open("a") as f, cf.ThreadPoolExecutor(a.workers) as pool:
         futures = [pool.submit(measure_one, c) for c in todo]
         for i, future in enumerate(cf.as_completed(futures)):
-            cid, m, avg = future.result()
-            f.write(json.dumps({"id": cid, "colorfulness": m, "average": avg}) + "\n")
+            cid, m, avg, size = future.result()
+            f.write(json.dumps({"id": cid, "colorfulness": m, "average": avg, "size": size}) + "\n")
             if i % 200 == 0:
                 f.flush()
                 print(f"{i}/{len(todo)}", file=sys.stderr, flush=True)
@@ -666,6 +779,17 @@ def write(a):
             m = {"colorfulness": c["known"][0], "average": c["known"][1]}
         if not why and m.get("colorfulness") is None:
             why = "not measured"
+        if not why and c.get("sized"):
+            # The original's size, as `measure` read it, takes the rules the API's sizes do.
+            if not m.get("size"):
+                why = "no size"
+            elif m["size"][2] > MAX_BYTES:
+                why = f"original over {MAX_BYTES >> 20} MB"
+            else:
+                c["width"], c["height"] = m["size"][0], m["size"][1]
+                why = rules(c)
+        if not why and m["colorfulness"] < 3:
+            why = "photographed in black and white"
         if not why and c["kind"] != "painting" and m["colorfulness"] < 21:
             why = "too grey for a print or drawing"
         if not why and not c["movement"]:
@@ -680,6 +804,9 @@ def write(a):
             "museum": c["source"], "thumb": c["thumb"], "image": c["image"], "page": c["page"] or None,
             "medium": c["medium"][:120],
         })
+    if a.base:
+        gathered = {c["source"] for c in records(a.out)}
+        works += [w for w in json.loads(a.base.read_text())["works"] if w["museum"] not in gathered]
     works.sort(key=lambda w: w["id"])
     counts = {}
     for w in works:
@@ -689,7 +816,7 @@ def write(a):
     catalog = {
         "version": 1, "made": time.strftime("%Y-%m-%d"),
         "museums": {"aic": "The Art Institute of Chicago", "cma": "The Cleveland Museum of Art",
-                    "nga": "National Gallery of Art, Washington"},
+                    "nga": "National Gallery of Art, Washington", "met": "The Metropolitan Museum of Art"},
         "movements": movements, "works": works,
     }
     body = json.dumps(catalog, ensure_ascii=False, separators=(",", ":")).encode()
@@ -707,10 +834,12 @@ def main():
         s = sub.add_parser(name)
         s.add_argument("--out", required=True, type=Path)
         if name == "gather":
-            s.add_argument("--sources", default="aic,cma,nga")
+            s.add_argument("--sources", default="aic,cma,nga,met")
             s.add_argument("--limit", type=int, default=0)
         if name == "measure":
             s.add_argument("--workers", type=int, default=12)
+        if name == "write":
+            s.add_argument("--base", type=Path, help="the catalog published before (`museum.json`)")
     a = ap.parse_args()
     {"wikidata": wikidata, "gather": gather, "measure": measure, "write": write}[a.cmd](a)
 
