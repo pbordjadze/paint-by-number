@@ -9,9 +9,10 @@ import Foundation
 /// shift then changes one word, not every one after it), cut into pieces where the bytes say so
 /// (content-defined chunking with a gear hash: the cuts follow the content, so an insertion moves
 /// the pieces after it without changing them), and each piece is kept once, shared by every
-/// stop that has it (`StopPieces`). At 10,000 edits of a tracing a template is 11 MB encoded and a
-/// stop one edit from another adds about a hundredth of that, so the trail keeps its stops dense
-/// to the edge of Undo within `EditTrail.keptBytes`, where 12 encoded ones fitted before.
+/// stop that has it (`StopPieces`). At 10,000 edits of a tracing a template is 14 MB in memory and
+/// a stop a line from another adds about 0.3 MB (an erasure that takes areas away, 6 MB: the
+/// areas after them are numbered anew in every array that names areas, the region map's too), so
+/// about 75 stops fit in `EditTrail.keptBytes`, where 12 encodings did.
 ///
 /// Kept in memory only, within one process, so arrays are kept as their elements' bytes: a
 /// template taken back is the one kept, element for element (`SharedStopsTests`).

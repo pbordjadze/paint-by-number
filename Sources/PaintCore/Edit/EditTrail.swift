@@ -21,9 +21,9 @@ import Foundation
 /// Refine for painters tracing thousands of lines: every fourth Undo laid every edit again, two
 /// minutes at 1,852 edits). The trail keeps templates it laid as stops along the way: the nearest
 /// few as they are (`snapshotsKept`), more of them as pieces shared between them
-/// (`SharedTemplate`: a stop an edit from another costs about a hundredth of a template at
-/// 10,000 edits, and is taken back in a few milliseconds), each one near the template shown and sparser further
-/// off, to the edge of Refine's Undo (`spacing(at:)`), within `keptBytes`; the templates the last
+/// (`SharedTemplate`: a stop a line from another costs about a fiftieth of a template at
+/// 10,000 edits, and is taken back in under 10 milliseconds), each one near the template shown
+/// and sparser further off, to the edge of Refine's Undo (`spacing(at:)`), within `keptBytes`; the templates the last
 /// moves left (for Redo, or the Undo of a fill taken out of the middle) and the one Refine opened
 /// on (`markOpening()`, for Cancel) are kept besides. A stop is the template of a prefix of a list,
 /// known by that prefix's fingerprint (`Print`), so it serves any list that begins the same way,
@@ -100,8 +100,8 @@ public struct EditTrail: Sendable {
     /// to a template not kept lays at most one less than this, and keeps the templates on the way.
     /// Dense, since a stop shares what it has the same with the stops beside it
     /// (`SharedTemplate`): its cost is what changed since the one before it, so stops every edit
-    /// cost about what stops every sixteen did (at 10,000 edits, a stop an edit from the next
-    /// adds about 0.2 MB, one 16 away 2.5 MB), and Undo lays at most three edits back to 376.
+    /// cost about what stops every sixteen did (at 10,000 edits a line adds about 0.3 MB), and
+    /// within the budget Undo lays at most three edits back to 376.
     static func spacing(at distance: Int) -> Int? {
         switch distance {
         case ...16: 1
