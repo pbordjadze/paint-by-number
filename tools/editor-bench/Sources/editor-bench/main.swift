@@ -39,6 +39,11 @@
 //   editor-bench state <template.pbnt> <edits.json> <N> <out.pbnt>
 //       the template the list's first N edits make (laid as `EditTrail` lays them), written out:
 //       a run's state partway, to start another run on (a profile of one edit at N lines).
+//   editor-bench profile <base.pbnt> <working.ppm> <edits.json> <from> <K> [<state.pbnt>]
+//       lays the list's first `from` edits (or takes <state.pbnt>, their template as `state` wrote
+//       it, which must be that), then times the next K one by one as `run` lays them: a draw's
+//       paints read again from the photo (`painted`), then `EditTrail.add`. For a profiler
+//       (`valgrind --tool=callgrind`) to see one edit at `from` lines without the run before it.
 //   tools/editor-bench/compare.py <before-dir> <after-dir> compares two runs' steps.csv.
 import Foundation
 import PaintCore
@@ -152,6 +157,33 @@ if args[1] == "state" {
     let (laid, ms) = try timed { try TemplateEditor.apply(Array(list.prefix(n)), to: base) }
     try laid.template.encoded().write(to: URL(fileURLWithPath: args[5]))
     print("\(min(n, list.count)) edits laid in \(Int(ms)) ms: \(laid.template.regions.count) regions, \(laid.template.edges.count) edges, \(laid.template.lineArt?.strokes.count ?? 0) strokes")
+    exit(0)
+}
+
+if args[1] == "profile" {
+    guard args.count >= 7, let from = Int(args[5]), let k = Int(args[6]) else {
+        fail("editor-bench profile <base.pbnt> <working.ppm> <edits.json> <from> <K> [<state.pbnt>]")
+    }
+    let photo = try Netpbm.read(try Data(contentsOf: URL(fileURLWithPath: args[3])))
+    let list = try JSONDecoder().decode([TemplateEditor.Edit].self, from: Data(contentsOf: URL(fileURLWithPath: args[4])))
+    var trail: EditTrail
+    if args.count >= 8 {
+        let state = try Template(encoded: try Data(contentsOf: URL(fileURLWithPath: args[7])))
+        trail = EditTrail(base: state)
+    } else {
+        trail = EditTrail(base: base)
+        try trail.move(to: Array(list.prefix(from)))
+    }
+    var paintMs = 0.0, addMs = 0.0
+    for edit in list.dropFirst(from).prefix(k) {
+        var bare = edit
+        if case .draw(let points, let closed, _, let asDrawn) = edit { bare = .draw(points: points, closed: closed, paints: nil, asDrawn: asDrawn) }
+        let t = trail.template
+        let (painted, p) = timed { TemplateEditor.painted(bare, on: t, photo: photo) }
+        let (_, a) = timed { trail.add(painted) }
+        paintMs += p; addMs += a
+    }
+    print("\(k) edits from \(from): painted \(format(paintMs / Double(max(k, 1)))) ms, add \(format(addMs / Double(max(k, 1)))) ms a line, template \(fnv(trail.template.encoded()))")
     exit(0)
 }
 

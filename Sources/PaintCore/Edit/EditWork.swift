@@ -67,7 +67,7 @@ struct EditWork {
     /// Regions whose paint, outline or numbers changed (or that an edit made): the strokes in them
     /// are checked against the pixel map.
     var regionTouched: [Bool]
-    var rings: [Int: [WorkRing]] = [:]
+    var rings: [Int: [WorkRing]] = [:] { didSet { shapesChanged() } }
     var labels: [Int: [Label]] = [:]
     /// Regions to triangulate again, and those whose numbers must be checked against the
     /// outline they now have.
@@ -105,6 +105,12 @@ struct EditWork {
 
     /// See `snapped`.
     let snapRadius: Int64
+    /// The regions' outlines measured while nothing changed them (`polygons(of:)`, `contains`),
+    /// as of `shapeStamp`, which every change to an outline takes anew (`shapesChanged`). A
+    /// copy of the work shares the memo: a stamp is never given twice, so a copy put back
+    /// (`self = saved`) finds what was measured of it and nothing measured since.
+    let memo = ShapeMemo()
+    var shapeStamp = 0
     /// The edit is a split (`TemplateEditor.Edit.split`): the line it lays is an undrawn boundary,
     /// its ends meet any edge, and what of it closes nothing leaves no stroke.
     var splitting = false
@@ -254,6 +260,7 @@ struct EditWork {
         t.points.append(contentsOf: points.map(Lattice.position))
         edgeBoxes[e] = nil
         edgeDirty[e] = true
+        shapesChanged()
     }
 
     mutating func addEdge(left: Int, right: Int?, points: [LatticePoint], layer: UInt8, weight: UInt8) -> Int {
@@ -328,14 +335,33 @@ struct EditWork {
         return out
     }
 
-    func polygons(of r: Int) -> [[LatticePoint]] { ringsOf(r).map(polygon) }
+    func polygons(of r: Int) -> [[LatticePoint]] {
+        memo.sync(shapeStamp)
+        if let known = memo.polygons[r] { return known }
+        let made = ringsOf(r).map(polygon)
+        memo.polygons[r] = made
+        return made
+    }
 
     /// Where `p` lies against region `r`: inside, on its outline, or outside. With `scale`,
-    /// `p` is in units of 1/`scale` of a lattice step (a midpoint is twice a sum).
+    /// `p` is in units of 1/`scale` of a lattice step (a midpoint is twice a sum). A region asked
+    /// about again, as the giant one of a page from scratch is for every piece of a line, is asked
+    /// of its rings filed by rows (`Lattice.RingIndex`, the same answer).
     func contains(_ r: Int, _ p: LatticePoint, scale: Int64 = 1) -> Lattice.Containment {
+        memo.sync(shapeStamp)
+        let key = ShapeMemo.Key(region: r, scale: scale)
+        if let index = memo.indexes[key] { return index.contains(p) }
         let rings = polygons(of: r)
-        return Lattice.contains(scale == 1 ? rings : rings.map { $0.map { $0 &* scale } }, p)
+        let scaled = scale == 1 ? rings : rings.map { $0.map { $0 &* scale } }
+        if memo.asked.insert(key).inserted { return Lattice.contains(scaled, p) }
+        let index = Lattice.RingIndex(scaled)
+        memo.indexes[key] = index
+        return index.contains(p)
     }
+
+    /// The outlines changed (a ring or an edge's points): what the memo knew is for the work as
+    /// it was.
+    mutating func shapesChanged() { shapeStamp = memo.stamp() }
 
     mutating func replaceRef(in region: Int, edge e: Int, reversed: Bool, with refs: [EdgeRef]) {
         var all = ringsOf(region)
@@ -488,5 +514,34 @@ struct EditWork {
             }
         }
         return onOutline
+    }
+}
+
+/// What `EditWork` measured of its regions' outlines at one stamp of them (`shapeStamp`).
+final class ShapeMemo: @unchecked Sendable {
+    struct Key: Hashable {
+        var region: Int
+        var scale: Int64
+    }
+
+    private var given = 0
+    private var at = 0
+    var polygons: [Int: [[LatticePoint]]] = [:]
+    var asked: Set<Key> = []
+    var indexes: [Key: Lattice.RingIndex] = [:]
+
+    /// A stamp no work sharing this memo had.
+    func stamp() -> Int {
+        given += 1
+        return given
+    }
+
+    /// Forgets what was measured at another stamp.
+    func sync(_ stamp: Int) {
+        guard stamp != at else { return }
+        at = stamp
+        polygons.removeAll(keepingCapacity: true)
+        asked.removeAll(keepingCapacity: true)
+        indexes.removeAll(keepingCapacity: true)
     }
 }
