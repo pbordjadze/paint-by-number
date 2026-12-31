@@ -53,9 +53,12 @@ struct EditTrailTests {
         #expect(resumed.replayed.made == Self.edits.count && resumed.replayed.left == 2)
         #expect(EditTrail(base: TemplateEditorTests.scene, edits: Array(kept.edits.dropLast()), resuming: kept) == nil)
         #expect(EditTrail(base: try Self.laid([Self.edits[0]]), edits: kept.edits, resuming: kept) == nil)
-        // Laid by one editor version's rules, it is no list's laid by another's.
+        // Laid by one editor version's rules, it is no list's laid by another's (10's differ from
+        // this one's), and it is the list of a version whose rules are the same (11's are 12's).
         #expect(kept.editor == TemplateEditor.version)
-        #expect(EditTrail(base: TemplateEditorTests.scene, edits: kept.edits, resuming: kept, editor: TemplateEditor.version - 1) == nil)
+        #expect(EditTrail(base: TemplateEditorTests.scene, edits: kept.edits, resuming: kept, editor: 10) == nil)
+        #expect(TemplateEditor.sameRules(11, TemplateEditor.version))
+        #expect(EditTrail(base: TemplateEditorTests.scene, edits: kept.edits, resuming: kept, editor: 11) != nil)
         let older = EditTrail(base: TemplateEditorTests.scene, editor: TemplateEditor.version - 1).kept
         #expect(older.editor == TemplateEditor.version - 1)
         #expect(EditTrail(base: TemplateEditorTests.scene, resuming: older, editor: TemplateEditor.version - 1)?.editor

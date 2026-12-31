@@ -82,7 +82,7 @@ struct EditCodingTests {
     /// Every kind has its name, the one its file keeps it under.
     @Test func everyKindHasItsName() throws {
         let names = ["draw", "split", "cellEdge", "merge", "brush", "reshape", "moveLabel", "erase", "eraseLine", "fill", "paintArea",
-                     "look", "repaint"]
+                     "look", "repaint", "clearFill"]
         #expect(Edit.Kind.allCases.map(\.rawValue) == names)
         for edit in Self.edits {
             let object = try JSONSerialization.jsonObject(with: try JSONEncoder().encode(edit)) as? [String: Any]
