@@ -376,16 +376,19 @@ public struct EditTrail: Sendable {
     }
 
     /// Lays one more edit. One that does nothing (`Verdict.nothing`, `.declined`) leaves the trail
-    /// as it was, and is not added to `edits`.
+    /// as it was, and is not added to `edits`. Without `tellingGrazes`, a line laid as drawn that
+    /// only grazed a corner is too small (`Verdict.made`), as in `move(to:)`: the template is
+    /// the same, and the line is laid once, not twice (Refine asks only when it would say so).
     @discardableResult
-    public mutating func add(_ edit: TemplateEditor.Edit) -> Verdict {
-        lay(edit).verdict
+    public mutating func add(_ edit: TemplateEditor.Edit, tellingGrazes: Bool = true) -> Verdict {
+        lay(edit, tellingGrazes: tellingGrazes).verdict
     }
 
     /// `add(_:)`, with what the editor reported of the edit (`Laid`).
     @discardableResult
-    public mutating func lay(_ edit: TemplateEditor.Edit) -> Laid {
-        let (next, laid) = Self.lay(edit, on: template, after: recolors(before: edits.count), editor: editor, tellingGrazes: true)
+    public mutating func lay(_ edit: TemplateEditor.Edit, tellingGrazes: Bool = true) -> Laid {
+        let (next, laid) = Self.lay(
+            edit, on: template, after: recolors(before: edits.count), editor: editor, tellingGrazes: tellingGrazes)
         guard laid.verdict.isMade else { return laid }
         if !edits.isEmpty { stops.append(Stop(count: edits.count, prints: prints, made: made, joined: joined, raw: template)) }
         prints.append(prints[edits.count].then(edit))

@@ -129,17 +129,38 @@ struct Planar {
         var cuts = [[(segment: Int, point: LatticePoint)]](repeating: [], count: elements.count)
         if !segElement.isEmpty {
             let side = 4 * Lattice.unit
-            let columns = Int((hi.x - lo.x) / side) + 1
-            var filed: [(cell: Int, segment: Int32)] = []
-            filed.reserveCapacity(segElement.count * 2)
+            let columns = Int((hi.x - lo.x) / side) + 1, rows = Int((hi.y - lo.y) / side) + 1
+            var unsorted: [(cell: Int, segment: Int32)] = []
+            unsorted.reserveCapacity(segElement.count * 2)
+            // Each segment's ends and box, flat: the pairs below read them without touching the
+            // elements' arrays (whose retains cost as much as the tests).
+            var segA = [LatticePoint](repeating: .zero, count: segElement.count), segB = segA, segLo = segA, segHi = segA
             for k in segElement.indices {
                 let pts = elements[Int(segElement[k])].points, i = Int(segIndex[k])
                 let a = pts[i], b = pts[i + 1]
+                segA[k] = a
+                segB[k] = b
+                segLo[k] = pointwiseMin(a, b)
+                segHi[k] = pointwiseMax(a, b)
                 let x0 = Int((min(a.x, b.x) - lo.x) / side), x1 = Int((max(a.x, b.x) - lo.x) / side)
                 let y0 = Int((min(a.y, b.y) - lo.y) / side), y1 = Int((max(a.y, b.y) - lo.y) / side)
-                for y in y0...y1 { for x in x0...x1 { filed.append((y * columns + x, Int32(k))) } }
+                for y in y0...y1 { for x in x0...x1 { unsorted.append((y * columns + x, Int32(k))) } }
             }
-            filed.sort { $0.cell != $1.cell ? $0.cell < $1.cell : $0.segment < $1.segment }
+            // By cell, then segment: a counting sort by cell keeps each cell's segments in the
+            // order they were filed, which is the segments' own (a comparison sort cost a sixth
+            // of a line's laying on a page of thousands).
+            var filed = unsorted
+            if columns * rows <= 4 * unsorted.count + 4096 {
+                var starts = [Int](repeating: 0, count: columns * rows + 1)
+                for f in unsorted { starts[f.cell + 1] += 1 }
+                for c in 0..<(columns * rows) { starts[c + 1] += starts[c] }
+                for f in unsorted {
+                    filed[starts[f.cell]] = f
+                    starts[f.cell] += 1
+                }
+            } else {
+                filed.sort { $0.cell != $1.cell ? $0.cell < $1.cell : $0.segment < $1.segment }
+            }
             var g = 0
             while g < filed.count {
                 var h = g + 1
@@ -148,15 +169,16 @@ struct Planar {
                     for u in g..<(h - 1) {
                         let ku = Int(filed[u].segment)
                         let eu = Int(segElement[ku]), iu = Int(segIndex[ku])
-                        let pu = elements[eu].points
-                        let a0 = pu[iu], a1 = pu[iu + 1]
+                        let a0 = segA[ku], a1 = segB[ku], alo = segLo[ku], ahi = segHi[ku]
                         for v in (u + 1)..<h {
                             let kv = Int(filed[v].segment)
+                            // Boxes apart: no contact (`Lattice.contact`'s own first test).
+                            let blo = segLo[kv], bhi = segHi[kv]
+                            if ahi.x < blo.x || bhi.x < alo.x || ahi.y < blo.y || bhi.y < alo.y { continue }
                             let ev = Int(segElement[kv]), iv = Int(segIndex[kv])
                             // A segment and its neighbours along the same polyline meet at their shared point.
                             if ev == eu, abs(iv - iu) <= 1 { continue }
-                            let pv = elements[ev].points
-                            switch Lattice.contact(a0, a1, pv[iv], pv[iv + 1]) {
+                            switch Lattice.contact(a0, a1, segA[kv], segB[kv]) {
                             case .none: break
                             case .cross(let q), .touch(let q):
                                 cuts[eu].append((iu, q))

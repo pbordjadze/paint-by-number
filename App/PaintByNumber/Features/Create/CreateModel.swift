@@ -1908,7 +1908,7 @@ final class CreateModel {
         do {
             let laid = try await Self.laying(
                 edit, on: current, after: prior, photo: source?.image, settings: key.settings, refinements: next,
-                style: previewStyle)
+                style: previewStyle, tellingGrazes: tooSmallNotes.wouldSay(at: .now))
             next.edits[next.edits.count - 1] = laid.edit
             guard refinements == before, trailKey == key else {
                 // The photo it was made on is gone (`forgetEdits`): it has no place among another's.
@@ -2239,12 +2239,12 @@ final class CreateModel {
     @concurrent
     private static func laying(
         _ edit: TemplateEditor.Edit, on trail: EditTrail, after edits: [TemplateEditor.Edit], photo: RGBAImage?,
-        settings: GenerationSettings, refinements: TemplateRefinements, style: PreviewStyle
+        settings: GenerationSettings, refinements: TemplateRefinements, style: PreviewStyle, tellingGrazes: Bool
     ) async throws -> Laid {
         var trail = trail
         try trail.move(to: edits, cancel: .task, tellingGrazes: false)
         let edit = photo.map { TemplateEditor.painted(edit, on: trail.template, photo: $0, editor: trail.editor) } ?? edit
-        let verdict = trail.add(edit)
+        let verdict = trail.add(edit, tellingGrazes: tellingGrazes)
         guard verdict.isMade else { return Laid(edit: edit, trail: trail, verdict: verdict, preview: nil) }
         try Task.checkCancellation()
         var refinements = refinements

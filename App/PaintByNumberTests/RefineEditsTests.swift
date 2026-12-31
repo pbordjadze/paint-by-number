@@ -174,4 +174,23 @@ struct RefineEditsTests {
         answer = said(true, at: now + TooSmallNotes.quietTime + .seconds(5))
         #expect(answer)
     }
+
+    /// `wouldSay` answers ahead what `made(tooSmall: true)` would at that moment, without
+    /// counting an edit: Refine tells a graze from a shape too small only when it would be said.
+    @Test func wouldSayAnswersAsAShapeTooSmallWould() {
+        var notes = TooSmallNotes()
+        let start = ContinuousClock.now
+        #expect(notes.wouldSay(at: start))
+        _ = notes.made(tooSmall: true, at: start)
+        var now = start
+        for k in 0..<TooSmallNotes.quietEdits + 2 {
+            now = start + TooSmallNotes.quietTime + .seconds(Double(k))
+            let ahead = notes.wouldSay(at: now)
+            var copy = notes
+            let said = copy.made(tooSmall: true, at: now)
+            #expect(ahead == said)
+            _ = notes.made(tooSmall: false, at: now)
+        }
+        #expect(notes.wouldSay(at: now + .seconds(1)))
+    }
 }

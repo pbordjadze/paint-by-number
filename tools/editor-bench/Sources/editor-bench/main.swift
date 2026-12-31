@@ -174,16 +174,17 @@ if args[1] == "profile" {
         trail = EditTrail(base: base)
         try trail.move(to: Array(list.prefix(from)))
     }
-    var paintMs = 0.0, addMs = 0.0
+    var paintMs = 0.0, addMs = 0.0, small = 0
     for edit in list.dropFirst(from).prefix(k) {
         var bare = edit
         if case .draw(let points, let closed, _, let asDrawn) = edit { bare = .draw(points: points, closed: closed, paints: nil, asDrawn: asDrawn) }
         let t = trail.template
         let (painted, p) = timed { TemplateEditor.painted(bare, on: t, photo: photo) }
-        let (_, a) = timed { trail.add(painted) }
+        let (laid, a) = timed { trail.lay(painted) }
+        if case .made(true) = laid.verdict { small += 1 }
         paintMs += p; addMs += a
     }
-    print("\(k) edits from \(from): painted \(format(paintMs / Double(max(k, 1)))) ms, add \(format(addMs / Double(max(k, 1)))) ms a line, template \(fnv(trail.template.encoded()))")
+    print("\(k) edits from \(from): painted \(format(paintMs / Double(max(k, 1)))) ms, add \(format(addMs / Double(max(k, 1)))) ms a line, \(small) too small, template \(fnv(trail.template.encoded()))")
     exit(0)
 }
 

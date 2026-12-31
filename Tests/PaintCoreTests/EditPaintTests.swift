@@ -196,6 +196,10 @@ struct EditPaintTests {
         #expect(!clipped.tooSmall.isEmpty && clipped.regionsSplit == 0, "the line closes only a sliver at the corner")
         var trail = EditTrail(base: t)
         #expect(trail.add(grazing) == .made(tooSmall: false))
+        // Not told from a shape too small, the graze is one (laid once), on the same template.
+        var untold = EditTrail(base: t)
+        #expect(untold.add(grazing, tellingGrazes: false) == .made(tooSmall: true))
+        #expect(untold.template == trail.template && untold.edits == trail.edits)
 
         let json = try JSONEncoder().encode(edit)
         #expect(String(decoding: json, as: UTF8.self).contains(#""asDrawn":true"#))

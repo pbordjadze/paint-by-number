@@ -166,6 +166,15 @@ nonisolated struct TooSmallNotes: Sendable {
     /// The last edit that left a shape too small: when, and how many edits were made by then.
     private var last: (at: ContinuousClock.Instant, count: Int)?
 
+    /// Whether an edit made at `now` that left a shape too small would be said so: only then is
+    /// a line laid as drawn told from one that grazed a corner, which takes laying it twice
+    /// (`EditTrail.add(_:tellingGrazes:)`). In a quiet spell a graze counts as too small, and
+    /// keeps the spell quiet as one would.
+    func wouldSay(at now: ContinuousClock.Instant) -> Bool {
+        guard let last else { return true }
+        return now - last.at >= Self.quietTime && count + 1 - last.count > Self.quietEdits
+    }
+
     /// An edit was made at `now`; `tooSmall`, whether it left a shape too small for a number.
     /// Whether to say so.
     mutating func made(tooSmall: Bool, at now: ContinuousClock.Instant) -> Bool {
