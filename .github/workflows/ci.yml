@@ -372,7 +372,17 @@ jobs:
         id: boot
         if: env.COMPILE != '1'
         run: |
-          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > /dev/null
+          # A boot that doesn't finish in 15 minutes never has on these runners: say what the
+          # runner has instead of waiting out the job's limit.
+          if ! timeout 900 xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > out/boot.log 2>&1; then
+            echo "::error::The simulator didn't boot in 15 minutes"
+            tail -40 out/boot.log || true
+            xcrun simctl list runtimes || true
+            xcrun simctl list devices booted || true
+            xcrun simctl list devices "${{ steps.sim.outputs.runtime }}" || true
+            log show --last 10m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator"' 2>/dev/null | tail -80 || true
+            exit 1
+          fi
           # A UI test's `XCUIDevice.shared.appearance` changes nothing on a simulator whose
           # appearance was never set (DarkPaperTests, with no screenshots before it).
           xcrun simctl ui "${{ steps.sim.outputs.udid }}" appearance dark || true
