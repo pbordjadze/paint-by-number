@@ -369,71 +369,43 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd -quiet \
             ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/app-build.log | tail -120
       - name: Wait for simulator
+        id: boot-first
+        if: env.COMPILE != '1'
+        # From December 28, 2026 the image's iOS 27.0 iPad often never finishes booting, and a
+        # hung boot can't be stopped from the script (it outlived kill -9 in 0b39e88's and
+        # 48d7147's runs): the runner's own limit stops it, and the next step tries again.
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          echo "first try: ${{ steps.sim.outputs.udid }} (iOS ${{ steps.sim.outputs.runtime }})"
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > out/boot.log 2>&1
+      - name: Simulator booted
         id: boot
         if: env.COMPILE != '1'
+        timeout-minutes: 15
         run: |
-          # From December 28, 2026 the image's iOS 27.0 iPad often never finished booting (the image
-          # also carries iOS 27.2 runtimes now). So: the chosen device, at most 8 minutes, then
-          # CoreSimulator restarted and a brand-new device on the newest runtime that runs it
-          # (SIM_FRESH, ci/simulators.sh). Every simctl call here has a limit (`bounded`: macOS
-          # has no timeout(1), and perl's alarm didn't stop a hung bootstatus in b194808's run).
-          # Later steps use this step's udid.
-          # `bounded`: the command in a process group of its own, everything it prints to a file
-          # shown after, and never waited on past its limit: 0b39e88's step outlived every limit,
-          # so the hung call didn't die of kill -9 (a process stuck in the kernel doesn't). Its
-          # exit status comes back through a file; past the limit the group is killed and left.
-          bounded() {
-            local secs=$1 out=$2; shift 2
-            local rcf; rcf=$(mktemp)
-            rm -f "$rcf"
-            perl -e 'setpgrp(0, 0); exec @ARGV' bash -c '"${@:2}"; echo $? > "$1"' _ "$rcf" "$@" >> "$out" 2>&1 < /dev/null &
-            local pid=$! end=$((SECONDS + secs))
-            while [[ ! -s "$rcf" ]]; do
-              if (( SECONDS >= end )); then
-                kill -9 -- "-$pid" 2> /dev/null || true
-                echo "(gave up after ${secs}s: $*)" >> "$out"
-                return 124
-              fi
-              sleep 2
-            done
-            local rc; rc=$(cat "$rcf"); rm -f "$rcf"
-            return "$rc"
-          }
-          boot() { bounded 480 out/boot.log xcrun simctl bootstatus "$1" -b; }
-          diagnose() {
-            : > out/diagnose.log
-            bounded 60 out/diagnose.log xcrun simctl list runtimes || true
-            bounded 60 out/diagnose.log xcrun simctl list devices booted || true
-            bounded 60 out/diagnose.log log show --last 10m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator"' || true
-            tail -40 out/boot.log || true
-            tail -100 out/diagnose.log || true
-          }
+          # After a hung first boot: CoreSimulator restarted and a brand-new device on the
+          # newest runtime that runs it (SIM_FRESH, ci/simulators.sh; b3d2f26's run booted one
+          # so). Later steps use this step's udid.
           mkdir -p out
           UDID="${{ steps.sim.outputs.udid }}"
           RUNTIME="${{ steps.sim.outputs.runtime }}"
-          echo "first try: $UDID (iOS $RUNTIME)"
-          if ! boot "$UDID"; then
-            echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; restarting CoreSimulator and trying a new device on the newest runtime"
-            diagnose
-            bounded 30 out/diagnose.log killall -9 com.apple.CoreSimulator.CoreSimulatorService || true
+          if [[ "${{ steps.boot-first.outcome }}" != success ]]; then
+            echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; trying a new device on the newest runtime"
+            tail -20 out/boot.log || true
+            killall -9 com.apple.CoreSimulator.CoreSimulatorService 2> /dev/null || true
             sleep 5
-            : > out/fresh-sim.txt
-            bounded 300 out/fresh-sim.txt env SIM_FRESH=1 ci/simulators.sh "$DEVICE" || true
-            cat out/fresh-sim.txt
-            read -r _ UDID MODEL RUNTIME < <(grep -E '^(iphone|ipad|duo) ' out/fresh-sim.txt)
+            read -r _ UDID MODEL RUNTIME < <(SIM_FRESH=1 ci/simulators.sh "$DEVICE")
             echo "second try: $MODEL $RUNTIME $UDID"
-            if ! boot "$UDID"; then
-              echo "::error::Neither simulator booted in 8 minutes"
-              diagnose
-              exit 1
-            fi
+            xcrun simctl bootstatus "$UDID" -b >> out/boot.log 2>&1
           fi
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "runtime=$RUNTIME" >> "$GITHUB_OUTPUT"
           # A UI test's `XCUIDevice.shared.appearance` changes nothing on a simulator whose
           # appearance was never set (DarkPaperTests, with no screenshots before it).
-          xcrun simctl ui "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" appearance dark || true
-          xcrun simctl ui "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" appearance light || true
+          xcrun simctl ui "$UDID" appearance dark || true
+          xcrun simctl ui "$UDID" appearance light || true
       - name: Demo caches key
         id: demo-key
         if: env.COMPILE != '1'
