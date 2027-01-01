@@ -1,0 +1,2276 @@
+Building for debugging...
+Build complete! (262.70s)
+Test Suite 'All tests' started at 2027-01-01 21:12:19.960
+Test Suite 'debug.xctest' started at 2027-01-01 21:12:19.962
+Test Suite 'debug.xctest' passed at 2027-01-01 21:12:19.962
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'All tests' passed at 2027-01-01 21:12:19.962
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Ground" started.
+◇ Suite "Stone book" started.
+◇ Suite "Template" started.
+◇ Suite "Paint names" started.
+◇ Suite "Determinism" started.
+◇ Suite "v0's settings carried over" started.
+◇ Suite "MakingOf" started.
+◇ Suite "The hand" started.
+◇ Suite "MosaicKit" started.
+◇ Suite "Bundled mosaics" started.
+◇ Suite "The gold ground" started.
+◇ Suite "The engine at speed" started.
+◇ Suite "Mouth" started.
+◇ Suite "MosaicEngine" started.
+◇ Suite "Traced faces" started.
+◇ Suite "MosaicEngine primitives" started.
+◇ Suite "Refine's marks" started.
+◇ Suite "Recipe" started.
+◇ Suite SplitMixDrawsTests started.
+◇ Suite ShowStreamsTests started.
+◇ Suite PlaneTests started.
+◇ Suite InkCoverageTests started.
+◇ Suite ShowSpecTests started.
+◇ Suite ExactMathTests started.
+◇ Suite CardsTests started.
+◇ Suite ArrivalTests started.
+◇ Suite LabelingTests started.
+◇ Suite OutlinesTests started.
+◇ Suite PaintSeedsTests started.
+◇ Suite ShowTemplateTests started.
+◇ Suite LayersTests started.
+◇ Suite ShowPicturesTests started.
+◇ Suite CompositorTests started.
+➜ Suite FieldShowBenchmark skipped.
+◇ Suite FieldShowTests started.
+◇ Suite "Palette pin" started.
+➜ Suite "ZZ final" skipped.
+◇ Suite SamplingTests started.
+◇ Suite "Vectorizer" started.
+◇ Suite "Template coding" started.
+◇ Suite LineMaskTests started.
+◇ Suite "Beauty paint" started.
+◇ Suite "Edit distribute" started.
+◇ Suite "The Cave" started.
+◇ Suite InterpTests started.
+◇ Suite "Line art" started.
+◇ Suite TimelineTests started.
+◇ Suite "Decoder hostile input" started.
+◇ Suite "Edit recolor" started.
+◇ Suite "Edit merge" started.
+◇ Suite WatercolorMakingOfTests started.
+◇ Suite "Edit paint area" started.
+◇ Suite "Template editor" started.
+◇ Suite "Edit check" started.
+◇ Suite "Lively paint" started.
+◇ Suite "Remade rub probe" started.
+◇ Suite "Shared painting" started.
+◇ Suite "Pipeline tuning and line art settings" started.
+◇ Suite "Fills" started.
+◇ Suite "Refine practice" started.
+◇ Suite "Zen Mode's demo in Settings" started.
+◇ Suite "Detail coding" started.
+◇ Suite "Edit reshape" started.
+◇ Suite PhotoDepthTests started.
+◇ Suite "Band rings" started.
+◇ Suite "Writing coding" started.
+◇ Suite "Edit lookups" started.
+◇ Suite "Band counts" started.
+◇ Suite "Stained Glass" started.
+◇ Suite "Edit split" started.
+◇ Suite "Writing" started.
+◇ Suite WatercolorTests started.
+◇ Suite "Foundation" started.
+◇ Suite "Woodblock" started.
+◇ Suite "Line edits" started.
+◇ Suite RefineGesturesTests started.
+➜ Suite "ZZ cases" skipped.
+◇ Suite "Region merging" started.
+◇ Suite "Region remap" started.
+➜ Suite "ZZ debug" skipped.
+◇ Suite "Edit coding" started.
+◇ Suite "Refine cells" started.
+◇ Suite DrawingTests started.
+◇ Suite "Local lines probe" started.
+◇ Suite "Pipeline snapshots" started.
+◇ Suite "Edit cell edge" started.
+◇ Suite "Edit work done once" started.
+◇ Suite "Zen Mode's temperament" started.
+◇ Suite "Auto settings" started.
+◇ Suite "Line art coding" started.
+◇ Suite "Template validation work limits" started.
+◇ Suite "Refine practice note" started.
+◇ Suite "Paint Together" started.
+◇ Suite "Edit paints" started.
+◇ Suite "Edit move label" started.
+◇ Suite "ColorNaming" started.
+◇ Suite "Region size" started.
+◇ Suite "ColorNickname v2" started.
+◇ Suite "Edit brush" started.
+◇ Suite "Edit trail" started.
+◇ Suite "Blur strips" started.
+◇ Suite "CurveFitter" started.
+◇ Suite "Blank start" started.
+◇ Suite "Paint spacing" started.
+◇ Suite "Edit golden" started.
+➜ Suite "ZZ local probe" skipped.
+◇ Suite "Rich paint" started.
+◇ Suite "Label sizing" started.
+◇ Suite "Kit paint" started.
+◇ Suite "Segmentation" started.
+◇ Suite RefineGeometryTests started.
+◇ Suite "ColorNickname" started.
+◇ Suite WatercolorStudyTests started.
+◇ Test theGroundIsOneValidAreaOfThePhotosColor() started.
+◇ Test theTableIsFrozen() started.
+◇ Test aPaintIsNamedWheneverAMaterialIsNear() started.
+◇ Test aPaletteKeepsItsNames() started.
+◇ Test nestedTilesAreHitInnermost() started.
+◇ Test aLongerSideIsKept() started.
+◇ Test theCreditsAreTheJSONs() started.
+◇ Test aFarPaintKeepsItsPlainName() started.
+◇ Test theBookIsTheSameEveryTime() started.
+◇ Test mostPaintsOfTheLibraryHaveNames() started.
+◇ Test theTableIsWellFormed() started.
+◇ Test everyKindOfPageLaysOut() started.
+◇ Test eachBundledMosaicValidates(_:) started.
+◇ Test aPupilNearTheLidStaysClearOfIt() started.
+◇ Test theHodegetriaIsSetAtTrueSize() started.
+◇ Test aSmallMosaicIsItsTilesAndTheGrout() started.
+◇ Test everyGoldHasAShadeOfItsOwn() started.
+◇ Test aFoldedOutlineKeepsItsBiggestLoop() started.
+◇ Test anIrisRoundItsPupilGetsTheRoomItsRingHas() started.
+◇ Test eachStoneHasItsOwnSmalto() started.
+◇ Test insetKeepsAConvexPiece() started.
+◇ Test aBiggerTileMakesABiggerMosaic() started.
+◇ Test aPupilIsAHoleInItsIris() started.
+◇ Test theCoverEstimatesHoursAndCost() started.
+◇ Test aTileWithNoAreaIsAnError() started.
+◇ Test everyPieceIsSetOnceInAStepThatFits() started.
+◇ Test aPortraitHashesAsOnLinux() started.
+◇ Test setTilesAreRegionsAndTheGroutIsSet() started.
+◇ Test fillersCloseAWideJointWithoutTouchingTheTiles() started.
+◇ Test v0FileNamesNameTheirWork() started.
+◇ Test aNotchedTileIsCutIntoConvexPieces() started.
+◇ Test everyCardInTheContinuousBuildStaysLongEnoughToRead() started.
+◇ Test matchesTheReference(_:) started.
+◇ Test eachBundledMosaicPlaysItsStages() started.
+◇ Test theCardsNameTheMakersUnlessAskedNotTo() started.
+◇ Test setsEveryTileOnceInStageOrder() started.
+◇ Test lightComesFromTheUpperLeft() started.
+◇ Test aMosaicWithoutStagesStillPlays() started.
+◇ Test findsTheTileUnderAFinger() started.
+◇ Test aStrokeAlongARowMeetsItsTilesInOrder() started.
+◇ Test eachVoiceIsAClinkThatDiesAway() started.
+◇ Test aTileSettlesAndCatchesTheLightOnce() started.
+◇ Test setsOnlyWithTheRightPaint() started.
+◇ Test refusesATileWithAPaintItDoesNotHave() started.
+◇ Test okLabRoundTrips() started.
+◇ Test goldIsFoundAndTiltsWhileRedDoesNot() started.
+◇ Test aStrokeLaysOnlyThePaintInHand() started.
+◇ Test theTunePlaysOnAndBreathes() started.
+◇ Test theNearestUnsetTile() started.
+◇ Test readsTheBundleFormat() started.
+◇ Test theBackgroundIsFoundFromTheTop() started.
+◇ Test eachDecodesWithItsStages() started.
+◇ Test theGroundTurnsGoldAndTheSettingCarriesOver() started.
+◇ Test aMosaicWithNoGroundIsLeftAlone() started.
+◇ Test aFaceIsCutToItsPanel() started.
+◇ Test aLibraryPictureKeepsItsEyesWhenTheEngineLaysIt() started.
+◇ Test redrawsASmileSmallAndClosed() started.
+◇ Test leavesAFaceWithoutLipsAsItIs() started.
+◇ Test passesInPartsMatchTheirDefinitions() started.
+◇ Test eachWorkHasTheFacesItsMosaicsWereLaidWith() started.
+◇ Test partsCoverEveryIndex() started.
+◇ Test theSeriesStopWhereNothingCanChange() started.
+◇ Test reachesThePhotosEdge() started.
+◇ Test makesTheSameMosaicTwice() started.
+◇ Test colorsAnIrisAsItLooksOrAsInThePhoto() started.
+◇ Test percentilesSelectWhatTheSortPuts() started.
+◇ Test setsAFacesFeaturesFirstAndItsPupilLast() started.
+◇ Test paintsTheBedUnderTheTiles() started.
+◇ Test takesAnEyeOffThePhotoInItsStride() started.
+◇ Test reportsItsProgressUpToTheEnd() started.
+◇ Test leavesOutTheEyeAProfileHides() started.
+◇ Test makesADeterministicMosaicOfSeparateTiles() started.
+◇ Test exactArithmeticMatchesTheLibrary() started.
+◇ Test tracingRoundTripsAFilledPolygon() started.
+◇ Test readsTheFeaturesJSON() started.
+◇ Test blursKeepTheirMassAndShape() started.
+◇ Test stopsWhenCancelledAndRefusesBadInput() started.
+◇ Test pointInPolygonCountsTheEdgeAndIgnoresRepeatedCorners() started.
+◇ Test recordsEachTilesStageInBuildOrder() started.
+◇ Test thinningLeavesOnePixelLines() started.
+◇ Test kMeansIsDeterministicAndFindsClusters() started.
+◇ Test listsEveryBorderHolesToo() started.
+◇ Test fillCoversPixelCentresOutlineIncluded() started.
+◇ Test distanceTransformIsExact() started.
+◇ Test filtersMatchTheirDefinitions() started.
+◇ Test aMarkThatDoesNotReadIsPassedOverAlone() started.
+◇ Test goldIsBrushedOnAndOffInTheOrderDrawn() started.
+◇ Test aLineLaysARowOnADraftAndAtFullSize() started.
+◇ Test facesScaleWithThePhoto() started.
+◇ Test marksRoundTripRoundedAndOnlyWhenThere() started.
+◇ Test uniformScalesADouble() started.
+◇ Test marksStayOnThePhotoWhenThePanelMoves() started.
+◇ Test publishedSeedZeroOutputs() started.
+◇ Test onlyLinesChangeTheTiles() started.
+◇ Test panelsFitThePhotoAndStayOnIt() started.
+◇ Test smallerSidesLayFinerTiles() started.
+◇ Test permutationsShuffleFromTheBack() started.
+◇ Test boundedDraws() started.
+◇ Test firstDoublesOfSeedOne() started.
+◇ Test piecesRunFromHalfToThreeTimesTheStandardCount() started.
+◇ Test eachPurposeHasItsOwnStream() started.
+◇ Test bundledDetailOnlyForTheBundledChoices() started.
+◇ Test linesAreDrawnIntoTheContoursAndRubbedOut() started.
+◇ Test aStrokeIsSimplifiedKeepingItsShapeAndRoundedAsKept() started.
+◇ Test goldGroundIsLaidOn() started.
+◇ Test roundTripsAndToleratesWhatItDoesNotKnow() started.
+◇ Test rowMajorFromTheTopLeft() started.
+◇ Test theErrorNamesTheKey() started.
+◇ Test aSensibleEditStillDecodes() started.
+◇ Test aFaintFootnoteIsStillAFootnote() started.
+◇ Test shippedSpecDecodes() started.
+◇ Test badSpecsThrow() started.
+◇ Test linesOffThePictureAreClipped() started.
+◇ Test aDotIsRound() started.
+◇ Test aHorizontalLineCoversThePixelsItRunsThrough() started.
+◇ Test aValueScalesTheInkAndTheDarkerLineWins() started.
+◇ Test aSinglePointDrawsNothing() started.
+◇ Test theEdgeIsSoftOverOnePixel() started.
+◇ Test oklabInDoubles() started.
+◇ Test sumsRunInOrder() started.
+◇ Test cubeRootsSettle() started.
+◇ Test theTransferTableIsTheTrueCurve() started.
+◇ Test theCubeRootIsTheLibrarysWithinAFewUlps() started.
+◇ Test percentilesInterpolateBetweenRanks() started.
+◇ Test eachMethodNamesExactlyOneEntryByItsExactName() started.
+◇ Test quantizingRoundsHalvesToEven() started.
+◇ Test theModelAndTheMethodWithTheSameNameAreTwoEntries() started.
+◇ Test aCardCarriesTheStepsWordsAndItsOpacities() started.
+◇ Test weightedPicksFindTheFirstEntryPastTheValue() started.
+◇ Test halvesRoundToEven() started.
+◇ Test aPictureIsLabeledByColor() started.
+◇ Test runsJoinedLaterKeepTheEarliestNumber() started.
+◇ Test oneRowAndOneColumn() started.
+◇ Test diagonalNeighboursAreNotJoined() started.
+◇ Test aHoleIsItsOwnArea() started.
+◇ Test smallFixtureHasItsRegions() started.
+◇ Test regionMinimumTakesTheEarliestPixelOfEachRegion() started.
+◇ Test aDiagonalClimbsInSteps() started.
+◇ Test aStraightLineSnapsToTheGridAndKeepsItsPairs() started.
+◇ Test areasAreNumberedByTheirFirstRun() started.
+◇ Test eachPointRelaxesWhenTheRippleReachesIt() started.
+◇ Test halfwayRoundsToEven() started.
+◇ Test theFinishedTemplateIsTheSmoothLinesAndTheFirstIsTheStairs() started.
+◇ Test noMoreSeedsThanRows() started.
+◇ Test aLineIsResampledEveryOnePointFivePixelsBeforeItSnaps() started.
+◇ Test aLineThatSnapsToOnePointStillHasTwo() started.
+◇ Test linesAndNumbersAreTheSVGsAtTheSameSize() started.
+◇ Test aSmallerPictureScalesThem() started.
+◇ Test seedsSpreadOverTheColors() started.
+◇ Test theSmallPicturesSeedsReplay() started.
+◇ Test aFrozenBookReadsTheSame() started.
+◇ Test aClassicTemplateDrawsEveryEdgeThinly() started.
+◇ Test aTemplateWithoutLinesHasNone() started.
+◇ Test theSmallPicturesPaintsAreItsDistinctColors() started.
+◇ Test rowsThatAreAlreadySeedsTwinsAreDrawnUniformly() started.
+◇ Test theFixturesSVGIsTheTemplatesRendering() started.
+◇ Test toneCurveMatchesPython() started.
+◇ Test edgesComeFirstAndPaintOnlyEdgesAreNotDrawn() started.
+◇ Test aBoxBlurAveragesItsWindowWithEdgesRepeated() started.
+◇ Test aContourIsCoherentAndAFineTextureIsNot() started.
+◇ Test percentilesAreNumpys() started.
+◇ Test aFlatPhotoHasNothingToFind() started.
+◇ Test leavingOutTheAnalysisKeepsEveryPlaneTheCompositorReads() started.
+◇ Test countingPaintsIsTheSameAsBeingTold() started.
+◇ Test rowsAskedAtOnceDoNotChangeTheAnswer() started.
+◇ Test theWindowIsThePipelinesAndTiesGoToEven() started.
+◇ Test aFlatPictureGetsTheDarkestGrey() started.
+◇ Test statisticsMatchPython() started.
+◇ Test selectingARankIsSortingAndIndexing() started.
+◇ Test cancellingStopsTheBuild() started.
+◇ Test buildingTwiceGivesTheSameBytes() started.
+◇ Test styleIsPythons() started.
+◇ Test toneCurveAveragesTheWantedMean() started.
+◇ Test textureIsSmearedAndTheContourStays() started.
+◇ Test latticeMatchesPython() started.
+➜ Test timesTheBuildTheFramesAndTheComposites() skipped.
+◇ Test settlingOnlyDarkens() started.
+◇ Test aPictureIsMadeOfItsPixels() started.
+◇ Test theSketchStepNeverAddsColor() started.
+◇ Test picturesOfDifferentSizesAreRefused() started.
+◇ Test aMissingFileIsNamed() started.
+◇ Test eachStepEndsInTheNextLayer() started.
+◇ Test snapshotsMakeTheSamePicturesAsFiles() started.
+◇ Test stagesFollowTheTiming() started.
+◇ Test theLastStepsEndInPaper() started.
+◇ Test theRealPipelinesSnapshotsAreAccepted() started.
+◇ Test aPictureOfTheWrongKindIsRefused() started.
+◇ Test aMissingStageIsNamed() started.
+◇ Test theDirectoryHoldsTheFivePictures() started.
+◇ Test picturesMatchPython() started.
+◇ Test timesAreTheClosedFormOfPython() started.
+◇ Test fullInkIsTheInkColor() started.
+◇ Test linesOnlyShowWhereTheStepDrawsThem() started.
+◇ Test aPictureTooSmallToShowIsRefused() started.
+◇ Test buildingCanBeCancelled() started.
+◇ Test beforeTheFirstStepIsThePhoto() started.
+◇ Test aPictureWithNoLinesStillMakesAShow() started.
+◇ Test aTemplateOfAnotherSizeIsRefused() started.
+◇ Test pacingMatchesPythonBitForBit() started.
+◇ Test pacingSpreadsAnOutlierEvenly() started.
+◇ Test theFieldShowsStyleIsItsOwn() started.
+◇ Test framesMatchPython(_:) started.
+◇ Test editsScaleToAnotherCanvas() started.
+◇ Test buildingTwiceMakesTheSameShow() started.
+◇ Test aChangedPhotoAndCanvasKeepThePinnedPaints() started.
+◇ Test streamsMatchPython() started.
+◇ Test noPinIsByteForByteTheTemplateWithout() started.
+◇ Test seedsAndPicksMatchPython(_:) started.
+◇ Test pinnedPaintsComeBackBitForBitInOrder() started.
+◇ Test aDifferentSeedMakesADifferentShow() started.
+◇ Test aFrameIsAFunctionOfTheTime() started.
+◇ Test kitPaintKeepsPinnedPaints() started.
+◇ Test aFrontIsTheDistanceWhereNothingGetsInItsWay() started.
+◇ Test theSameBytesOnOneCoreAndOnFour() started.
+◇ Test geodesicMatchesPythonBitForBit() started.
+◇ Test aRepaintGoesToTheNearestNewPaint() started.
+◇ Test aTideLinesTheFrontsOfStepsTwoToFour() started.
+◇ Test theFieldsMatchPython(_:) started.
+◇ Test compositesMatchPython(_:) started.
+◇ Test resizingMatchesPython() started.
+◇ Test eachStepsChangeReachesEveryPixelBeforeItEnds() started.
+➜ Test sequenceJudge() skipped.
+◇ Test theSparksCoolAndTheStarsOpenAndFade() started.
+◇ Test noiseMatchesPython() started.
+◇ Test theStagesComeInOrderWithTheirCardsAndMarks() started.
+➜ Test variants879() skipped.
+◇ Test numbersComeOutAfterTheirAreaClears() started.
+◇ Test everyLineBurnsInTheInkStepWithTimeToDarken() started.
+◇ Test theShowIsTimedByItsOwnHold() started.
+➜ Test denseFuzz() skipped.
+◇ Test theRealPipelineMakesAShow() started.
+➜ Test look879() skipped.
+◇ Test aPlaneWithoutWeightIsDrawnFromUniformly() started.
+◇ Test fewerSpotsThanAskedAreWhatThereIs() started.
+◇ Test noSpotsAskedDrawsNothing() started.
+➜ Test look349() skipped.
+◇ Test spotsKeepTheirDistance() started.
+◇ Test spotsAreDrawnByWeight() started.
+◇ Test validateReportsCrampedLabels() started.
+◇ Test smallRegionsReportTheirInscribedRadiusPrecisely() started.
+◇ Test circlesAreRound() started.
+◇ Test deterministic() started.
+◇ Test highColorPipelineIsLegibleAndDeterministic() started.
+◇ Test regionWithManyHoles() started.
+◇ Test largeRegionsGetExtraLabels() started.
+◇ Test pixelsWithinReachOfALineAreInked() started.
+◇ Test nestedIslands() started.
+◇ Test linesOutsideThePlaneAreClipped() started.
+◇ Test rectangleCornersStayCrisp() started.
+◇ Test noLinesNoInk() started.
+◇ Test orientationConvention() started.
+◇ Test validatorDetectsBadContacts() started.
+◇ Test generatorStampsPipelineVersion() started.
+◇ Test earcutCoversPolygonsExactly() started.
+◇ Test decodesV2Fixture() started.
+◇ Test requiredUnknownChunkNeedsNewerReader() started.
+◇ Test labelRoomHoldsAfterSmoothing() started.
+◇ Test digitalStraightLinesStayStraight() started.
+◇ Test decodesV1Fixture() started.
+◇ Test malformedChunkSections() started.
+◇ Test cleanShapesNeedNoFallbacks() started.
+◇ Test randomBlobMaps(seed:) started.
+◇ Test versions() started.
+◇ Test diagonalTouches() started.
+◇ Test roundTripsPipelineVersion() started.
+◇ Test checkerboard() started.
+◇ Test labelRoomReachesLatticeWhenNeeded() started.
+◇ Test singleRegion() started.
+◇ Test hugeCountsAreTruncated() started.
+◇ Test everyCutGivesWhatTheWholeBoxGave() started.
+◇ Test pixelsBeyondTheWholeBoxStay() started.
+◇ Test craftedReferencesAreCorrupt() started.
+◇ Test blacksAreMixedFromColorAndGreysStayGrey() started.
+◇ Test skipsUnknownChunks() started.
+◇ Test mudIsCleanedButSkinIsKept() started.
+◇ Test beautyTemplateKeepsTheRegions() started.
+◇ Test tinyImages() started.
+◇ Test borderTouchingRegions() started.
+◇ Test photoThroughPipeline() started.
+◇ Test truncationAtEveryOffset() started.
+◇ Test darkBrownsStayWarm() started.
+◇ Test randomCorruption(_:) started.
+◇ Test theSubjectComesForward() started.
+◇ Test decodesDataSlices() started.
+◇ Test paintsStayApart() started.
+◇ Test aFaceStaysNearThePhoto() started.
+◇ Test latticeClearanceMeasuresThePixelOutline() started.
+◇ Test aBayMeetsItsNeighbour() started.
+◇ Test theHandIsLeftBareAndTheRockRoundItBlown() started.
+◇ Test progressRoundTripsAndRefusesDamage() started.
+◇ Test theFigureTakesThePhotosPose() started.
+◇ Test cancellation() started.
+◇ Test blowingLandsWhereItBelongs() started.
+◇ Test thePlanIsTheSameEveryTime() started.
+◇ Test anythingElseIsAStickFigure() started.
+◇ Test pigmentRestoresFromItsProgressAlone() started.
+◇ Test aPlanRoundTripsAndRefusesDamage() started.
+◇ Test unevenSteps() started.
+◇ Test linesAndEnds() started.
+◇ Test coloringBookIsADrawingOverTheCells() started.
+◇ Test repeatedPointsTakeTheLast() started.
+◇ Test subjectsCloseTheirSilhouettes() started.
+◇ Test layersByHysteresisAlongTheLine() started.
+◇ Test validationReportsBadLineData() started.
+◇ Test maskContoursTraceShapes() started.
+◇ Test anAnimalHasAreasOfEveryPigmentOnItsShapeAlone() started.
+◇ Test seededCountByteCorruptionIsRefused() started.
+◇ Test extensionCountsAndLengthsAreBounded() started.
+◇ Test classicIgnoresTheEdgeMap() started.
+◇ Test mergingCloseColorsGivesFewerCells() started.
+◇ Test nestedOutOfRangeReferencesAreRefused() started.
+◇ Test disjointOwnershipSpansStillDecode() started.
+◇ Test drawingCombinesWithContours() started.
+◇ Test embeddedTemplateTruncatedAtEveryOffset() started.
+◇ Test edgeMapAtAnotherResolution() started.
+◇ Test everyBaseCountIsBounded() started.
+◇ Test sharedChunkCountsAndLengthsAreBounded() started.
+◇ Test overlappingOwnershipSpansHaveBoundedDecoding() started.
+◇ Test deterministic() started.
+◇ Test lineArtTemplateIsValid() started.
+◇ Test eyesAreOutlined() started.
+◇ Test theStepsFollowTheSpecsTiming() started.
+◇ Test aRingPopsInSwellsAndGoesWhenItsPaintHasSpread() started.
+◇ Test theShowIsItsIntroItsSixStepsAndItsOutro() started.
+◇ Test gapsAreBridged() started.
+◇ Test aCardLivesInsideItsStep() started.
+◇ Test contoursDecideTheOutlines() started.
+◇ Test anEyeTooSmallForANumberIsStillDrawn() started.
+◇ Test aBriskerShowFadesFaster() started.
+◇ Test theHandoffRunsAsTheStepsEnd() started.
+◇ Test linesAroundEyesAreStronger() started.
+◇ Test coloringBookSVGIsOneDrawing() started.
+◇ Test lineArtGenerationCancels() started.
+◇ Test selectedColorIsHatched() started.
+◇ Test crowdedLinesAreDetailUnlessLong() started.
+◇ Test emptyEdgeMapKeepsTheCells() started.
+◇ Test thinningLeavesOnePixelLines() started.
+◇ Test aRepaintChangesOnePaint() started.
+◇ Test clutterCountsCrowdedLinesOnly() started.
+◇ Test samePaintChoices() started.
+◇ Test aFamilyMovesWithItsSwatch() started.
+◇ Test detectorPicksWhatTheInputReads() started.
+◇ Test aLookChangesThePaintsAlone() started.
+◇ Test recolorsAreKeptInFiles() started.
+◇ Test everyLookGivesAValidTemplate() started.
+◇ Test aLookRecordsThePaintingsLightness() started.
+◇ Test aRepaintOntoAnotherPaintMakesThemOne() started.
+◇ Test laterEditsBringTheirColorsThroughALook() started.
+◇ Test aLookAtNoStrengthChangesNothing() started.
+◇ Test theClockRunsForwardAndHurriesTheDrying() started.
+◇ Test looksArePinned() started.
+◇ Test aLookThatChangedNothingLeavesLaterColorsAlone() started.
+◇ Test aMergeAcrossInkTakesTheInkAway() started.
+◇ Test itPlaysToTheFinishedPaintingAndAgain() started.
+◇ Test theProbeFindsWhatTheMergeJoins() started.
+◇ Test othersStayAsTheyWere() started.
+◇ Test itIsKeptInFiles() started.
+◇ Test threeAreasTakeTheFirstsPaint() started.
+◇ Test everyAreaOnceLightToDark() started.
+◇ Test aMergeOfFewerThanTwoAreasIsDeclined() started.
+◇ Test theGestureIsTheDrag() started.
+◇ Test anAreaJoinsTheOneRoundIt() started.
+◇ Test randomEditsKeepTheTemplateValid() started.
+◇ Test theFirstDecidesADetailArea() started.
+◇ Test untouchedRegionsAreByteIdentical() started.
+◇ Test aTappedLineGoesFromJunctionToJunction() started.
+◇ Test aPaintsOnlyAreaGivenAnotherPaintTakesItsPaintOutOfThePalette() started.
+◇ Test aDetailAreaStaysOne() started.
+◇ Test editsThatCannotBeMadeLeaveTheTemplateAlone() started.
+◇ Test aTappedStrokeIsTakenOut() started.
+◇ Test theEraserCutsStrokesAndMissesNothing() started.
+◇ Test aLookLaidBeforeLeavesItsColorAsSent() started.
+◇ Test aLineCrossingInkIsCutAtTheCrossing() started.
+◇ Test aPieceThatFitsItsLongerNumberIsNoDetailArea() started.
+◇ Test latticeArithmeticIsExact() started.
+◇ Test theGoldenListHoldsWhereItChanged() started.
+◇ Test anAreaJoinsItsNewPaintAcrossAnUndrawnBoundary() started.
+◇ Test erasingABoundaryMergesTheRegionsAndKeepsTheRestOfTheInk() started.
+◇ Test theSameColorReusesItsPaint() started.
+◇ Test aTinyPieceIsADetailAreaOrNoSplit() started.
+◇ Test whatHoldsPassesAndWhatDoesntIsFound() started.
+◇ Test aLineClosesAShapeWithAnEarlierStroke() started.
+◇ Test erasingNeverMergesAcrossUndrawnEdges() started.
+◇ Test aLineAlongInkIsThatInk() started.
+◇ Test anAreaTooCrampedForItsNewNumberIsDeclined() started.
+◇ Test facesTurnTowardTheirRegion() started.
+◇ Test aLongListHoldsWhereItChanged() started.
+◇ Test theBaseHasTwoBoxesOfTheSkysPaint() started.
+◇ Test editsThatCannotBeMadeChangeNothing() started.
+◇ Test editsAreDeterministicAndRoundTrip() started.
+◇ Test theEraserReachesExactlyItsRadius() started.
+◇ Test itIsKeptInFiles() started.
+◇ Test writingStaysWritingThroughEdits() started.
+◇ Test aLineClosingOffAnAreaSplitsItAlongTheLine() started.
+◇ Test oneAreaTakesANewPaintAndNothingElseChanges() started.
+◇ Test segmentsMeetExactly() started.
+◇ Test aClosedLoopInsideACellMakesAnIsland() started.
+◇ Test aColorNearAPaintTakesIt() started.
+◇ Test aLineMeetingWritingLeavesItWritingAndNoCellBorder() started.
+◇ Test aDanglingLineBecomesAnInteriorStroke() started.
+◇ Test aFillMakesOneDetailAreaOfAPaint() started.
+◇ Test aLineEndingNearInkJoinsIt() started.
+◇ Test signatureColorsStay() started.
+◇ Test livelyTemplateKeepsTheRegionsAndIsKitPaintsWithHuesSpread() started.
+◇ Test aFillTakesTheWholeShapeTheInkEncloses() started.
+◇ Test aPaintAloneInItsFamilyAGreyAndSkinKeepTheirHue() started.
+◇ Test paintsStayInGamutApartAndAsColorful() started.
+◇ Test rubsFindTheirLines() started.
+◇ Test aFamilysLightsTurnWarmAndItsMainPaintKeepsItsHue() started.
+◇ Test sharesCountEachPaintsPixels() started.
+◇ Test decompressionIsBounded() started.
+◇ Test randomCorruption(_:) started.
+◇ Test decodesFixture() started.
+◇ Test truncationAtEveryOffset(_:) started.
+◇ Test roundTripsCompressed() started.
+◇ Test chunkRules() started.
+◇ Test titlesAreCleaned() started.
+◇ Test unreadableMetaThrows() started.
+◇ Test paintNamesTravel() started.
+◇ Test decodesPhotoFixture() started.
+◇ Test decodesDataSlices() started.
+◇ Test sampleNamesAreLibraryNamesOrNone() started.
+◇ Test decodesNamesFixture() started.
+◇ Test arrivedTemplateTakesTheSendersNames(version:) started.
+◇ Test aFilledShapeBecomesADetailArea() started.
+◇ Test withoutFillsNothingChanges() started.
+◇ Test aLaterFillReplacesAnEarlierOne() started.
+◇ Test validationJudgesEachRegionByItsFloor() started.
+◇ Test photoColorIsTheMedianRoundThePoint() started.
+◇ Test aFillReusesAMatchingPaint() started.
+◇ Test aFillTakesTheWholeShape() started.
+◇ Test noRegionUnderANonFinitePoint() started.
+◇ Test faceCellSizeSizesAFacesCellsByItsEyes() started.
+◇ Test aFillInAnOpenShapeFillsTheCellAroundIt() started.
+◇ Test tuningIsClamped() started.
+◇ Test settingsThatAreNotNumbersTakeTheirDefaults() started.
+◇ Test laterFactorsEncodeOnlyWhenSet() started.
+◇ Test eachFactorScalesExactlyItsKnobs() started.
+◇ Test subjectCellSizeLoosensTheBodyNotTheFace() started.
+◇ Test coloringBookFlatteningScalesOnlyThePaintKnobs() started.
+◇ Test autoCandidatesCarryLineArtAndTuning() started.
+◇ Test theSceneIsATemplateEditsCanWorkOn(_:) started.
+◇ Test minimumCellSizeChangesTheTemplate() started.
+◇ Test settingsDecodeTolerantly() started.
+◇ Test lineArtSettingsAreClampedAndOrdered() started.
+◇ Test thePhotoIsTheSameEveryTime() started.
+◇ Test craftedDetailRegionsAreCorrupt() started.
+◇ Test paintedGivesEachShapeItsColorAndInkedOnlyTheHills() started.
+◇ Test detailChunkIsOptional() started.
+◇ Test damagedDetailChunk() started.
+◇ Test decodesDetailFixture() started.
+◇ Test roundTripsDetailRegions() started.
+◇ Test reduceMotionCutsInsteadOfGliding() started.
+◇ Test aCalmDayAndALivelyOneMoveApart() started.
+◇ Test framesPaintInOrderAndRepeat() started.
+◇ Test everyAreaIsVisitedOnce() started.
+◇ Test aLoopBendsNearTheGrab() started.
+◇ Test theFirstFormatKeepsDecoding() started.
+◇ Test aLongStrokeBendsOnlyNearTheGrab() started.
+◇ Test edgeTargetPassesOverAStroke() started.
+◇ Test disparityIsSpreadAndUnreadPointsAreFar() started.
+◇ Test planesShareThePixelsAndTheSkyIsFarthest() started.
+◇ Test hardEdgedTargetHasNoRings() started.
+◇ Test thresholdsDecide() started.
+◇ Test aLongChainBendsOnlyNearTheGrab() started.
+◇ Test rampSlicedIntoRingsCountsEveryRing() started.
+◇ Test bendsOnACrowdedBookValidate() started.
+◇ Test layingKeepsTheMapsInStep() started.
+◇ Test aBigBendIsSmooth() started.
+◇ Test regionsTakeTheirPlaneAndTheSky() started.
+◇ Test itKeepsAndReadsAsHostileInput() started.
+◇ Test aShortStrokeFreeAtBothEndsBowsItsEndsFollowing() started.
+◇ Test degenerateInputsCountNothing() started.
+◇ Test anUnknownTargetFailsDecoding() started.
+◇ Test aBendPulledIntoInkGoesAsFarAsItCan() started.
+◇ Test pipelineOutputIsCountedDeterministically() started.
+◇ Test roundTripsWritingStrokes() started.
+◇ Test codingRoundTrips() started.
+◇ Test writingChunkIsOptional() started.
+◇ Test anUndrawnBoundaryMoves() started.
+◇ Test aStrokeEndingOnTheLineIsCarried() started.
+◇ Test craftedWritingStrokesAreCorrupt() started.
+◇ Test damagedWritingChunk() started.
+◇ Test decodesWritingFixture() started.
+◇ Test aBendLaysOnlyTheStretchItMoves() started.
+◇ Test inkTargetPassesOverAnUndrawnEdge() started.
+◇ Test aBendTakesTheWholeLineAcrossAnUndrawnBoundary() started.
+◇ Test aBendCrossesAnUndrawnBoundaryAndThePaintFollows() started.
+◇ Test aLineHeldAtOneEndBows() started.
+◇ Test declines() started.
+◇ Test anInkedBoundaryBendsAndBothAreasFollow() started.
+◇ Test vertexKeysMatchAsPointsCompare() started.
+◇ Test inkBendsOnACrowdedBookValidate() started.
+◇ Test theEdgeGridFindsTheContactsOfAWalk() started.
+◇ Test endsShortOfTheLeadAreJoined() started.
+◇ Test everyPieceCanBeFramedStrokeByStroke() started.
+◇ Test noLinesIsOnePiece() started.
+◇ Test aStrokeThatClosesNothingFramesNothing() started.
+◇ Test fieldsAreWhatPaintUses() started.
+◇ Test framesRoundTripAndOlderFilesFrameTheirGlazedPieces() started.
+◇ Test backgroundIsFoundByFocus() started.
+◇ Test aSplitWithoutDifferentPaintsIsDeclined() started.
+◇ Test aSplitThatDividesNothingIsDeclined() started.
+◇ Test splitsAreKeptInFiles() started.
+◇ Test aSplitDividesThePaintAndDrawsNothing() started.
+◇ Test glazingIsReadAsHostile() started.
+◇ Test aStrokePastTheEdgeIsSafe() started.
+◇ Test glazingRoundTrips() started.
+◇ Test linesLeadAValidWindow() started.
+◇ Test eraseTakesALineAndUndoPutsItBack() started.
+◇ Test everyGlassIsClearOfUnlitGlass() started.
+◇ Test theSuggestedLeadGoesRoundTheSubject() started.
+◇ Test leadingALineAtATimeSaysWhatItClosed() started.
+◇ Test aShadeLeansTowardThePhoto() started.
+◇ Test aNarrowPieceJoinsItsNeighbour() started.
+◇ Test theSameLinesGiveTheSameWindow() started.
+◇ Test framedPiecesAreLeadToStartFrom() started.
+◇ Test aStrokeFromTheLeadRoundAChunkFramesItsPieces() started.
+◇ Test offeredAddsTheClassicsNotAlreadyThere() started.
+◇ Test aGlassPastTheOfferedReadsAsNone() started.
+◇ Test litGlassGlowsInsideAndUnlitStaysDark() started.
+◇ Test aBookDrawsTheWritingInsideItsCellsWithTheNumbersOffIt() started.
+◇ Test aLabelMovesOffTheWritingWhereItsRegionHasRoom() started.
+◇ Test tooSmallOrNoInkIsNoWriting() started.
+◇ Test boldWritingIsLeftToTheDetectors() started.
+◇ Test aMarkBesideTheWritingComesAlongAndTheGroundDoesNot() started.
+◇ Test writingOnAGrainyGroundOrBrokenIntoCrumbsIsTexture() started.
+◇ Test chalkOnABoardIsWritingToo() started.
+◇ Test aDrawingTheWritingTouchesIsNotWriting() started.
+◇ Test findingIsDeterministic() started.
+◇ Test aLineBoxedTwiceIsTracedOnce() started.
+◇ Test textLowerThanAWindowIsTracedFinerAndTallTextAtTheCanvas() started.
+◇ Test tracesThePenAndLeavesTheRules() started.
+◇ Test smallHeavyLightTextKeepsItsLettersApartAndItsCountersClosed() started.
+◇ Test aLogIsReadAsHostileInput() started.
+◇ Test keepWritingIsOnUnlessSaidOtherwise() started.
+◇ Test undoPutsTheSheetBackExactly() started.
+◇ Test aTapLaysItsAreaAndDries() started.
+◇ Test aThinAreaIsAGlazeNotAWash() started.
+◇ Test theKeyKeepsDarksAndThinsLights() started.
+◇ Test aSnapshotOpensThePaintingAsItWas() started.
+◇ Test whereYouTapChangesThePainting() started.
+◇ Test sheetFollowsTheTemplate() started.
+◇ Test aLogReplaysToTheSamePainting() started.
+◇ Test theCoreCountChangesNothing() started.
+◇ Test aCheckpointOfAFullSheetIsQuick() started.
+◇ Test theForcedCountSplitsTheWork() started.
+◇ Test noTapIsWrong() started.
+◇ Test anEdgeDriesByHowWetItsNeighbourWas() started.
+◇ Test interiorDistanceOfSquare() started.
+◇ Test connectedComponents() started.
+◇ Test distanceTransformMatchesBruteForce() started.
+◇ Test outOfGamutIsClippedByChroma() started.
+◇ Test okLabReferenceValues() started.
+◇ Test netpbmRejectsUnreasonableSizes() started.
+◇ Test emptyBoundsHaveNoSize() started.
+◇ Test parallelHelpersCoverEachIndexOnce() started.
+◇ Test encodeTableMatchesTransferFunction() started.
+◇ Test paletteHexIsLowercaseEightBitAndClamped() started.
+◇ Test areaResampleOfUniformImageIsExact() started.
+◇ Test okLabRoundTrip() started.
+◇ Test netpbmReadsGrayAndRejectsBadInput() started.
+◇ Test netpbmRoundTrip() started.
+◇ Test distanceTransformWithoutFeaturesIsInfinite() started.
+◇ Test aFullPrintWalksEveryStep() started.
+◇ Test carvingPastTheShareTidiesAndMovesOn() started.
+◇ Test disjointSetCompressesToTheRootTheCallerChose() started.
+◇ Test aMirroredTemplateIsValidAndMirrorsBack() started.
+◇ Test aPaintAsPaleAsWashiIsLeftBare() started.
+◇ Test depthWithoutASkyChangesNothing() started.
+◇ Test eachAreaIsNumberedOnce() started.
+◇ Test aBenchRoundTripsAndRefusesDamage() started.
+◇ Test resampleAveragesInLinearLight() started.
+◇ Test aLightRubPrintsLessThanAFullOne() started.
+◇ Test theToolNeverCutsWhatStays() started.
+◇ Test theCamerasSkyIsWhatTheBokashiShades() started.
+◇ Test blocksAreTheKeyThenThePaintsLightToDark() started.
+◇ Test aLineThatClosesNothingIsDrawnInsideItsCell() started.
+◇ Test aDrawnShapeBoundsItsAreaAsDrawn() started.
+◇ Test rowDividerIsExact() started.
+◇ Test anEndShortOfALineStaysWhereDrawn() started.
+◇ Test aDrawnLineMovesTheNumberOffIt() started.
+◇ Test theEraserTakesLinesOut() started.
+◇ Test anErasureRevealsNoHiddenLine() started.
+◇ Test anOvershootingEndIsNotTrimmed() started.
+◇ Test aLineAlongPartOfABoundaryIsDrawnJustThere() started.
+◇ Test aDrawnLineSplitsTheCellItCrosses() started.
+◇ Test hostileEditsAreHarmless() started.
+◇ Test editsTakeEffectInOrder() started.
+◇ Test shapesMakeTheirLines() started.
+◇ Test thePensSmoothingSteadiesItsLine() started.
+◇ Test editsAreDeterministic() started.
+◇ Test theEraserReachesItsSizeOnScreen() started.
+◇ Test aLineErasedWholeLeavesItsJunctionsAlone() started.
+◇ Test snapLinesFollowThePendingEdits() started.
+◇ Test thePenJoinsALineWithinAFingertip() started.
+◇ Test drawnEndsStayWhereDrawn() started.
+◇ Test theEraserReachesTheSizeItIsGiven() started.
+◇ Test freeEndedLinesStayInsideTheirCells() started.
+◇ Test thePictureEdgeIsALineToMeet() started.
+◇ Test aDabTakesOutWhatItTouches() started.
+◇ Test extraNumbersKeepTheirRoomBesideADrawnLine() started.
+◇ Test anErasureChangesNothingElse() started.
+◇ Test aLiftThatSlipsBackMakesNoHook() started.
+◇ Test aLinesEndsMayJoinTheDrawingButNotItsWriting() started.
+◇ Test anEndHeadingAtThePictureEdgeMeetsItFromFarther() started.
+➜ Test judgeAll() skipped.
+◇ Test theCellEdgeIsThePensLineAsACellEdge() started.
+◇ Test thePenEndsOnTheLineItTouches() started.
+➜ Test judgeMin() skipped.
+◇ Test aMoveNumberDragMovesTheNumber() started.
+◇ Test theSplitterIsThePensLineAsASplit() started.
+◇ Test theSmartEraserTakesTheLineUnderATap() started.
+◇ Test aTraceKeepsSamplesAPointApart() started.
+➜ Test cornerSliver() skipped.
+◇ Test theDrawingIsItsDrawnEdgesAndStrokes() started.
+➜ Test dump() skipped.
+➜ Test minimize() skipped.
+◇ Test polygonsAndStarsAreClosedLines() started.
+➜ Test nested2() skipped.
+◇ Test anOvalCanBeADot() started.
+◇ Test aReshapeDragMovesTheLineUnderIt() started.
+◇ Test theDrawnLayersAreThoseBeforeColor() started.
+◇ Test longStraightLinesOnABigBlankAreLaid() started.
+◇ Test ringAroundASmallFeatureIsNotAStrip() started.
+◇ Test aReshapeDragCarriesItsTarget() started.
+➜ Test judgeFuzz() skipped.
+◇ Test fineStripesNearAFaceDoNotFragment() started.
+◇ Test lowContrastCrumbsMergeWhileDistinctSpotsStay() started.
+◇ Test sharpEdgedStripStays() started.
+◇ Test blurredEdgeStripMerges() started.
+◇ Test boundaryStepsMatchBruteForce() started.
+◇ Test linearGradientDoesNotBandBeyondWhatPaintsCanShow() started.
+◇ Test fineShadesAboveTheKneeKeepMoreRampBands() started.
+◇ Test stripOfItsOwnColourStays() started.
+◇ Test textureConsolidationMergesCloseTonesOnlyInUnimportantTexture() started.
+◇ Test rampBandsFuseUpToToleranceAndContoursStay() started.
+◇ Test identicalMapsKeepPaintOrder() started.
+◇ Test scalesBetweenMapSizes() started.
+➜ Test shapes1026() skipped.
+➜ Test shapeTouchingFrameOutside() skipped.
+◇ Test mergedRegionsNeedSixtyPercentPainted() started.
+➜ Test drawn158() skipped.
+◇ Test splitRegionsInheritTheParentStroke() started.
+➜ Test fuzz6667() skipped.
+◇ Test ignoresEmptyAndInvalidPaintOrders() started.
+➜ Test uncutUThenErase() skipped.
+➜ Test drawn648ascii() skipped.
+➜ Test uncutUByEditor11() skipped.
+➜ Test fuzz66ascii() skipped.
+➜ Test drawn283ascii() skipped.
+➜ Test drawn283and648() skipped.
+◇ Test everyKindHasItsName() started.
+◇ Test missingFieldsTakeTheirDefaults() started.
+◇ Test roundTrips() started.
+◇ Test aPaintNumberNeedsThePalette() started.
+◇ Test theShapeIsPinned() started.
+◇ Test moveNumberMovesNearlyEveryCellsNumber() started.
+◇ Test unknownFieldsAreSkippedAndUnreadableEditsFail() started.
+◇ Test neighboursShareAnEdgeBothWays() started.
+◇ Test mergeWithANeighbourJoinsJustTheTwo() started.
+◇ Test moveNumberStepsTheNumberTheWayAsked() started.
+◇ Test eachShapeIsAnAreaAndASolidDiscIsInk() started.
+◇ Test hatchingDrawsInsideItsAreaAndAGapStillCloses() started.
+◇ Test aDrawingIsCancellable() started.
+◇ Test thePaletteLaysNoTwoNeighboursAlike() started.
+◇ Test aThickStrokeIsALineAndABlobIsAFill() started.
+◇ Test eachCellIsFoundAtItsRoomiestNumber() started.
+◇ Test aSheetOnATableIsFoundAndPulledSquare() started.
+◇ Test aPlainSheetIsNotRectified() started.
+◇ Test settingsWithoutADrawingEncodeAsBeforeAndDecodeTolerantly() started.
+◇ Test boundsEveryStageWithoutUpscaling() started.
+◇ Test theSameDrawingGivesTheSameBytes() started.
+◇ Test splitsByEditor() started.
+◇ Test smoothedUnscalesChromaAndKeepsPrimaries() started.
+◇ Test aCellEdgeDividesACellAndBothKeepItsPaint() started.
+◇ Test observerErrorsStopGeneration() started.
+◇ Test observationPreservesTemplateAndRepeats(style:) started.
+◇ Test aLookLeavesItAsSent() started.
+◇ Test itIsKeptInFiles() started.
+◇ Test aSplitLaidTheSameWayIsDeclinedForItsOnePaint() started.
+◇ Test onePieceTakesAPaintAndPaintedBackRejoins() started.
+◇ Test ringRowsAgreeWithTheWalk() started.
+◇ Test linesReadAndAddedAreTheLinesLaidAfresh() started.
+◇ Test aCellEdgeThatDividesNothingIsDeclined() started.
+◇ Test theSameDateIsTheSameMoodAndOctober5IsTheCalmest() started.
+◇ Test tasteAndWanderChooseAmongAreas() started.
+◇ Test calmLingersAndLivelyWanders() started.
+◇ Test everyDayStaysInItsBandsAndDaysFeelDifferent(year:) started.
+◇ Test lineChunkIsOptional() started.
+◇ Test roundTripsLineArt() started.
+◇ Test craftedLineReferencesAreCorrupt() started.
+◇ Test checkerboardIsTextureAndRectangleIsStructure() started.
+◇ Test decodesColoringBookFixture() started.
+◇ Test lineArtStyleIsAnOptionalTrailingByte() started.
+◇ Test decodesLayeredFixture() started.
+◇ Test lineArtDefaultsToTheColoringBook() started.
+◇ Test oddDatesNeverTrap() started.
+◇ Test gentleRampIsSmooth() started.
+◇ Test scoreMeasuresTheTemplate() started.
+◇ Test randomCorruptionOfLineData() started.
+◇ Test truncatedLayeredFilesAreRejected() started.
+◇ Test candidateRuleIsDeterministicAndReadsTheFeatures() started.
+◇ Test theFinishedTasteValuesTheFinishedPainting() started.
+◇ Test featuresAreQuantized() started.
+◇ Test flatImageHasAFlatCurveAndNoRampsOrTexture() started.
+◇ Test longerPaintingsCenterHigher() started.
+◇ Test hintsDecodeWithMissingLists() started.
+◇ Test theCenterWinsTiesAndOtherTiesGoToTheBandsMiddle() started.
+◇ Test draftImageMatchesTheCreateFlow() started.
+◇ Test hotspotImportanceLowersEntropy() started.
+◇ Test chooseStopsWhenCancelled() started.
+◇ Test paintingTimeEstimate() started.
+◇ Test timeBandsAreOrderedAndOverlap() started.
+◇ Test regionCountsGrowFasterWithDetailAndImportance() started.
+◇ Test choosePicksAWinnerInsideTheBandsAfterOneFirstDraft() started.
+◇ Test rejectsBucketPrefixOverflow() started.
+◇ Test noiseRaisesNoise() started.
+◇ Test sparseBoundaryAtMaximumWorkingSizeStillValidates() started.
+◇ Test budgetRejectsOverflowingProducts() started.
+◇ Test rejectsRepeatedStrokePointSpans() started.
+◇ Test paintingTimeOutsideTheBandCostsAtEqualFidelity() started.
+◇ Test ordinaryDetailedGeometryStillValidates() started.
+◇ Test kneeFindsWhereAnotherPaintStopsPaying() started.
+◇ Test rejectsQuadraticBucketPairsIncludingCleanPairs() started.
+◇ Test monochromeGetsFewerColorsThanColorful() started.
+◇ Test rejectsQuadraticLabelChecks(measureRoom:) started.
+◇ Test chooseIsByteIdenticalAcrossRuns() started.
+◇ Test rejectsRepeatedEdgePointSpans() started.
+◇ Test parrotsDecisionIsPinned() started.
+◇ Test hintsAreCopiedClampedAndQuantized() started.
+◇ Test rejectsRepeatedRingPointSpans() started.
+◇ Test whatTheDecoderRejectsIsInvalid() started.
+◇ Test candidatesStartAtTheCenterStayInsideTheBandsAndRespectTheLimit() started.
+◇ Test rejectsRepeatedRegionRingSpans() started.
+◇ Test markingThePencilLineTracesIt() started.
+◇ Test thresholdsFadeIn() started.
+◇ Test theNoteIsTheSameEveryTime() started.
+◇ Test unknownKindIsDistinct() started.
+◇ Test collinearRaysOnThinCanvasDoNotOverflow() started.
+◇ Test seedingLosesToAnyRealOp() started.
+◇ Test unpaintClearsOnlyPainted() started.
+◇ Test chunksStayUnderTheLimit() started.
+◇ Test concurrentPaintAndUnpaintOfOneAreaConverge() started.
+◇ Test rejectsHostileFields() started.
+◇ Test roundTripsEveryCase() started.
+◇ Test lateJoinerCatchesUpFromSnapshot() started.
+◇ Test twoPaintersConvergeThroughTheHub(mode:) started.
+◇ Test convergesUnderShuffleAndDuplicates(seed:) started.
+◇ Test batcherWaitsThenFlushesNewestPerArea() started.
+◇ Test paintsAreKeptInFilesAndOldDrawsHaveNone() started.
+◇ Test aDrawAsDrawnStaysStraightBesideAJunction() started.
+◇ Test paintSkipsPaintedAndBumpsClock() started.
+◇ Test aPieceTakesThePaintNearestItsPhoto() started.
+◇ Test everyTruncationThrows() started.
+◇ Test applyReportsChangesAndAdvancesClock() started.
+◇ Test paintedReadsThePhotoUnderEachPiece() started.
+◇ Test aPaintOutsideThePiecesChangesNothing() started.
+◇ Test randomCorruptionNeverTraps() started.
+◇ Test paintsPastTheCapAreIgnored() started.
+◇ Test sidesThePhotoTellsApartPart() started.
+◇ Test aThinSliverStillHasItsColorRead() started.
+◇ Test aDrawWithPaintsPassesThroughAJunctionBeside() started.
+◇ Test aPhotoThatAgreesChangesNoPaint() started.
+◇ Test sidesThePhotoHoldsAsOneKeepTheirPaint() started.
+◇ Test labelNearIsTheNumberMoved() started.
+◇ Test aNumberMovesWithinItsCell() started.
+◇ Test aColorThePaletteLacksIsANewPaintAddedLast() started.
+◇ Test codingRoundTrips() started.
+◇ Test aDetailAreasNumberHasItsOwnFloor() started.
+◇ Test aNumberKeepsOffTheRegionsOthers() started.
+◇ Test aNumberNeedsRoomInItsOwnCell() started.
+◇ Test namingIsDeterministicAndPure() started.
+◇ Test spokenModifierRules() started.
+◇ Test reachWidensTheGrab() started.
+◇ Test knownColorsHaveExpectedNames() started.
+◇ Test samplePalettesGetSensibleNames() started.
+◇ Test grayRampIsMonotonic() started.
+◇ Test nonFiniteInputIsGray() started.
+◇ Test paletteColorExposesItsName() started.
+◇ Test englishTitleCapitalizesOnlyTheFirstLetter() started.
+◇ Test syntheticPaletteNames() started.
+◇ Test aLimitedSearchAnswersOnlyThatTheRegionIsBigger() started.
+◇ Test aRegionWithoutAnOutlineKeepsItsStoredRadius() started.
+◇ Test aSearchThatRunsOutOfWorkAnswersTheStoredRadius() started.
+◇ Test autoCountsTinyRegionsBySize() started.
+◇ Test aNumberThePainterMovedLeavesItsRegionItsSize() started.
+◇ Test aRegionWithItsNumberAtThePoleIsItsStoredRadius() started.
+◇ Test aNumberMovedOffWritingLeavesItsRegionItsSize() started.
+◇ Test canonicalAnchorsAreFrozenAndMatchTheOriginalTable() started.
+◇ Test integerDistanceWeightAndMappingBoundaries() started.
+◇ Test sharedPlatformPins() started.
+◇ Test aDiscOverTheLimitStaysOverItOnceRounded() started.
+◇ Test binary32QuantizationHasSpecifiedEdges() started.
+◇ Test drawStaysNearAndUniqueWithVariedSeeds() started.
+◇ Test fallbackIsIntegerAndHandlesExhaustionAndExtremeInputs() started.
+◇ Test aStrokeAlongACellsEdgeGrowsIt() started.
+◇ Test aLongStrokeOverACrowdedBookValidates() started.
+◇ Test theGestureIsTheStrokeAtTheBrushsSize() started.
+◇ Test aLoopLeavesWhatItEncloses() started.
+◇ Test aDabMakesANewCellInsideAnArea() started.
+◇ Test theOutlineOfADabIsACircle() started.
+◇ Test aCellWhollyInsideIsPainted() started.
+◇ Test nothingNewIsNothingAndTooFineIsDeclined() started.
+◇ Test itIsKeptInFiles() started.
+◇ Test aStrokeAcrossInkLeavesTwoCells() started.
+◇ Test printsTellAListsPrefix() started.
+◇ Test aDabHalfOffTheCanvasPaintsTheHalfOnIt() started.
+◇ Test aListChangedInTheMiddleIsLaidFromWhereItParts() started.
+◇ Test addedOverTheBudgetTheStopsStayNearTheEnd() started.
+◇ Test aCancelledMoveLeavesTheTrailAsItWas() started.
+◇ Test undoAndRedoNeedNoEditing() started.
+◇ Test aKeptTrailIsTakenUpAgainOnlyAsItWas() started.
+◇ Test editsThatNoLongerFitAreLeftOutAndCounted() started.
+◇ Test aShapeTooSmallForANumberIsReported() started.
+◇ Test everyMoveShowsTheTemplateTheListMakes() started.
+◇ Test aDeclinedEditSaysWhyAsAValue() started.
+◇ Test anEditLeftOutReportsItsOutcome() started.
+◇ Test reliefThinsTheStopsAndKeepsTheOpening() started.
+◇ Test aClassicTemplateDeclinesEveryEdit() started.
+◇ Test overTheBudgetTheStopsThinAndStillReachBack() started.
+◇ Test aKeptTrailGoesOnToAnotherList() started.
+◇ Test editsFoldedIntoTheBaseLayAsTheyDid() started.
+◇ Test aBlurredEdgeStopsAtTheLine() started.
+◇ Test anEditAddedIsTheEditorsResult() started.
+◇ Test aSharpEdgeIsTwoAreas() started.
+◇ Test aRimIsNotABlurStrip() started.
+◇ Test anEditThatDoesNothingIsNotAdded() started.
+◇ Test anEditsOutcomeIsOfTheLayingThatMadeTheTemplate() started.
+◇ Test aRubLaidAgainFollowsItsLineALittleWayOff() started.
+◇ Test theOpeningIsKeptForCancel() started.
+◇ Test aSliverBesideAShapeCutOffIsNotReported() started.
+◇ Test openChainsKeepPinnedEnds() started.
+◇ Test keptTemplatesAreBounded() started.
+◇ Test digitalStraightLinesFitOneSegment() started.
+◇ Test cornerRadiusRoundsCorners() started.
+◇ Test closedFitDoesNotDependOnWhereTheChainStarts() started.
+◇ Test circlesStayRound(radius:) started.
+◇ Test shortChains() started.
+◇ Test deterministicAcrossReuse() started.
+◇ Test gentleBendsStaySmooth() started.
+◇ Test ellipsesStayRound() started.
+◇ Test loopThroughAJunctionKeepsItsEnd() started.
+◇ Test aLineAcrossAFrameOfStrokesCutsBothSides() started.
+◇ Test tinyLoopsComeOutRound() started.
+◇ Test squareKeepsSharpCorners() started.
+◇ Test aBandAnOpenLineClosesWithRoomOnlyForADetailNumberIsADetailArea() started.
+◇ Test aShapeDrawnInPiecesCloses() started.
+◇ Test aFarShapeIsNotJudgedAgainByALineAcrossItsWeb() started.
+◇ Test anOpenLineDividesADetailAreaAsBefore() started.
+◇ Test aLineLeavingTheCanvasLaysItsSecondRunAsBefore() started.
+◇ Test editorsShareRulesOnlyWhereTheyLayAlike() started.
+◇ Test aShapeClosedThroughStrokesMeetingMidwayIsCut() started.
+◇ Test spacingRaisesOnlyTheFloor() started.
+◇ Test linesOnWebsClearOfTheOutlineCutAsBefore() started.
+◇ Test settingsWithoutTheFieldDecodeAsBefore() started.
+◇ Test aClosedLoopInsideCutsOutAnArea() started.
+◇ Test withoutSpacingTheDistanceIsWhatItWas() started.
+◇ Test aLineAlongTheColorChangeCutsTwoAreasInTheTwoColors() started.
+◇ Test aThinCanvasIsADetailAreaAndOneThinnerIsNone() started.
+◇ Test recordedSettingsRemakeTheOldTemplate() started.
+◇ Test aChordAcrossARingOfThousandsOfStrokesCutsBothSides() started.
+◇ Test newSettingsSpaceThePaints() started.
+◇ Test aSliverBesideInkStaysWithIt() started.
+◇ Test aFillMatchesAPaintWithinTheLinesTolerance() started.
+◇ Test twoLinesBetweenShapesCloseTheStripBetween() started.
+◇ Test aBendIntoAThinBandLaysAsBefore() started.
+◇ Test aWedgeOpenedByACornerCutAwayIsCutAsBefore() started.
+◇ Test aListLaysByTheRulesOfItsEditor() started.
+◇ Test aFillAndALookApplyAndTheErasersFindNothing() started.
+◇ Test aShapeInAWebTheLineDoesNotReachIsCutAsBefore() started.
+◇ Test aThinStripeAndACellEdgeAcrossItAreCut() started.
+◇ Test aBlankRoundTrips() started.
+◇ Test aPaintLeftWithNoAreaLeavesThePalette() started.
+◇ Test theSameInputsGiveTheSameBytes() started.
+◇ Test aBlankIsOneAreaOverTheCanvas() started.
+◇ Test everyKindOfEditLaysAsPinned() started.
+➜ Test nestedFrames() skipped.
+➜ Test outsideWalks() skipped.
+➜ Test loopsOnTails() skipped.
+➜ Test sequence() skipped.
+➜ Test spirals() skipped.
+➜ Test webs() skipped.
+➜ Test fuzzDrawnShapes() skipped.
+➜ Test book() skipped.
+➜ Test fuzzDrawn() skipped.
+➜ Test sameFaceBothSidesAndOnePointFrames() skipped.
+◇ Test richTurnsFurtherAndLeavesABroadBackgroundCalm() started.
+◇ Test aFaceTakesItsOwnPaintFromWhatItSharedOneWith() started.
+◇ Test onlyAFacesSkinThatDiffersSplits() started.
+◇ Test splitPaintsStayAJustNoticeableDifferenceApart() started.
+◇ Test aPaleFacesShadowIsMixedWarm() started.
+➜ Test holesAndDrawnShapes() skipped.
+➜ Test fuzz() skipped.
+◇ Test detailMinimumRadiusIsAchievable() started.
+◇ Test digitCounts() started.
+◇ Test detailNumbersHaveTheirOwnFloor() started.
+◇ Test minimalRegionsGetTheSameFontSize() started.
+◇ Test svgNeverDropsNumbers() started.
+◇ Test minimumRadiusIsAchievable() started.
+◇ Test richTemplateWithoutAFaceKeepsTheRegions() started.
+◇ Test settingsWithoutAMixDecodeAsThePhotos() started.
+◇ Test kitTemplateKeepsTheRegionsAndMovesOnlyThePaints() started.
+◇ Test aMutedPaintGetsBolderAndAFacesSkinStaysClose() started.
+◇ Test facesCountEachPaintsPixelsOnAFaceAndReadItsSkin() started.
+◇ Test greysKeepTheirOrder() started.
+◇ Test aPaleFacesPaintsKeepTheirLightnessOrder() started.
+◇ Test paintsStayInGamutOrderedAndApart() started.
+◇ Test runComponentsMatchPixelComponents() started.
+◇ Test invariantsAcrossSmoothness(smoothness:) started.
+◇ Test paletteBuildStopsWhenOnlyTheCallingThreadSeesCancellation() started.
+◇ Test tinyImages(size:) started.
+◇ Test aPaleFacesLitSideIsPaintedLighterAndPeach() started.
+◇ Test invariantsAcrossDetail(detail:) started.
+◇ Test uniformImage() started.
+◇ Test lowDetailHasLargerRegions() started.
+◇ Test emptyImage() started.
+◇ Test minPaletteDistanceNeverBelowJND() started.
+◇ Test shapesSpanTheDrag() started.
+◇ Test aLinePassingBesideFreeTipsMeetsThem() started.
+◇ Test aCurveThatOvershotEndsAtTheCrossing() started.
+◇ Test transparentPixelsBecomePaper() started.
+◇ Test erasedLinesAreNoTargets() started.
+◇ Test paletteSpacing(colors:) started.
+◇ Test publishedPaletteFloor() started.
+◇ Test freedPaintsAreRespent() started.
+◇ Test aSlantedEndMeetsTheLineWithoutAHook() started.
+◇ Test anArchOnALineKeepsItsFeet() started.
+◇ Test aStraightLineEndsOnTheLineItTouches() started.
+◇ Test penLinesAreSmoothedAndThinned() started.
+◇ Test deterministic() started.
+◇ Test aSteadiedLineTrailsTheFingerByItsString() started.
+◇ Test tappedLinesRunFromJunctionToJunction() started.
+◇ Test aTailThatLandsOnALineIsKept() started.
+◇ Test polygonsAndStarsSpanTheDrag() started.
+◇ Test displayP3Input() started.
+◇ Test bandFusingKeepsThePaintBudget() started.
+◇ Test neutralsComeLastLightToDark() started.
+◇ Test aLoopClosesOnItsStart() started.
+◇ Test salientSmallColorGetsAPaint() started.
+◇ Test aLoopThatRanPastItsStartClosesOnIt() started.
+◇ Test importanceIsHonoured() started.
+◇ Test aSteadiedLineLeavesTheWobbleOut() started.
+◇ Test aSteadiedCurveKeepsItsShape() started.
+◇ Test cancellation() started.
+◇ Test anEndHeadingAtALineMeetsIt() started.
+◇ Test vocabularyPassesTheLibraryOracle() started.
+◇ Test anEndThatRanAlongALineIsCutBackToWhereItMetIt() started.
+◇ Test thePenMovesOnlyATouchingEnd() started.
+◇ Test highColorScene() started.
+◇ Test tsvPreservesTableOrderAndAssignments() started.
+◇ Test progressIsMonotonic() started.
+◇ Test paletteHonoursThePublishedFloor(colorCount:) started.
+◇ Test inscribedDiscTestMatchesDistanceTransform() started.
+◇ Test seedFoldsAUUIDStably() started.
+◇ Test differentSeedsGiveDifferentNames() started.
+◇ Test enforceLabelRoomUsesDigitCount() started.
+◇ Test versionOneTableSHA256IsFrozen() started.
+◇ Test oracleChecksWordCapsSizeAndGamut() started.
+◇ Test paletteOrderingGroupsHues() started.
+◇ Test thinPartsArePeeled() started.
+◇ Test farOrNonFinitePaintsFallBackToTheStructuredName() started.
+◇ Test unknownVersionsUseTheNewestKnownVocabulary() started.
+◇ Test malformedTablesAreReported(edit:) started.
+◇ Test proposedNamesAreActuallyUsed() started.
+◇ Test samplePalettesHaveNearbyAnchors() started.
+◇ Test crowdedPalettesStayUniqueWhereAnchorsAllow() started.
+◇ Test theNearestAnchorWinsMostOften() started.
+◇ Test parrotsPaletteGetsDistinctNicknames() started.
+◇ Test oracleRejectsStyleViolations(edit:) started.
+◇ Test drawsStayCloseToTheNearestAnchor() started.
+◇ Test assignmentIsDeterministic() started.
+◇ Test namesAreUniqueWithin150Colors() started.
+Paint names: 2264 of 2312 paints named over 4 seeds (Paint by Moonlight's vocabulary: 2312)
+◇ Test case passing 1 argument name → "young-woman-in-red-fewer" to eachBundledMosaicValidates(_:) started.
+◇ Test case passing 1 argument key → "scenes" to matchesTheReference(_:) started.
+◇ Test case passing 1 argument key → "continuous" to matchesTheReference(_:) started.
+Determinism: 1505 tiles, 1140 × 2048; byzantine.tiles 644df1ada053e27a, engine.palette f432244e79e29602, engine.tiles 18f29907b03022e0, template 86b07c77149a3f5, template.geometry 34b0924ef845a183, template.palette 80eb8caf07ec423b, template.palette.rgb c3880c5305b0967a
+◇ Test theStudyTriesThePaintingsPaintsAndNotItsPicture() started.
+◇ Test itPlaysEveryPassageAndNeverPaintsThePaper() started.
+◇ Test case passing 1 argument kind → .small to framesMatchPython(_:) started.
+FieldShowTests measured frame scalars (small): 0.0
+◇ Test case passing 1 argument kind → .odd to framesMatchPython(_:) started.
+FieldShowTests measured frame scalars (odd): 0.0
+◇ Test case passing 1 argument kind → .small to seedsAndPicksMatchPython(_:) started.
+FieldShowTests measured the picks' moments (small): 0.0
+◇ Test case passing 1 argument kind → .odd to seedsAndPicksMatchPython(_:) started.
+FieldShowTests measured the picks' moments (odd): 0.0
+◇ Test case passing 1 argument kind → .small to theFieldsMatchPython(_:) started.
+FieldShowTests measured sketch time (small): 1.1920928955078125e-07
+FieldShowTests measured shading time (small): 0.0
+FieldShowTests measured paints time (small): 0.0
+FieldShowTests measured merged time (small): 0.0
+FieldShowTests measured lift time (small): 0.0
+FieldShowTests measured clear time (small): 0.0
+FieldShowTests measured spread (small): 0.0
+FieldShowTests measured fuse (small): 0.0
+FieldShowTests measured relax (small): 0.0
+FieldShowTests measured fuse spans (small): 0.0
+FieldShowTests measured number times (small): 0.0
+◇ Test case passing 1 argument kind → .odd to theFieldsMatchPython(_:) started.
+FieldShowTests measured sketch time (odd): 1.1920928955078125e-07
+FieldShowTests measured shading time (odd): 0.0
+FieldShowTests measured paints time (odd): 0.0
+FieldShowTests measured merged time (odd): 0.0
+FieldShowTests measured lift time (odd): 0.0
+FieldShowTests measured clear time (odd): 0.0
+FieldShowTests measured spread (odd): 8.881784197001252e-16
+FieldShowTests measured fuse (odd): 0.0
+FieldShowTests measured relax (odd): 0.0
+FieldShowTests measured fuse spans (odd): 0.0
+FieldShowTests measured number times (odd): 0.0
+◇ Test case passing 1 argument kind → .small to compositesMatchPython(_:) started.
+FieldShowTests measured composite past the rounding (small): 0.0
+◇ Test case passing 1 argument kind → .odd to compositesMatchPython(_:) started.
+FieldShowTests measured composite past the rounding (odd): 0.0
+FieldShowTests measured noise.rough: 4.440892098500626e-16
+◇ Test case passing 1 argument seed → 0 to randomBlobMaps(seed:) started.
+◇ Test case passing 1 argument seed → 1 to randomBlobMaps(seed:) started.
+◇ Test case passing 1 argument seed → 2 to randomBlobMaps(seed:) started.
+◇ Test case passing 1 argument seed → 3 to randomBlobMaps(seed:) started.
+◇ Test case passing 1 argument seed → 4 to randomBlobMaps(seed:) started.
+◇ Test case passing 1 argument seed → 5 to randomBlobMaps(seed:) started.
+◇ Test case passing 1 argument source → "v1" to randomCorruption(_:) started.
+◇ Test case passing 1 argument source → "v2" to randomCorruption(_:) started.
+◇ Test case passing 1 argument source → "v2-lines" to randomCorruption(_:) started.
+◇ Test case passing 1 argument source → "v2-book" to randomCorruption(_:) started.
+◇ Test case passing 1 argument source → "v2-detail" to randomCorruption(_:) started.
+◇ Test case passing 1 argument source → "v2-writing" to randomCorruption(_:) started.
+◇ Test case passing 1 argument source → "blobs" to randomCorruption(_:) started.
+held 212 (invalid 0), sent 0 (valid 0) of 240
+◇ Test case passing 1 argument name → "shared-v1.moonlight" to randomCorruption(_:) started.
+◇ Test case passing 1 argument name → "shared-v1-photo.moonlight" to randomCorruption(_:) started.
+◇ Test case passing 1 argument name → "shared-v1-names.moonlight" to randomCorruption(_:) started.
+◇ Test case passing 1 argument name → "shared-v1.moonlight" to truncationAtEveryOffset(_:) started.
+◇ Test case passing 1 argument name → "shared-v1-photo.moonlight" to truncationAtEveryOffset(_:) started.
+◇ Test case passing 1 argument name → "shared-v1-names.moonlight" to truncationAtEveryOffset(_:) started.
+◇ Test case passing 1 argument version → 1 to arrivedTemplateTakesTheSendersNames(version:) started.
+◇ Test case passing 1 argument version → 2 to arrivedTemplateTakesTheSendersNames(version:) started.
+◇ Test case passing 1 argument scene → .painted to theSceneIsATemplateEditsCanWorkOn(_:) started.
+◇ Test case passing 1 argument scene → .inked to theSceneIsATemplateEditsCanWorkOn(_:) started.
+watercolor checkpoint: 13.0 ms for 800 x 600 cells
+◇ Test case passing 1 argument style → .classic to observationPreservesTemplateAndRepeats(style:) started.
+◇ Test case passing 1 argument style → .coloringBook to observationPreservesTemplateAndRepeats(style:) started.
+◇ Test case passing 1 argument year → 2026 to everyDayStaysInItsBandsAndDaysFeelDifferent(year:) started.
+◇ Test case passing 1 argument year → 2027 to everyDayStaysInItsBandsAndDaysFeelDifferent(year:) started.
+◇ Test case passing 1 argument year → 2028 to everyDayStaysInItsBandsAndDaysFeelDifferent(year:) started.
+◇ Test case passing 1 argument year → 2100 to everyDayStaysInItsBandsAndDaysFeelDifferent(year:) started.
+◇ Test case passing 1 argument measureRoom → false to rejectsQuadraticLabelChecks(measureRoom:) started.
+◇ Test case passing 1 argument measureRoom → true to rejectsQuadraticLabelChecks(measureRoom:) started.
+◇ Test case passing 1 argument mode → .inOrder to twoPaintersConvergeThroughTheHub(mode:) started.
+◇ Test case passing 1 argument seed → 1 to convergesUnderShuffleAndDuplicates(seed:) started.
+◇ Test case passing 1 argument seed → 2 to convergesUnderShuffleAndDuplicates(seed:) started.
+◇ Test case passing 1 argument seed → 3 to convergesUnderShuffleAndDuplicates(seed:) started.
+◇ Test case passing 1 argument seed → 42 to convergesUnderShuffleAndDuplicates(seed:) started.
+◇ Test case passing 1 argument seed → 1234 to convergesUnderShuffleAndDuplicates(seed:) started.
+◇ Test case passing 1 argument mode → .scrambled(seed: 9) to twoPaintersConvergeThroughTheHub(mode:) started.
+◇ Test case passing 1 argument mode → .scrambled(seed: 31) to twoPaintersConvergeThroughTheHub(mode:) started.
+◇ Test case passing 1 argument radius → 4.0 to circlesStayRound(radius:) started.
+◇ Test case passing 1 argument radius → 9.5 to circlesStayRound(radius:) started.
+◇ Test case passing 1 argument radius → 20.0 to circlesStayRound(radius:) started.
+◇ Test case passing 1 argument radius → 40.0 to circlesStayRound(radius:) started.
+◇ Test case passing 1 argument radius → 75.0 to circlesStayRound(radius:) started.
+◇ Test case passing 1 argument smoothness → 0.0 to invariantsAcrossSmoothness(smoothness:) started.
+◇ Test case passing 1 argument smoothness → 1.0 to invariantsAcrossSmoothness(smoothness:) started.
+◇ Test case passing 1 argument size → (1, 1) to tinyImages(size:) started.
+◇ Test case passing 1 argument size → (3, 2) to tinyImages(size:) started.
+◇ Test case passing 1 argument size → (2, 7) to tinyImages(size:) started.
+◇ Test case passing 1 argument size → (1, 40) to tinyImages(size:) started.
+◇ Test case passing 1 argument detail → 0.0 to invariantsAcrossDetail(detail:) started.
+◇ Test case passing 1 argument detail → 0.5 to invariantsAcrossDetail(detail:) started.
+◇ Test case passing 1 argument detail → 1.0 to invariantsAcrossDetail(detail:) started.
+◇ Test case passing 1 argument colors → 6 to paletteSpacing(colors:) started.
+◇ Test case passing 1 argument colors → 24 to paletteSpacing(colors:) started.
+◇ Test case passing 1 argument colors → 60 to paletteSpacing(colors:) started.
+◇ Test case passing 1 argument colors → 150 to paletteSpacing(colors:) started.
+◇ Test case passing 1 argument colorCount → 12 to paletteHonoursThePublishedFloor(colorCount:) started.
+◇ Test case passing 1 argument colorCount → 24 to paletteHonoursThePublishedFloor(colorCount:) started.
+◇ Test case passing 1 argument colorCount → 150 to paletteHonoursThePublishedFloor(colorCount:) started.
+◇ Test case passing 1 argument edit → ("050507", "05050Z") to malformedTablesAreReported(edit:) started.
+◇ Test case passing 1 argument edit → ("050507", "05050a") to malformedTablesAreReported(edit:) started.
+◇ Test case passing 1 argument edit → ("050507 Void", "050507\t") to malformedTablesAreReported(edit:) started.
+◇ Test case passing 1 argument edit → ("050507 Void", "050507Void") to malformedTablesAreReported(edit:) started.
+◇ Test case passing 1 argument edit → ("050507 Void", "050507\tVoid\tExtra") to malformedTablesAreReported(edit:) started.
+✔ Test theTableIsFrozen() passed after 49.706 seconds.
+✔ Test theGroundIsOneValidAreaOfThePhotosColor() passed after 49.708 seconds.
+◇ Test case passing 1 argument edit → ("Void", "Soot", "duplicate name") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("050507", "0F0E0D", "duplicate anchor") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "void", "Title Case") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "A Long Name", "one or two words") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "Extraordinarily Long", "at most 16 characters") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "Vöid", "ASCII letters") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "Void2", "ASCII letters") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "Deep-Black-Sea", "at most one hyphen") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "Blue", "a plain color word alone") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "Skin", "uses “skin”") to oracleRejectsStyleViolations(edit:) started.
+◇ Test case passing 1 argument edit → ("Void", "Blue Fog", "is a black anchor") to oracleRejectsStyleViolations(edit:) started.
+✔ Test nestedTilesAreHitInnermost() passed after 49.751 seconds.
+✔ Test theCreditsAreTheJSONs() passed after 49.758 seconds.
+✔ Test aFarPaintKeepsItsPlainName() passed after 49.759 seconds.
+✔ Test aPaletteKeepsItsNames() passed after 49.759 seconds.
+✔ Test theTableIsWellFormed() passed after 49.759 seconds.
+✔ Test aPaintIsNamedWheneverAMaterialIsNear() passed after 49.759 seconds.
+✔ Test mostPaintsOfTheLibraryHaveNames() passed after 49.759 seconds.
+✔ Test theBookIsTheSameEveryTime() passed after 49.759 seconds.
+✔ Test theHodegetriaIsSetAtTrueSize() passed after 49.759 seconds.
+✔ Test aPupilNearTheLidStaysClearOfIt() passed after 49.759 seconds.
+✔ Test aSmallMosaicIsItsTilesAndTheGrout() passed after 49.759 seconds.
+✔ Test eachBundledMosaicValidates(_:) with 1 test case passed after 49.759 seconds.
+✔ Test aFoldedOutlineKeepsItsBiggestLoop() passed after 49.759 seconds.
+✔ Test everyKindOfPageLaysOut() passed after 49.759 seconds.
+✔ Test eachStoneHasItsOwnSmalto() passed after 49.759 seconds.
+✔ Test insetKeepsAConvexPiece() passed after 49.759 seconds.
+✔ Test aBiggerTileMakesABiggerMosaic() passed after 49.759 seconds.
+✔ Test aPupilIsAHoleInItsIris() passed after 49.759 seconds.
+✔ Test theCoverEstimatesHoursAndCost() passed after 49.759 seconds.
+✔ Test aTileWithNoAreaIsAnError() passed after 49.759 seconds.
+✔ Test everyPieceIsSetOnceInAStepThatFits() passed after 49.759 seconds.
+✔ Test everyGoldHasAShadeOfItsOwn() passed after 49.759 seconds.
+✔ Test setTilesAreRegionsAndTheGroutIsSet() passed after 49.759 seconds.
+✔ Test v0FileNamesNameTheirWork() passed after 49.759 seconds.
+✔ Test fillersCloseAWideJointWithoutTouchingTheTiles() passed after 49.759 seconds.
+✔ Test aNotchedTileIsCutIntoConvexPieces() passed after 49.759 seconds.
+✔ Test everyCardInTheContinuousBuildStaysLongEnoughToRead() passed after 49.759 seconds.
+✔ Test eachBundledMosaicPlaysItsStages() passed after 49.760 seconds.
+✔ Test matchesTheReference(_:) with 2 test cases passed after 49.760 seconds.
+✔ Test theCardsNameTheMakersUnlessAskedNotTo() passed after 49.761 seconds.
+✔ Test setsEveryTileOnceInStageOrder() passed after 49.761 seconds.
+✔ Test lightComesFromTheUpperLeft() passed after 49.761 seconds.
+✔ Test aMosaicWithoutStagesStillPlays() passed after 49.761 seconds.
+✔ Test findsTheTileUnderAFinger() passed after 49.762 seconds.
+✔ Test aStrokeAlongARowMeetsItsTilesInOrder() passed after 49.762 seconds.
+✔ Test eachVoiceIsAClinkThatDiesAway() passed after 49.762 seconds.
+✔ Test aTileSettlesAndCatchesTheLightOnce() passed after 49.762 seconds.
+✔ Test setsOnlyWithTheRightPaint() passed after 49.762 seconds.
+✔ Test refusesATileWithAPaintItDoesNotHave() passed after 49.762 seconds.
+✔ Test okLabRoundTrips() passed after 49.763 seconds.
+✔ Test goldIsFoundAndTiltsWhileRedDoesNot() passed after 49.763 seconds.
+✔ Test aStrokeLaysOnlyThePaintInHand() passed after 49.763 seconds.
+✔ Test theTunePlaysOnAndBreathes() passed after 49.763 seconds.
+✔ Test theNearestUnsetTile() passed after 49.763 seconds.
+✔ Test readsTheBundleFormat() passed after 49.763 seconds.
+✔ Test theBackgroundIsFoundFromTheTop() passed after 49.763 seconds.
+✔ Test aLongerSideIsKept() passed after 49.764 seconds.
+✔ Test theGroundTurnsGoldAndTheSettingCarriesOver() passed after 49.764 seconds.
+✔ Test aFaceIsCutToItsPanel() passed after 49.764 seconds.
+✔ Test eachDecodesWithItsStages() passed after 49.764 seconds.
+✔ Test redrawsASmileSmallAndClosed() passed after 49.764 seconds.
+✔ Test leavesAFaceWithoutLipsAsItIs() passed after 49.764 seconds.
+✔ Test aPortraitHashesAsOnLinux() passed after 49.765 seconds.
+✔ Test partsCoverEveryIndex() passed after 49.764 seconds.
+✔ Test aMosaicWithNoGroundIsLeftAlone() passed after 49.764 seconds.
+✔ Test eachWorkHasTheFacesItsMosaicsWereLaidWith() passed after 49.764 seconds.
+✔ Test theSeriesStopWhereNothingCanChange() passed after 49.764 seconds.
+✔ Test reachesThePhotosEdge() passed after 49.764 seconds.
+✔ Test makesTheSameMosaicTwice() passed after 49.764 seconds.
+✔ Test aLibraryPictureKeepsItsEyesWhenTheEngineLaysIt() passed after 49.764 seconds.
+✔ Test colorsAnIrisAsItLooksOrAsInThePhoto() passed after 49.764 seconds.
+✔ Test setsAFacesFeaturesFirstAndItsPupilLast() passed after 49.764 seconds.
+✔ Test paintsTheBedUnderTheTiles() passed after 49.765 seconds.
+✔ Test passesInPartsMatchTheirDefinitions() passed after 49.765 seconds.
+✔ Test takesAnEyeOffThePhotoInItsStride() passed after 49.765 seconds.
+✔ Test leavesOutTheEyeAProfileHides() passed after 49.765 seconds.
+✔ Test reportsItsProgressUpToTheEnd() passed after 49.765 seconds.
+✔ Test exactArithmeticMatchesTheLibrary() passed after 49.765 seconds.
+✔ Test tracingRoundTripsAFilledPolygon() passed after 49.765 seconds.
+✔ Test readsTheFeaturesJSON() passed after 49.765 seconds.
+✔ Test blursKeepTheirMassAndShape() passed after 49.765 seconds.
+✔ Test stopsWhenCancelledAndRefusesBadInput() passed after 49.765 seconds.
+✔ Test pointInPolygonCountsTheEdgeAndIgnoresRepeatedCorners() passed after 49.765 seconds.
+✔ Test recordsEachTilesStageInBuildOrder() passed after 49.765 seconds.
+✔ Test thinningLeavesOnePixelLines() passed after 49.765 seconds.
+✔ Test kMeansIsDeterministicAndFindsClusters() passed after 49.765 seconds.
+✔ Test listsEveryBorderHolesToo() passed after 49.765 seconds.
+✔ Test fillCoversPixelCentresOutlineIncluded() passed after 49.765 seconds.
+✔ Test distanceTransformIsExact() passed after 49.767 seconds.
+✔ Test makesADeterministicMosaicOfSeparateTiles() passed after 49.768 seconds.
+✔ Test aMarkThatDoesNotReadIsPassedOverAlone() passed after 49.767 seconds.
+✔ Test goldIsBrushedOnAndOffInTheOrderDrawn() passed after 49.767 seconds.
+✔ Test percentilesSelectWhatTheSortPuts() passed after 49.768 seconds.
+✔ Test facesScaleWithThePhoto() passed after 49.767 seconds.
+✔ Test marksRoundTripRoundedAndOnlyWhenThere() passed after 49.767 seconds.
+✔ Test uniformScalesADouble() passed after 49.767 seconds.
+✔ Test marksStayOnThePhotoWhenThePanelMoves() passed after 49.767 seconds.
+✔ Test publishedSeedZeroOutputs() passed after 49.767 seconds.
+✔ Test onlyLinesChangeTheTiles() passed after 49.767 seconds.
+✔ Test panelsFitThePhotoAndStayOnIt() passed after 49.767 seconds.
+✔ Test smallerSidesLayFinerTiles() passed after 49.767 seconds.
+✔ Test permutationsShuffleFromTheBack() passed after 49.767 seconds.
+✔ Test boundedDraws() passed after 49.767 seconds.
+✔ Test firstDoublesOfSeedOne() passed after 49.767 seconds.
+✔ Test piecesRunFromHalfToThreeTimesTheStandardCount() passed after 49.767 seconds.
+✔ Test eachPurposeHasItsOwnStream() passed after 49.767 seconds.
+✔ Test bundledDetailOnlyForTheBundledChoices() passed after 49.767 seconds.
+✔ Test linesAreDrawnIntoTheContoursAndRubbedOut() passed after 49.767 seconds.
+✔ Test aStrokeIsSimplifiedKeepingItsShapeAndRoundedAsKept() passed after 49.767 seconds.
+✔ Test goldGroundIsLaidOn() passed after 49.767 seconds.
+✔ Test roundTripsAndToleratesWhatItDoesNotKnow() passed after 49.767 seconds.
+✔ Test rowMajorFromTheTopLeft() passed after 49.767 seconds.
+✔ Test aSensibleEditStillDecodes() passed after 49.767 seconds.
+✔ Test theErrorNamesTheKey() passed after 49.767 seconds.
+✔ Test aFaintFootnoteIsStillAFootnote() passed after 49.767 seconds.
+✔ Test shippedSpecDecodes() passed after 49.767 seconds.
+✔ Test filtersMatchTheirDefinitions() passed after 49.768 seconds.
+✔ Test linesOffThePictureAreClipped() passed after 49.767 seconds.
+✔ Test aDotIsRound() passed after 49.767 seconds.
+✔ Test aHorizontalLineCoversThePixelsItRunsThrough() passed after 49.767 seconds.
+✔ Test aValueScalesTheInkAndTheDarkerLineWins() passed after 49.767 seconds.
+✔ Test aSinglePointDrawsNothing() passed after 49.767 seconds.
+✔ Test theEdgeIsSoftOverOnePixel() passed after 49.767 seconds.
+✔ Test oklabInDoubles() passed after 49.767 seconds.
+✔ Test sumsRunInOrder() passed after 49.767 seconds.
+✔ Test cubeRootsSettle() passed after 49.767 seconds.
+✔ Test theTransferTableIsTheTrueCurve() passed after 49.770 seconds.
+✔ Test theCubeRootIsTheLibrarysWithinAFewUlps() passed after 49.770 seconds.
+✔ Test percentilesInterpolateBetweenRanks() passed after 49.770 seconds.
+✔ Test eachMethodNamesExactlyOneEntryByItsExactName() passed after 49.770 seconds.
+✔ Test quantizingRoundsHalvesToEven() passed after 49.770 seconds.
+✔ Test theModelAndTheMethodWithTheSameNameAreTwoEntries() passed after 49.770 seconds.
+✔ Test badSpecsThrow() passed after 49.770 seconds.
+✔ Test weightedPicksFindTheFirstEntryPastTheValue() passed after 49.770 seconds.
+✔ Test halvesRoundToEven() passed after 49.770 seconds.
+✔ Test aPictureIsLabeledByColor() passed after 49.770 seconds.
+✔ Test runsJoinedLaterKeepTheEarliestNumber() passed after 49.770 seconds.
+✔ Test oneRowAndOneColumn() passed after 49.770 seconds.
+✔ Test diagonalNeighboursAreNotJoined() passed after 49.770 seconds.
+✔ Test aHoleIsItsOwnArea() passed after 49.770 seconds.
+✔ Test aCardCarriesTheStepsWordsAndItsOpacities() passed after 49.770 seconds.
+✔ Test aDiagonalClimbsInSteps() passed after 49.770 seconds.
+✔ Test regionMinimumTakesTheEarliestPixelOfEachRegion() passed after 49.770 seconds.
+✔ Test aStraightLineSnapsToTheGridAndKeepsItsPairs() passed after 49.770 seconds.
+✔ Test areasAreNumberedByTheirFirstRun() passed after 49.770 seconds.
+✔ Test eachPointRelaxesWhenTheRippleReachesIt() passed after 49.770 seconds.
+✔ Test halfwayRoundsToEven() passed after 49.770 seconds.
+✔ Test theFinishedTemplateIsTheSmoothLinesAndTheFirstIsTheStairs() passed after 49.770 seconds.
+✔ Test noMoreSeedsThanRows() passed after 49.770 seconds.
+✔ Test aLineIsResampledEveryOnePointFivePixelsBeforeItSnaps() passed after 49.770 seconds.
+✔ Test aLineThatSnapsToOnePointStillHasTwo() passed after 49.770 seconds.
+✔ Test linesAndNumbersAreTheSVGsAtTheSameSize() passed after 49.770 seconds.
+✔ Test aSmallerPictureScalesThem() passed after 49.770 seconds.
+✔ Test seedsSpreadOverTheColors() passed after 49.770 seconds.
+✔ Test theSmallPicturesSeedsReplay() passed after 49.770 seconds.
+✔ Test aFrozenBookReadsTheSame() passed after 49.770 seconds.
+✔ Test aTemplateWithoutLinesHasNone() passed after 49.770 seconds.
+✔ Test aClassicTemplateDrawsEveryEdgeThinly() passed after 49.770 seconds.
+✔ Test smallFixtureHasItsRegions() passed after 49.773 seconds.
+✔ Test theSmallPicturesPaintsAreItsDistinctColors() passed after 49.773 seconds.
+✔ Test rowsThatAreAlreadySeedsTwinsAreDrawnUniformly() passed after 49.773 seconds.
+✔ Test theFixturesSVGIsTheTemplatesRendering() passed after 49.773 seconds.
+✔ Test edgesComeFirstAndPaintOnlyEdgesAreNotDrawn() passed after 49.773 seconds.
+✔ Test aContourIsCoherentAndAFineTextureIsNot() passed after 49.773 seconds.
+✔ Test aBoxBlurAveragesItsWindowWithEdgesRepeated() passed after 49.773 seconds.
+✔ Test percentilesAreNumpys() passed after 49.773 seconds.
+✔ Test aFlatPhotoHasNothingToFind() passed after 49.773 seconds.
+✔ Test toneCurveMatchesPython() passed after 49.773 seconds.
+✔ Test rowsAskedAtOnceDoNotChangeTheAnswer() passed after 49.773 seconds.
+✔ Test countingPaintsIsTheSameAsBeingTold() passed after 49.773 seconds.
+✔ Test theWindowIsThePipelinesAndTiesGoToEven() passed after 49.773 seconds.
+✔ Test aFlatPictureGetsTheDarkestGrey() passed after 49.773 seconds.
+✔ Test leavingOutTheAnalysisKeepsEveryPlaneTheCompositorReads() passed after 49.773 seconds.
+✔ Test selectingARankIsSortingAndIndexing() passed after 49.773 seconds.
+✔ Test cancellingStopsTheBuild() passed after 49.773 seconds.
+✔ Test statisticsMatchPython() passed after 49.773 seconds.
+✔ Test styleIsPythons() passed after 49.773 seconds.
+✔ Test toneCurveAveragesTheWantedMean() passed after 49.773 seconds.
+✔ Test textureIsSmearedAndTheContourStays() passed after 49.773 seconds.
+✔ Test buildingTwiceGivesTheSameBytes() passed after 49.773 seconds.
+✔ Test latticeMatchesPython() passed after 49.773 seconds.
+✔ Test aPictureIsMadeOfItsPixels() passed after 49.773 seconds.
+✔ Test settlingOnlyDarkens() passed after 49.776 seconds.
+✔ Test picturesOfDifferentSizesAreRefused() passed after 49.776 seconds.
+✔ Test aMissingFileIsNamed() passed after 49.776 seconds.
+✔ Test theSketchStepNeverAddsColor() passed after 49.776 seconds.
+✔ Test eachStepEndsInTheNextLayer() passed after 49.776 seconds.
+✔ Test snapshotsMakeTheSamePicturesAsFiles() passed after 49.776 seconds.
+✔ Test stagesFollowTheTiming() passed after 49.776 seconds.
+✔ Test theRealPipelinesSnapshotsAreAccepted() passed after 49.776 seconds.
+✔ Test aPictureOfTheWrongKindIsRefused() passed after 49.776 seconds.
+✔ Test theDirectoryHoldsTheFivePictures() passed after 49.776 seconds.
+✔ Test picturesMatchPython() passed after 49.776 seconds.
+✔ Test aMissingStageIsNamed() passed after 49.776 seconds.
+✔ Test timesAreTheClosedFormOfPython() passed after 49.776 seconds.
+✔ Test fullInkIsTheInkColor() passed after 49.776 seconds.
+✔ Test theLastStepsEndInPaper() passed after 49.776 seconds.
+✔ Test aPictureTooSmallToShowIsRefused() passed after 49.776 seconds.
+✔ Test buildingCanBeCancelled() passed after 49.804 seconds.
+✔ Test beforeTheFirstStepIsThePhoto() passed after 49.804 seconds.
+✔ Test linesOnlyShowWhereTheStepDrawsThem() passed after 49.806 seconds.
+✔ Test aTemplateOfAnotherSizeIsRefused() passed after 49.806 seconds.
+✔ Test pacingMatchesPythonBitForBit() passed after 49.806 seconds.
+✔ Test pacingSpreadsAnOutlierEvenly() passed after 49.806 seconds.
+✔ Test theFieldShowsStyleIsItsOwn() passed after 49.806 seconds.
+✔ Test editsScaleToAnotherCanvas() passed after 49.806 seconds.
+✔ Test framesMatchPython(_:) with 2 test cases passed after 49.806 seconds.
+✔ Test aPictureWithNoLinesStillMakesAShow() passed after 49.806 seconds.
+✔ Test buildingTwiceMakesTheSameShow() passed after 49.806 seconds.
+✔ Test streamsMatchPython() passed after 49.806 seconds.
+✔ Test noPinIsByteForByteTheTemplateWithout() passed after 49.806 seconds.
+✔ Test seedsAndPicksMatchPython(_:) with 2 test cases passed after 49.806 seconds.
+✔ Test anIrisRoundItsPupilGetsTheRoomItsRingHas() passed after 49.812 seconds.
+✔ Test aDifferentSeedMakesADifferentShow() passed after 49.806 seconds.
+✔ Test aFrameIsAFunctionOfTheTime() passed after 49.806 seconds.
+✔ Test pinnedPaintsComeBackBitForBitInOrder() passed after 49.806 seconds.
+✔ Test aFrontIsTheDistanceWhereNothingGetsInItsWay() passed after 49.806 seconds.
+✔ Test kitPaintKeepsPinnedPaints() passed after 49.807 seconds.
+✔ Test geodesicMatchesPythonBitForBit() passed after 49.806 seconds.
+✔ Test aRepaintGoesToTheNearestNewPaint() passed after 49.806 seconds.
+✔ Test aTideLinesTheFrontsOfStepsTwoToFour() passed after 49.806 seconds.
+✔ Test theFieldsMatchPython(_:) with 2 test cases passed after 49.807 seconds.
+✔ Test compositesMatchPython(_:) with 2 test cases passed after 49.807 seconds.
+✔ Test resizingMatchesPython() passed after 49.807 seconds.
+✔ Test eachStepsChangeReachesEveryPixelBeforeItEnds() passed after 49.807 seconds.
+✔ Test theSparksCoolAndTheStarsOpenAndFade() passed after 49.807 seconds.
+✔ Test aLineLaysARowOnADraftAndAtFullSize() passed after 49.811 seconds.
+✔ Test noiseMatchesPython() passed after 49.807 seconds.
+✔ Test numbersComeOutAfterTheirAreaClears() passed after 49.807 seconds.
+✔ Test everyLineBurnsInTheInkStepWithTimeToDarken() passed after 49.807 seconds.
+✔ Test theShowIsTimedByItsOwnHold() passed after 49.807 seconds.
+✔ Test theStagesComeInOrderWithTheirCardsAndMarks() passed after 49.807 seconds.
+✔ Test aPlaneWithoutWeightIsDrawnFromUniformly() passed after 49.807 seconds.
+✔ Test fewerSpotsThanAskedAreWhatThereIs() passed after 49.807 seconds.
+✔ Test noSpotsAskedDrawsNothing() passed after 49.807 seconds.
+✔ Test spotsKeepTheirDistance() passed after 49.807 seconds.
+✔ Test validateReportsCrampedLabels() passed after 49.808 seconds.
+✔ Test spotsAreDrawnByWeight() passed after 49.808 seconds.
+✔ Test smallRegionsReportTheirInscribedRadiusPrecisely() passed after 49.808 seconds.
+✔ Test circlesAreRound() passed after 49.808 seconds.
+✔ Test deterministic() passed after 49.808 seconds.
+✔ Test theRealPipelineMakesAShow() passed after 49.808 seconds.
+✔ Test regionWithManyHoles() passed after 49.808 seconds.
+✔ Test largeRegionsGetExtraLabels() passed after 49.808 seconds.
+✔ Test pixelsWithinReachOfALineAreInked() passed after 49.808 seconds.
+✔ Test nestedIslands() passed after 49.808 seconds.
+✔ Test linesOutsideThePlaneAreClipped() passed after 49.808 seconds.
+✔ Test rectangleCornersStayCrisp() passed after 49.808 seconds.
+✔ Test noLinesNoInk() passed after 49.808 seconds.
+✔ Test orientationConvention() passed after 49.808 seconds.
+✔ Test validatorDetectsBadContacts() passed after 49.808 seconds.
+✔ Test generatorStampsPipelineVersion() passed after 49.808 seconds.
+✔ Test earcutCoversPolygonsExactly() passed after 49.808 seconds.
+✔ Test decodesV2Fixture() passed after 49.808 seconds.
+✔ Test requiredUnknownChunkNeedsNewerReader() passed after 49.808 seconds.
+✔ Test highColorPipelineIsLegibleAndDeterministic() passed after 49.810 seconds.
+✔ Test digitalStraightLinesStayStraight() passed after 49.810 seconds.
+✔ Test decodesV1Fixture() passed after 49.810 seconds.
+✔ Test malformedChunkSections() passed after 49.810 seconds.
+✔ Test versions() passed after 49.810 seconds.
+✔ Test cleanShapesNeedNoFallbacks() passed after 49.810 seconds.
+✔ Test aChangedPhotoAndCanvasKeepThePinnedPaints() passed after 49.812 seconds.
+✔ Test randomBlobMaps(seed:) with 6 test cases passed after 49.810 seconds.
+✔ Test labelRoomHoldsAfterSmoothing() passed after 49.810 seconds.
+✔ Test diagonalTouches() passed after 49.810 seconds.
+✔ Test roundTripsPipelineVersion() passed after 49.810 seconds.
+✔ Test checkerboard() passed after 49.810 seconds.
+✔ Test singleRegion() passed after 49.810 seconds.
+✔ Test hugeCountsAreTruncated() passed after 49.810 seconds.
+✔ Test labelRoomReachesLatticeWhenNeeded() passed after 49.810 seconds.
+✔ Test blacksAreMixedFromColorAndGreysStayGrey() passed after 49.810 seconds.
+✔ Test craftedReferencesAreCorrupt() passed after 49.810 seconds.
+✔ Test skipsUnknownChunks() passed after 49.810 seconds.
+✔ Test mudIsCleanedButSkinIsKept() passed after 49.810 seconds.
+✔ Test pixelsBeyondTheWholeBoxStay() passed after 49.810 seconds.
+✔ Test tinyImages() passed after 49.810 seconds.
+✔ Test borderTouchingRegions() passed after 49.810 seconds.
+✔ Test photoThroughPipeline() passed after 49.810 seconds.
+✔ Test beautyTemplateKeepsTheRegions() passed after 49.810 seconds.
+✔ Test darkBrownsStayWarm() passed after 49.810 seconds.
+✔ Test randomCorruption(_:) with 7 test cases passed after 49.810 seconds.
+✔ Test theSubjectComesForward() passed after 49.810 seconds.
+✔ Test decodesDataSlices() passed after 49.810 seconds.
+✔ Test truncationAtEveryOffset() passed after 49.810 seconds.
+✔ Test paintsStayApart() passed after 49.810 seconds.
+✔ Test aFaceStaysNearThePhoto() passed after 49.810 seconds.
+✔ Test latticeClearanceMeasuresThePixelOutline() passed after 49.810 seconds.
+✔ Test theSameBytesOnOneCoreAndOnFour() passed after 49.812 seconds.
+✔ Test progressRoundTripsAndRefusesDamage() passed after 49.809 seconds.
+✔ Test theFigureTakesThePhotosPose() passed after 49.809 seconds.
+✔ Test theHandIsLeftBareAndTheRockRoundItBlown() passed after 49.810 seconds.
+✔ Test cancellation() passed after 49.810 seconds.
+✔ Test blowingLandsWhereItBelongs() passed after 49.809 seconds.
+✔ Test thePlanIsTheSameEveryTime() passed after 49.809 seconds.
+✔ Test anythingElseIsAStickFigure() passed after 49.809 seconds.
+✔ Test pigmentRestoresFromItsProgressAlone() passed after 49.809 seconds.
+✔ Test unevenSteps() passed after 49.809 seconds.
+✔ Test linesAndEnds() passed after 49.809 seconds.
+✔ Test repeatedPointsTakeTheLast() passed after 49.809 seconds.
+✔ Test aPlanRoundTripsAndRefusesDamage() passed after 49.809 seconds.
+✔ Test aBayMeetsItsNeighbour() passed after 49.810 seconds.
+✔ Test layersByHysteresisAlongTheLine() passed after 49.809 seconds.
+✔ Test coloringBookIsADrawingOverTheCells() passed after 49.809 seconds.
+✔ Test maskContoursTraceShapes() passed after 49.809 seconds.
+✔ Test validationReportsBadLineData() passed after 49.809 seconds.
+✔ Test seededCountByteCorruptionIsRefused() passed after 49.809 seconds.
+✔ Test extensionCountsAndLengthsAreBounded() passed after 49.809 seconds.
+✔ Test subjectsCloseTheirSilhouettes() passed after 49.810 seconds.
+✔ Test classicIgnoresTheEdgeMap() passed after 49.809 seconds.
+✔ Test nestedOutOfRangeReferencesAreRefused() passed after 49.809 seconds.
+✔ Test disjointOwnershipSpansStillDecode() passed after 49.810 seconds.
+✔ Test drawingCombinesWithContours() passed after 49.809 seconds.
+✔ Test mergingCloseColorsGivesFewerCells() passed after 49.809 seconds.
+✔ Test edgeMapAtAnotherResolution() passed after 49.809 seconds.
+✔ Test everyBaseCountIsBounded() passed after 49.809 seconds.
+✔ Test sharedChunkCountsAndLengthsAreBounded() passed after 49.809 seconds.
+✔ Test deterministic() passed after 49.812 seconds.
+✔ Test lineArtTemplateIsValid() passed after 49.812 seconds.
+✔ Test theStepsFollowTheSpecsTiming() passed after 49.812 seconds.
+✔ Test aRingPopsInSwellsAndGoesWhenItsPaintHasSpread() passed after 49.813 seconds.
+✔ Test theShowIsItsIntroItsSixStepsAndItsOutro() passed after 49.813 seconds.
+✔ Test anAnimalHasAreasOfEveryPigmentOnItsShapeAlone() passed after 49.812 seconds.
+✔ Test gapsAreBridged() passed after 49.813 seconds.
+✔ Test aCardLivesInsideItsStep() passed after 49.813 seconds.
+✔ Test eyesAreOutlined() passed after 49.813 seconds.
+✔ Test aBriskerShowFadesFaster() passed after 49.813 seconds.
+✔ Test anEyeTooSmallForANumberIsStillDrawn() passed after 49.813 seconds.
+✔ Test linesAroundEyesAreStronger() passed after 49.813 seconds.
+✔ Test theHandoffRunsAsTheStepsEnd() passed after 49.813 seconds.
+✔ Test coloringBookSVGIsOneDrawing() passed after 49.813 seconds.
+✔ Test embeddedTemplateTruncatedAtEveryOffset() passed after 49.813 seconds.
+✔ Test selectedColorIsHatched() passed after 49.813 seconds.
+✔ Test crowdedLinesAreDetailUnlessLong() passed after 49.813 seconds.
+✔ Test contoursDecideTheOutlines() passed after 49.813 seconds.
+✔ Test thinningLeavesOnePixelLines() passed after 49.813 seconds.
+✔ Test emptyEdgeMapKeepsTheCells() passed after 49.813 seconds.
+✔ Test clutterCountsCrowdedLinesOnly() passed after 49.813 seconds.
+✔ Test samePaintChoices() passed after 49.813 seconds.
+✔ Test aFamilyMovesWithItsSwatch() passed after 49.813 seconds.
+✔ Test aRepaintChangesOnePaint() passed after 49.813 seconds.
+✔ Test detectorPicksWhatTheInputReads() passed after 49.813 seconds.
+✔ Test recolorsAreKeptInFiles() passed after 49.813 seconds.
+✔ Test aLookChangesThePaintsAlone() passed after 49.813 seconds.
+✔ Test aLookRecordsThePaintingsLightness() passed after 49.813 seconds.
+✔ Test aRepaintOntoAnotherPaintMakesThemOne() passed after 49.813 seconds.
+✔ Test laterEditsBringTheirColorsThroughALook() passed after 49.813 seconds.
+✔ Test aLookAtNoStrengthChangesNothing() passed after 49.813 seconds.
+✔ Test everyLookGivesAValidTemplate() passed after 49.813 seconds.
+✔ Test looksArePinned() passed after 49.813 seconds.
+✔ Test aLookThatChangedNothingLeavesLaterColorsAlone() passed after 49.813 seconds.
+✔ Test aMergeAcrossInkTakesTheInkAway() passed after 49.813 seconds.
+✔ Test theClockRunsForwardAndHurriesTheDrying() passed after 49.813 seconds.
+✔ Test theProbeFindsWhatTheMergeJoins() passed after 49.813 seconds.
+✔ Test othersStayAsTheyWere() passed after 49.813 seconds.
+✔ Test itIsKeptInFiles() passed after 49.814 seconds.
+✔ Test threeAreasTakeTheFirstsPaint() passed after 49.814 seconds.
+✔ Test everyAreaOnceLightToDark() passed after 49.814 seconds.
+✔ Test aMergeOfFewerThanTwoAreasIsDeclined() passed after 49.814 seconds.
+✔ Test theGestureIsTheDrag() passed after 49.814 seconds.
+✔ Test anAreaJoinsTheOneRoundIt() passed after 49.814 seconds.
+✔ Test lineArtGenerationCancels() passed after 49.815 seconds.
+✔ Test theFirstDecidesADetailArea() passed after 49.814 seconds.
+✔ Test untouchedRegionsAreByteIdentical() passed after 49.814 seconds.
+✔ Test aTappedLineGoesFromJunctionToJunction() passed after 49.814 seconds.
+✔ Test aPaintsOnlyAreaGivenAnotherPaintTakesItsPaintOutOfThePalette() passed after 49.814 seconds.
+✔ Test aDetailAreaStaysOne() passed after 49.814 seconds.
+✔ Test editsThatCannotBeMadeLeaveTheTemplateAlone() passed after 49.814 seconds.
+✔ Test aTappedStrokeIsTakenOut() passed after 49.814 seconds.
+✔ Test theEraserCutsStrokesAndMissesNothing() passed after 49.814 seconds.
+✔ Test aLookLaidBeforeLeavesItsColorAsSent() passed after 49.814 seconds.
+✔ Test aLineCrossingInkIsCutAtTheCrossing() passed after 49.814 seconds.
+✔ Test aPieceThatFitsItsLongerNumberIsNoDetailArea() passed after 49.814 seconds.
+✔ Test latticeArithmeticIsExact() passed after 49.814 seconds.
+✔ Test theGoldenListHoldsWhereItChanged() passed after 49.814 seconds.
+✔ Test anAreaJoinsItsNewPaintAcrossAnUndrawnBoundary() passed after 49.814 seconds.
+✔ Test erasingABoundaryMergesTheRegionsAndKeepsTheRestOfTheInk() passed after 49.814 seconds.
+✔ Test theSameColorReusesItsPaint() passed after 49.814 seconds.
+✔ Test aTinyPieceIsADetailAreaOrNoSplit() passed after 49.814 seconds.
+✔ Test whatHoldsPassesAndWhatDoesntIsFound() passed after 49.814 seconds.
+✔ Test aLineClosesAShapeWithAnEarlierStroke() passed after 49.814 seconds.
+✔ Test erasingNeverMergesAcrossUndrawnEdges() passed after 49.814 seconds.
+✔ Test aLineAlongInkIsThatInk() passed after 49.814 seconds.
+✔ Test anAreaTooCrampedForItsNewNumberIsDeclined() passed after 49.814 seconds.
+✔ Test aLongListHoldsWhereItChanged() passed after 49.814 seconds.
+✔ Test facesTurnTowardTheirRegion() passed after 49.814 seconds.
+✔ Test editsThatCannotBeMadeChangeNothing() passed after 49.814 seconds.
+✔ Test theBaseHasTwoBoxesOfTheSkysPaint() passed after 49.814 seconds.
+✔ Test editsAreDeterministicAndRoundTrip() passed after 49.814 seconds.
+✔ Test theEraserReachesExactlyItsRadius() passed after 49.814 seconds.
+✔ Test itIsKeptInFiles() passed after 49.814 seconds.
+✔ Test aLineClosingOffAnAreaSplitsItAlongTheLine() passed after 49.814 seconds.
+✔ Test writingStaysWritingThroughEdits() passed after 49.814 seconds.
+✔ Test oneAreaTakesANewPaintAndNothingElseChanges() passed after 49.814 seconds.
+✔ Test aClosedLoopInsideACellMakesAnIsland() passed after 49.814 seconds.
+✔ Test segmentsMeetExactly() passed after 49.814 seconds.
+✔ Test aColorNearAPaintTakesIt() passed after 49.814 seconds.
+✔ Test aDanglingLineBecomesAnInteriorStroke() passed after 49.813 seconds.
+✔ Test randomEditsKeepTheTemplateValid() passed after 49.815 seconds.
+✔ Test aFillMakesOneDetailAreaOfAPaint() passed after 49.813 seconds.
+✔ Test signatureColorsStay() passed after 49.813 seconds.
+✔ Test aLineEndingNearInkJoinsIt() passed after 49.813 seconds.
+✔ Test aFillTakesTheWholeShapeTheInkEncloses() passed after 49.813 seconds.
+✔ Test livelyTemplateKeepsTheRegionsAndIsKitPaintsWithHuesSpread() passed after 49.813 seconds.
+✔ Test aPaintAloneInItsFamilyAGreyAndSkinKeepTheirHue() passed after 49.813 seconds.
+✔ Test paintsStayInGamutApartAndAsColorful() passed after 49.813 seconds.
+✔ Test aFamilysLightsTurnWarmAndItsMainPaintKeepsItsHue() passed after 49.813 seconds.
+✔ Test rubsFindTheirLines() passed after 49.813 seconds.
+✔ Test sharesCountEachPaintsPixels() passed after 49.813 seconds.
+✔ Test decompressionIsBounded() passed after 49.813 seconds.
+✔ Test decodesFixture() passed after 49.813 seconds.
+✔ Test randomCorruption(_:) with 3 test cases passed after 49.813 seconds.
+✔ Test aLineMeetingWritingLeavesItWritingAndNoCellBorder() passed after 49.814 seconds.
+✔ Test truncationAtEveryOffset(_:) with 3 test cases passed after 49.813 seconds.
+✔ Test chunkRules() passed after 49.813 seconds.
+✔ Test titlesAreCleaned() passed after 49.813 seconds.
+✔ Test unreadableMetaThrows() passed after 49.814 seconds.
+✔ Test paintNamesTravel() passed after 49.814 seconds.
+✔ Test decodesPhotoFixture() passed after 49.814 seconds.
+✔ Test roundTripsCompressed() passed after 49.813 seconds.
+✔ Test decodesDataSlices() passed after 49.814 seconds.
+✔ Test sampleNamesAreLibraryNamesOrNone() passed after 49.814 seconds.
+✔ Test decodesNamesFixture() passed after 49.814 seconds.
+✔ Test arrivedTemplateTakesTheSendersNames(version:) with 2 test cases passed after 49.814 seconds.
+✔ Test aFilledShapeBecomesADetailArea() passed after 49.814 seconds.
+✔ Test withoutFillsNothingChanges() passed after 49.814 seconds.
+✔ Test aLaterFillReplacesAnEarlierOne() passed after 49.814 seconds.
+✔ Test photoColorIsTheMedianRoundThePoint() passed after 49.814 seconds.
+✔ Test validationJudgesEachRegionByItsFloor() passed after 49.814 seconds.
+✔ Test aFillTakesTheWholeShape() passed after 49.814 seconds.
+✔ Test aFillReusesAMatchingPaint() passed after 49.814 seconds.
+✔ Test faceCellSizeSizesAFacesCellsByItsEyes() passed after 49.814 seconds.
+✔ Test noRegionUnderANonFinitePoint() passed after 49.814 seconds.
+✔ Test tuningIsClamped() passed after 49.814 seconds.
+✔ Test settingsThatAreNotNumbersTakeTheirDefaults() passed after 49.814 seconds.
+✔ Test laterFactorsEncodeOnlyWhenSet() passed after 49.814 seconds.
+✔ Test eachFactorScalesExactlyItsKnobs() passed after 49.814 seconds.
+✔ Test subjectCellSizeLoosensTheBodyNotTheFace() passed after 49.814 seconds.
+✔ Test coloringBookFlatteningScalesOnlyThePaintKnobs() passed after 49.814 seconds.
+✔ Test aFillInAnOpenShapeFillsTheCellAroundIt() passed after 49.814 seconds.
+✔ Test minimumCellSizeChangesTheTemplate() passed after 49.814 seconds.
+✔ Test theSceneIsATemplateEditsCanWorkOn(_:) with 2 test cases passed after 49.814 seconds.
+✔ Test autoCandidatesCarryLineArtAndTuning() passed after 49.814 seconds.
+✔ Test lineArtSettingsAreClampedAndOrdered() passed after 49.813 seconds.
+✔ Test settingsDecodeTolerantly() passed after 49.814 seconds.
+✔ Test thePhotoIsTheSameEveryTime() passed after 49.814 seconds.
+✔ Test craftedDetailRegionsAreCorrupt() passed after 49.814 seconds.
+✔ Test damagedDetailChunk() passed after 49.813 seconds.
+✔ Test detailChunkIsOptional() passed after 49.813 seconds.
+✔ Test decodesDetailFixture() passed after 49.813 seconds.
+✔ Test paintedGivesEachShapeItsColorAndInkedOnlyTheHills() passed after 49.814 seconds.
+✔ Test reduceMotionCutsInsteadOfGliding() passed after 49.814 seconds.
+✔ Test aCalmDayAndALivelyOneMoveApart() passed after 49.814 seconds.
+✔ Test framesPaintInOrderAndRepeat() passed after 49.814 seconds.
+✔ Test everyAreaIsVisitedOnce() passed after 49.814 seconds.
+✔ Test aLoopBendsNearTheGrab() passed after 49.814 seconds.
+✔ Test theFirstFormatKeepsDecoding() passed after 49.814 seconds.
+✔ Test aLongStrokeBendsOnlyNearTheGrab() passed after 49.814 seconds.
+✔ Test disparityIsSpreadAndUnreadPointsAreFar() passed after 49.814 seconds.
+✔ Test edgeTargetPassesOverAStroke() passed after 49.814 seconds.
+✔ Test planesShareThePixelsAndTheSkyIsFarthest() passed after 49.814 seconds.
+✔ Test roundTripsDetailRegions() passed after 49.814 seconds.
+✔ Test hardEdgedTargetHasNoRings() passed after 49.814 seconds.
+✔ Test thresholdsDecide() passed after 49.814 seconds.
+✔ Test aLongChainBendsOnlyNearTheGrab() passed after 49.814 seconds.
+✔ Test rampSlicedIntoRingsCountsEveryRing() passed after 49.814 seconds.
+✔ Test layingKeepsTheMapsInStep() passed after 49.814 seconds.
+✔ Test aBigBendIsSmooth() passed after 49.814 seconds.
+✔ Test regionsTakeTheirPlaneAndTheSky() passed after 49.814 seconds.
+✔ Test itKeepsAndReadsAsHostileInput() passed after 49.814 seconds.
+✔ Test aShortStrokeFreeAtBothEndsBowsItsEndsFollowing() passed after 49.814 seconds.
+✔ Test degenerateInputsCountNothing() passed after 49.814 seconds.
+✔ Test anUnknownTargetFailsDecoding() passed after 49.814 seconds.
+✔ Test aBendPulledIntoInkGoesAsFarAsItCan() passed after 49.814 seconds.
+✔ Test pipelineOutputIsCountedDeterministically() passed after 49.814 seconds.
+✔ Test bendsOnACrowdedBookValidate() passed after 49.814 seconds.
+✔ Test codingRoundTrips() passed after 49.814 seconds.
+✔ Test writingChunkIsOptional() passed after 49.813 seconds.
+✔ Test anUndrawnBoundaryMoves() passed after 49.813 seconds.
+✔ Test aStrokeEndingOnTheLineIsCarried() passed after 49.814 seconds.
+✔ Test craftedWritingStrokesAreCorrupt() passed after 49.813 seconds.
+✔ Test decodesWritingFixture() passed after 49.813 seconds.
+✔ Test damagedWritingChunk() passed after 49.813 seconds.
+✔ Test inkTargetPassesOverAnUndrawnEdge() passed after 49.814 seconds.
+✔ Test aBendLaysOnlyTheStretchItMoves() passed after 49.814 seconds.
+✔ Test aBendTakesTheWholeLineAcrossAnUndrawnBoundary() passed after 49.814 seconds.
+✔ Test aBendCrossesAnUndrawnBoundaryAndThePaintFollows() passed after 49.814 seconds.
+✔ Test aLineHeldAtOneEndBows() passed after 49.814 seconds.
+✔ Test declines() passed after 49.814 seconds.
+✔ Test anInkedBoundaryBendsAndBothAreasFollow() passed after 49.814 seconds.
+✔ Test vertexKeysMatchAsPointsCompare() passed after 49.814 seconds.
+✔ Test inkBendsOnACrowdedBookValidate() passed after 49.814 seconds.
+✔ Test theEdgeGridFindsTheContactsOfAWalk() passed after 49.814 seconds.
+✔ Test endsShortOfTheLeadAreJoined() passed after 49.814 seconds.
+✔ Test everyPieceCanBeFramedStrokeByStroke() passed after 49.814 seconds.
+✔ Test noLinesIsOnePiece() passed after 49.814 seconds.
+✔ Test aStrokeThatClosesNothingFramesNothing() passed after 49.814 seconds.
+✔ Test framesRoundTripAndOlderFilesFrameTheirGlazedPieces() passed after 49.814 seconds.
+✔ Test fieldsAreWhatPaintUses() passed after 49.814 seconds.
+✔ Test backgroundIsFoundByFocus() passed after 49.814 seconds.
+✔ Test aSplitWithoutDifferentPaintsIsDeclined() passed after 49.814 seconds.
+✔ Test splitsAreKeptInFiles() passed after 49.814 seconds.
+✔ Test aSplitThatDividesNothingIsDeclined() passed after 49.814 seconds.
+✔ Test aSplitDividesThePaintAndDrawsNothing() passed after 49.814 seconds.
+✔ Test glazingIsReadAsHostile() passed after 49.814 seconds.
+✔ Test aStrokePastTheEdgeIsSafe() passed after 49.814 seconds.
+✔ Test glazingRoundTrips() passed after 49.814 seconds.
+✔ Test eraseTakesALineAndUndoPutsItBack() passed after 49.814 seconds.
+✔ Test everyGlassIsClearOfUnlitGlass() passed after 49.814 seconds.
+✔ Test linesLeadAValidWindow() passed after 49.814 seconds.
+✔ Test theSuggestedLeadGoesRoundTheSubject() passed after 49.814 seconds.
+✔ Test leadingALineAtATimeSaysWhatItClosed() passed after 49.814 seconds.
+✔ Test aShadeLeansTowardThePhoto() passed after 49.814 seconds.
+✔ Test aNarrowPieceJoinsItsNeighbour() passed after 49.814 seconds.
+✔ Test theSameLinesGiveTheSameWindow() passed after 49.814 seconds.
+✔ Test aStrokeFromTheLeadRoundAChunkFramesItsPieces() passed after 49.814 seconds.
+✔ Test framedPiecesAreLeadToStartFrom() passed after 49.814 seconds.
+✔ Test offeredAddsTheClassicsNotAlreadyThere() passed after 49.814 seconds.
+✔ Test aGlassPastTheOfferedReadsAsNone() passed after 49.814 seconds.
+✔ Test litGlassGlowsInsideAndUnlitStaysDark() passed after 49.814 seconds.
+✔ Test everyCutGivesWhatTheWholeBoxGave() passed after 49.822 seconds.
+✔ Test aLabelMovesOffTheWritingWhereItsRegionHasRoom() passed after 49.814 seconds.
+✔ Test roundTripsWritingStrokes() passed after 49.815 seconds.
+✔ Test tooSmallOrNoInkIsNoWriting() passed after 49.814 seconds.
+✔ Test boldWritingIsLeftToTheDetectors() passed after 49.814 seconds.
+✔ Test itPlaysToTheFinishedPaintingAndAgain() passed after 49.820 seconds.
+✔ Test aMarkBesideTheWritingComesAlongAndTheGroundDoesNot() passed after 49.814 seconds.
+✔ Test chalkOnABoardIsWritingToo() passed after 49.814 seconds.
+✔ Test aBookDrawsTheWritingInsideItsCellsWithTheNumbersOffIt() passed after 49.814 seconds.
+✔ Test aLineBoxedTwiceIsTracedOnce() passed after 49.814 seconds.
+✔ Test textLowerThanAWindowIsTracedFinerAndTallTextAtTheCanvas() passed after 49.814 seconds.
+✔ Test findingIsDeterministic() passed after 49.814 seconds.
+✔ Test writingOnAGrainyGroundOrBrokenIntoCrumbsIsTexture() passed after 49.814 seconds.
+✔ Test aLogIsReadAsHostileInput() passed after 49.814 seconds.
+✔ Test keepWritingIsOnUnlessSaidOtherwise() passed after 49.814 seconds.
+✔ Test aDrawingTheWritingTouchesIsNotWriting() passed after 49.814 seconds.
+✔ Test smallHeavyLightTextKeepsItsLettersApartAndItsCountersClosed() passed after 49.814 seconds.
+✔ Test aThinAreaIsAGlazeNotAWash() passed after 49.813 seconds.
+✔ Test tracesThePenAndLeavesTheRules() passed after 49.814 seconds.
+✔ Test theKeyKeepsDarksAndThinsLights() passed after 49.814 seconds.
+✔ Test aTapLaysItsAreaAndDries() passed after 49.814 seconds.
+✔ Test sheetFollowsTheTemplate() passed after 49.813 seconds.
+✔ Test aSnapshotOpensThePaintingAsItWas() passed after 49.813 seconds.
+✔ Test undoPutsTheSheetBackExactly() passed after 49.814 seconds.
+✔ Test aCheckpointOfAFullSheetIsQuick() passed after 49.813 seconds.
+✔ Test whereYouTapChangesThePainting() passed after 49.814 seconds.
+✔ Test theForcedCountSplitsTheWork() passed after 49.813 seconds.
+✔ Test theCoreCountChangesNothing() passed after 49.814 seconds.
+✔ Test interiorDistanceOfSquare() passed after 49.814 seconds.
+✔ Test connectedComponents() passed after 49.814 seconds.
+✔ Test distanceTransformMatchesBruteForce() passed after 49.814 seconds.
+✔ Test outOfGamutIsClippedByChroma() passed after 49.814 seconds.
+✔ Test okLabReferenceValues() passed after 49.814 seconds.
+✔ Test netpbmRejectsUnreasonableSizes() passed after 49.814 seconds.
+✔ Test emptyBoundsHaveNoSize() passed after 49.814 seconds.
+✔ Test parallelHelpersCoverEachIndexOnce() passed after 49.814 seconds.
+✔ Test encodeTableMatchesTransferFunction() passed after 49.815 seconds.
+✔ Test paletteHexIsLowercaseEightBitAndClamped() passed after 49.815 seconds.
+✔ Test okLabRoundTrip() passed after 49.815 seconds.
+✔ Test areaResampleOfUniformImageIsExact() passed after 49.815 seconds.
+✔ Test netpbmReadsGrayAndRejectsBadInput() passed after 49.815 seconds.
+✔ Test netpbmRoundTrip() passed after 49.815 seconds.
+✔ Test distanceTransformWithoutFeaturesIsInfinite() passed after 49.816 seconds.
+✔ Test aFullPrintWalksEveryStep() passed after 49.815 seconds.
+✔ Test carvingPastTheShareTidiesAndMovesOn() passed after 49.815 seconds.
+✔ Test disjointSetCompressesToTheRootTheCallerChose() passed after 49.815 seconds.
+✔ Test aMirroredTemplateIsValidAndMirrorsBack() passed after 49.815 seconds.
+✔ Test aPaintAsPaleAsWashiIsLeftBare() passed after 49.815 seconds.
+✔ Test depthWithoutASkyChangesNothing() passed after 49.815 seconds.
+✔ Test eachAreaIsNumberedOnce() passed after 49.815 seconds.
+✔ Test aBenchRoundTripsAndRefusesDamage() passed after 49.815 seconds.
+✔ Test resampleAveragesInLinearLight() passed after 49.815 seconds.
+✔ Test aLightRubPrintsLessThanAFullOne() passed after 49.815 seconds.
+✔ Test theCamerasSkyIsWhatTheBokashiShades() passed after 49.815 seconds.
+✔ Test theToolNeverCutsWhatStays() passed after 49.815 seconds.
+✔ Test blocksAreTheKeyThenThePaintsLightToDark() passed after 49.815 seconds.
+✔ Test aLineThatClosesNothingIsDrawnInsideItsCell() passed after 49.815 seconds.
+✔ Test aDrawnShapeBoundsItsAreaAsDrawn() passed after 49.815 seconds.
+✔ Test rowDividerIsExact() passed after 49.816 seconds.
+✔ Test anEndShortOfALineStaysWhereDrawn() passed after 49.816 seconds.
+✔ Test aDrawnLineMovesTheNumberOffIt() passed after 49.816 seconds.
+✔ Test theEraserTakesLinesOut() passed after 49.816 seconds.
+✔ Test anErasureRevealsNoHiddenLine() passed after 49.816 seconds.
+✔ Test anOvershootingEndIsNotTrimmed() passed after 49.816 seconds.
+✔ Test aLineAlongPartOfABoundaryIsDrawnJustThere() passed after 49.816 seconds.
+✔ Test aDrawnLineSplitsTheCellItCrosses() passed after 49.816 seconds.
+✔ Test hostileEditsAreHarmless() passed after 49.816 seconds.
+✔ Test editsTakeEffectInOrder() passed after 49.816 seconds.
+✔ Test shapesMakeTheirLines() passed after 49.816 seconds.
+✔ Test thePensSmoothingSteadiesItsLine() passed after 49.816 seconds.
+✔ Test theEraserReachesItsSizeOnScreen() passed after 49.816 seconds.
+✔ Test aLineErasedWholeLeavesItsJunctionsAlone() passed after 49.817 seconds.
+✔ Test snapLinesFollowThePendingEdits() passed after 49.817 seconds.
+✔ Test thePenJoinsALineWithinAFingertip() passed after 49.817 seconds.
+✔ Test editsAreDeterministic() passed after 49.817 seconds.
+✔ Test drawnEndsStayWhereDrawn() passed after 49.817 seconds.
+✔ Test theEraserReachesTheSizeItIsGiven() passed after 49.817 seconds.
+✔ Test freeEndedLinesStayInsideTheirCells() passed after 49.817 seconds.
+✔ Test thePictureEdgeIsALineToMeet() passed after 49.817 seconds.
+✔ Test aDabTakesOutWhatItTouches() passed after 49.817 seconds.
+✔ Test anErasureChangesNothingElse() passed after 49.817 seconds.
+✔ Test noTapIsWrong() passed after 49.819 seconds.
+✔ Test aLiftThatSlipsBackMakesNoHook() passed after 49.817 seconds.
+✔ Test anEdgeDriesByHowWetItsNeighbourWas() passed after 49.819 seconds.
+✔ Test anEndHeadingAtThePictureEdgeMeetsItFromFarther() passed after 49.816 seconds.
+✔ Test theCellEdgeIsThePensLineAsACellEdge() passed after 49.816 seconds.
+✔ Test thePenEndsOnTheLineItTouches() passed after 49.816 seconds.
+✔ Test aMoveNumberDragMovesTheNumber() passed after 49.816 seconds.
+✔ Test theSplitterIsThePensLineAsASplit() passed after 49.816 seconds.
+✔ Test theSmartEraserTakesTheLineUnderATap() passed after 49.816 seconds.
+✔ Test aTraceKeepsSamplesAPointApart() passed after 49.816 seconds.
+✔ Test theDrawingIsItsDrawnEdgesAndStrokes() passed after 49.816 seconds.
+✔ Test polygonsAndStarsAreClosedLines() passed after 49.817 seconds.
+✔ Test anOvalCanBeADot() passed after 49.817 seconds.
+✔ Test aReshapeDragMovesTheLineUnderIt() passed after 49.817 seconds.
+✔ Test theDrawnLayersAreThoseBeforeColor() passed after 49.817 seconds.
+✔ Test extraNumbersKeepTheirRoomBesideADrawnLine() passed after 49.817 seconds.
+✔ Test longStraightLinesOnABigBlankAreLaid() passed after 49.817 seconds.
+✔ Test aReshapeDragCarriesItsTarget() passed after 49.817 seconds.
+✔ Test ringAroundASmallFeatureIsNotAStrip() passed after 49.817 seconds.
+✔ Test lowContrastCrumbsMergeWhileDistinctSpotsStay() passed after 49.816 seconds.
+✔ Test sharpEdgedStripStays() passed after 49.817 seconds.
+✔ Test blurredEdgeStripMerges() passed after 49.817 seconds.
+✔ Test fineStripesNearAFaceDoNotFragment() passed after 49.817 seconds.
+✔ Test boundaryStepsMatchBruteForce() passed after 49.817 seconds.
+✔ Test linearGradientDoesNotBandBeyondWhatPaintsCanShow() passed after 49.817 seconds.
+✔ Test stripOfItsOwnColourStays() passed after 49.817 seconds.
+✔ Test textureConsolidationMergesCloseTonesOnlyInUnimportantTexture() passed after 49.817 seconds.
+✔ Test rampBandsFuseUpToToleranceAndContoursStay() passed after 49.817 seconds.
+✔ Test identicalMapsKeepPaintOrder() passed after 49.817 seconds.
+✔ Test scalesBetweenMapSizes() passed after 49.817 seconds.
+✔ Test mergedRegionsNeedSixtyPercentPainted() passed after 49.817 seconds.
+✔ Test splitRegionsInheritTheParentStroke() passed after 49.817 seconds.
+✔ Test ignoresEmptyAndInvalidPaintOrders() passed after 49.817 seconds.
+✔ Test everyKindHasItsName() passed after 49.817 seconds.
+✔ Test roundTrips() passed after 49.817 seconds.
+✔ Test aPaintNumberNeedsThePalette() passed after 49.817 seconds.
+✔ Test theShapeIsPinned() passed after 49.817 seconds.
+✔ Test fineShadesAboveTheKneeKeepMoreRampBands() passed after 49.817 seconds.
+✔ Test unknownFieldsAreSkippedAndUnreadableEditsFail() passed after 49.817 seconds.
+✔ Test neighboursShareAnEdgeBothWays() passed after 49.817 seconds.
+✔ Test mergeWithANeighbourJoinsJustTheTwo() passed after 49.817 seconds.
+✔ Test moveNumberStepsTheNumberTheWayAsked() passed after 49.817 seconds.
+✔ Test moveNumberMovesNearlyEveryCellsNumber() passed after 49.817 seconds.
+✔ Test eachShapeIsAnAreaAndASolidDiscIsInk() passed after 49.817 seconds.
+✔ Test aLogReplaysToTheSamePainting() passed after 49.821 seconds.
+✔ Test thePaletteLaysNoTwoNeighboursAlike() passed after 49.817 seconds.
+✔ Test aDrawingIsCancellable() passed after 49.818 seconds.
+✔ Test eachCellIsFoundAtItsRoomiestNumber() passed after 49.817 seconds.
+✔ Test hatchingDrawsInsideItsAreaAndAGapStillCloses() passed after 49.818 seconds.
+✔ Test aPlainSheetIsNotRectified() passed after 49.817 seconds.
+✔ Test missingFieldsTakeTheirDefaults() passed after 49.817 seconds.
+✔ Test settingsWithoutADrawingEncodeAsBeforeAndDecodeTolerantly() passed after 49.818 seconds.
+✔ Test aThickStrokeIsALineAndABlobIsAFill() passed after 49.818 seconds.
+✔ Test boundsEveryStageWithoutUpscaling() passed after 49.818 seconds.
+✔ Test splitsByEditor() passed after 49.818 seconds.
+✔ Test smoothedUnscalesChromaAndKeepsPrimaries() passed after 49.818 seconds.
+✔ Test aCellEdgeDividesACellAndBothKeepItsPaint() passed after 49.818 seconds.
+✔ Test observerErrorsStopGeneration() passed after 49.818 seconds.
+✔ Test aLookLeavesItAsSent() passed after 49.818 seconds.
+✔ Test observationPreservesTemplateAndRepeats(style:) with 2 test cases passed after 49.818 seconds.
+✔ Test aSheetOnATableIsFoundAndPulledSquare() passed after 49.818 seconds.
+✔ Test aSplitLaidTheSameWayIsDeclinedForItsOnePaint() passed after 49.818 seconds.
+✔ Test itIsKeptInFiles() passed after 49.818 seconds.
+✔ Test onePieceTakesAPaintAndPaintedBackRejoins() passed after 49.818 seconds.
+✔ Test ringRowsAgreeWithTheWalk() passed after 49.818 seconds.
+✔ Test aCellEdgeThatDividesNothingIsDeclined() passed after 49.818 seconds.
+✔ Test tasteAndWanderChooseAmongAreas() passed after 49.818 seconds.
+✔ Test theSameDateIsTheSameMoodAndOctober5IsTheCalmest() passed after 49.818 seconds.
+✔ Test calmLingersAndLivelyWanders() passed after 49.818 seconds.
+✔ Test lineChunkIsOptional() passed after 49.818 seconds.
+✔ Test linesReadAndAddedAreTheLinesLaidAfresh() passed after 49.818 seconds.
+✔ Test everyDayStaysInItsBandsAndDaysFeelDifferent(year:) with 4 test cases passed after 49.818 seconds.
+✔ Test roundTripsLineArt() passed after 49.818 seconds.
+✔ Test aLinesEndsMayJoinTheDrawingButNotItsWriting() passed after 49.821 seconds.
+✔ Test decodesColoringBookFixture() passed after 49.818 seconds.
+✔ Test craftedLineReferencesAreCorrupt() passed after 49.818 seconds.
+✔ Test decodesLayeredFixture() passed after 49.818 seconds.
+✔ Test oddDatesNeverTrap() passed after 49.818 seconds.
+✔ Test lineArtDefaultsToTheColoringBook() passed after 49.818 seconds.
+✔ Test theSameDrawingGivesTheSameBytes() passed after 49.819 seconds.
+✔ Test lineArtStyleIsAnOptionalTrailingByte() passed after 49.818 seconds.
+✔ Test gentleRampIsSmooth() passed after 49.818 seconds.
+✔ Test randomCorruptionOfLineData() passed after 49.818 seconds.
+✔ Test candidateRuleIsDeterministicAndReadsTheFeatures() passed after 49.818 seconds.
+✔ Test scoreMeasuresTheTemplate() passed after 49.818 seconds.
+✔ Test checkerboardIsTextureAndRectangleIsStructure() passed after 49.818 seconds.
+✔ Test truncatedLayeredFilesAreRejected() passed after 49.818 seconds.
+✔ Test longerPaintingsCenterHigher() passed after 49.818 seconds.
+✔ Test theFinishedTasteValuesTheFinishedPainting() passed after 49.818 seconds.
+✔ Test theCenterWinsTiesAndOtherTiesGoToTheBandsMiddle() passed after 49.818 seconds.
+✔ Test hintsDecodeWithMissingLists() passed after 49.818 seconds.
+✔ Test featuresAreQuantized() passed after 49.818 seconds.
+✔ Test paintingTimeEstimate() passed after 49.818 seconds.
+✔ Test flatImageHasAFlatCurveAndNoRampsOrTexture() passed after 49.818 seconds.
+✔ Test draftImageMatchesTheCreateFlow() passed after 49.818 seconds.
+✔ Test regionCountsGrowFasterWithDetailAndImportance() passed after 49.818 seconds.
+✔ Test hotspotImportanceLowersEntropy() passed after 49.818 seconds.
+✔ Test timeBandsAreOrderedAndOverlap() passed after 49.818 seconds.
+✔ Test rejectsBucketPrefixOverflow() passed after 49.818 seconds.
+✔ Test chooseStopsWhenCancelled() passed after 49.818 seconds.
+✔ Test budgetRejectsOverflowingProducts() passed after 49.817 seconds.
+✔ Test rejectsRepeatedStrokePointSpans() passed after 49.817 seconds.
+✔ Test sparseBoundaryAtMaximumWorkingSizeStillValidates() passed after 49.818 seconds.
+✔ Test ordinaryDetailedGeometryStillValidates() passed after 49.817 seconds.
+✔ Test kneeFindsWhereAnotherPaintStopsPaying() passed after 49.817 seconds.
+✔ Test noiseRaisesNoise() passed after 49.818 seconds.
+✔ Test rejectsQuadraticBucketPairsIncludingCleanPairs() passed after 49.817 seconds.
+✔ Test rejectsQuadraticLabelChecks(measureRoom:) with 2 test cases passed after 49.817 seconds.
+✔ Test paintingTimeOutsideTheBandCostsAtEqualFidelity() passed after 49.818 seconds.
+✔ Test rejectsRepeatedEdgePointSpans() passed after 49.818 seconds.
+✔ Test monochromeGetsFewerColorsThanColorful() passed after 49.818 seconds.
+✔ Test hintsAreCopiedClampedAndQuantized() passed after 49.818 seconds.
+✔ Test parrotsDecisionIsPinned() passed after 49.818 seconds.
+✔ Test rejectsRepeatedRingPointSpans() passed after 49.818 seconds.
+✔ Test candidatesStartAtTheCenterStayInsideTheBandsAndRespectTheLimit() passed after 49.818 seconds.
+✔ Test whatTheDecoderRejectsIsInvalid() passed after 49.818 seconds.
+✔ Test rejectsRepeatedRegionRingSpans() passed after 49.818 seconds.
+✔ Test thresholdsFadeIn() passed after 49.818 seconds.
+✔ Test choosePicksAWinnerInsideTheBandsAfterOneFirstDraft() passed after 49.819 seconds.
+✔ Test unknownKindIsDistinct() passed after 49.818 seconds.
+✔ Test seedingLosesToAnyRealOp() passed after 49.818 seconds.
+✔ Test unpaintClearsOnlyPainted() passed after 49.819 seconds.
+✔ Test chunksStayUnderTheLimit() passed after 49.819 seconds.
+✔ Test concurrentPaintAndUnpaintOfOneAreaConverge() passed after 49.819 seconds.
+✔ Test rejectsHostileFields() passed after 49.819 seconds.
+✔ Test roundTripsEveryCase() passed after 49.819 seconds.
+✔ Test lateJoinerCatchesUpFromSnapshot() passed after 49.819 seconds.
+✔ Test twoPaintersConvergeThroughTheHub(mode:) with 3 test cases passed after 49.819 seconds.
+✔ Test convergesUnderShuffleAndDuplicates(seed:) with 5 test cases passed after 49.819 seconds.
+✔ Test chooseIsByteIdenticalAcrossRuns() passed after 49.818 seconds.
+✔ Test paintsAreKeptInFilesAndOldDrawsHaveNone() passed after 49.819 seconds.
+✔ Test batcherWaitsThenFlushesNewestPerArea() passed after 49.819 seconds.
+✔ Test paintSkipsPaintedAndBumpsClock() passed after 49.819 seconds.
+✔ Test aDrawAsDrawnStaysStraightBesideAJunction() passed after 49.819 seconds.
+✔ Test aPieceTakesThePaintNearestItsPhoto() passed after 49.819 seconds.
+✔ Test applyReportsChangesAndAdvancesClock() passed after 49.819 seconds.
+✔ Test paintedReadsThePhotoUnderEachPiece() passed after 49.819 seconds.
+✔ Test aPaintOutsideThePiecesChangesNothing() passed after 49.820 seconds.
+✔ Test collinearRaysOnThinCanvasDoNotOverflow() passed after 49.820 seconds.
+✔ Test randomCorruptionNeverTraps() passed after 49.820 seconds.
+✔ Test everyTruncationThrows() passed after 49.819 seconds.
+✔ Test sidesThePhotoTellsApartPart() passed after 49.820 seconds.
+✔ Test aDrawWithPaintsPassesThroughAJunctionBeside() passed after 49.820 seconds.
+✔ Test paintsPastTheCapAreIgnored() passed after 49.820 seconds.
+✔ Test sidesThePhotoHoldsAsOneKeepTheirPaint() passed after 49.820 seconds.
+✔ Test aPhotoThatAgreesChangesNoPaint() passed after 49.820 seconds.
+✔ Test aNumberMovesWithinItsCell() passed after 49.820 seconds.
+✔ Test aColorThePaletteLacksIsANewPaintAddedLast() passed after 49.820 seconds.
+✔ Test codingRoundTrips() passed after 49.820 seconds.
+✔ Test aDetailAreasNumberHasItsOwnFloor() passed after 49.820 seconds.
+✔ Test labelNearIsTheNumberMoved() passed after 49.821 seconds.
+✔ Test aNumberNeedsRoomInItsOwnCell() passed after 49.821 seconds.
+✔ Test aNumberKeepsOffTheRegionsOthers() passed after 49.821 seconds.
+✔ Test spokenModifierRules() passed after 49.821 seconds.
+✔ Test reachWidensTheGrab() passed after 49.821 seconds.
+✔ Test knownColorsHaveExpectedNames() passed after 49.821 seconds.
+✔ Test theNoteIsTheSameEveryTime() passed after 49.823 seconds.
+✔ Test namingIsDeterministicAndPure() passed after 49.821 seconds.
+✔ Test grayRampIsMonotonic() passed after 49.821 seconds.
+✔ Test nonFiniteInputIsGray() passed after 49.821 seconds.
+✔ Test paletteColorExposesItsName() passed after 49.821 seconds.
+✔ Test englishTitleCapitalizesOnlyTheFirstLetter() passed after 49.822 seconds.
+✔ Test samplePalettesGetSensibleNames() passed after 49.822 seconds.
+✔ Test aRegionWithoutAnOutlineKeepsItsStoredRadius() passed after 49.822 seconds.
+✔ Test aThinSliverStillHasItsColorRead() passed after 49.820 seconds.
+✔ Test syntheticPaletteNames() passed after 49.822 seconds.
+✔ Test aLimitedSearchAnswersOnlyThatTheRegionIsBigger() passed after 49.822 seconds.
+✔ Test aNumberThePainterMovedLeavesItsRegionItsSize() passed after 49.822 seconds.
+✔ Test autoCountsTinyRegionsBySize() passed after 49.822 seconds.
+✔ Test aNumberMovedOffWritingLeavesItsRegionItsSize() passed after 49.822 seconds.
+✔ Test canonicalAnchorsAreFrozenAndMatchTheOriginalTable() passed after 49.822 seconds.
+✔ Test sharedPlatformPins() passed after 49.822 seconds.
+✔ Test aDiscOverTheLimitStaysOverItOnceRounded() passed after 49.822 seconds.
+✔ Test binary32QuantizationHasSpecifiedEdges() passed after 49.822 seconds.
+✔ Test drawStaysNearAndUniqueWithVariedSeeds() passed after 49.822 seconds.
+✔ Test fallbackIsIntegerAndHandlesExhaustionAndExtremeInputs() passed after 49.822 seconds.
+✔ Test aStrokeAlongACellsEdgeGrowsIt() passed after 49.822 seconds.
+✔ Test aLongStrokeOverACrowdedBookValidates() passed after 49.822 seconds.
+✔ Test theGestureIsTheStrokeAtTheBrushsSize() passed after 49.822 seconds.
+✔ Test aLoopLeavesWhatItEncloses() passed after 49.822 seconds.
+✔ Test aDabMakesANewCellInsideAnArea() passed after 49.822 seconds.
+✔ Test theOutlineOfADabIsACircle() passed after 49.822 seconds.
+✔ Test aCellWhollyInsideIsPainted() passed after 49.823 seconds.
+✔ Test aRegionWithItsNumberAtThePoleIsItsStoredRadius() passed after 49.823 seconds.
+✔ Test integerDistanceWeightAndMappingBoundaries() passed after 49.823 seconds.
+✔ Test itIsKeptInFiles() passed after 49.823 seconds.
+✔ Test nothingNewIsNothingAndTooFineIsDeclined() passed after 49.823 seconds.
+✔ Test aStrokeAcrossInkLeavesTwoCells() passed after 49.823 seconds.
+✔ Test aDabHalfOffTheCanvasPaintsTheHalfOnIt() passed after 49.823 seconds.
+✔ Test aListChangedInTheMiddleIsLaidFromWhereItParts() passed after 49.823 seconds.
+✔ Test aCancelledMoveLeavesTheTrailAsItWas() passed after 49.823 seconds.
+✔ Test printsTellAListsPrefix() passed after 49.823 seconds.
+✔ Test undoAndRedoNeedNoEditing() passed after 49.823 seconds.
+✔ Test aKeptTrailIsTakenUpAgainOnlyAsItWas() passed after 49.823 seconds.
+✔ Test editsThatNoLongerFitAreLeftOutAndCounted() passed after 49.823 seconds.
+✔ Test aShapeTooSmallForANumberIsReported() passed after 49.823 seconds.
+✔ Test everyMoveShowsTheTemplateTheListMakes() passed after 49.823 seconds.
+✔ Test addedOverTheBudgetTheStopsStayNearTheEnd() passed after 49.823 seconds.
+✔ Test aDeclinedEditSaysWhyAsAValue() passed after 49.823 seconds.
+✔ Test aClassicTemplateDeclinesEveryEdit() passed after 49.823 seconds.
+✔ Test anEditLeftOutReportsItsOutcome() passed after 49.823 seconds.
+✔ Test reliefThinsTheStopsAndKeepsTheOpening() passed after 49.823 seconds.
+✔ Test aKeptTrailGoesOnToAnotherList() passed after 49.823 seconds.
+✔ Test editsFoldedIntoTheBaseLayAsTheyDid() passed after 49.823 seconds.
+✔ Test overTheBudgetTheStopsThinAndStillReachBack() passed after 49.823 seconds.
+✔ Test anEditAddedIsTheEditorsResult() passed after 49.823 seconds.
+✔ Test aSearchThatRunsOutOfWorkAnswersTheStoredRadius() passed after 49.825 seconds.
+✔ Test aBlurredEdgeStopsAtTheLine() passed after 49.823 seconds.
+✔ Test anEditsOutcomeIsOfTheLayingThatMadeTheTemplate() passed after 49.823 seconds.
+✔ Test anEditThatDoesNothingIsNotAdded() passed after 49.824 seconds.
+✔ Test aRubLaidAgainFollowsItsLineALittleWayOff() passed after 49.823 seconds.
+✔ Test theOpeningIsKeptForCancel() passed after 49.824 seconds.
+✔ Test aRimIsNotABlurStrip() passed after 49.824 seconds.
+✔ Test aSliverBesideAShapeCutOffIsNotReported() passed after 49.824 seconds.
+✔ Test digitalStraightLinesFitOneSegment() passed after 49.824 seconds.
+✔ Test cornerRadiusRoundsCorners() passed after 49.824 seconds.
+✔ Test keptTemplatesAreBounded() passed after 49.824 seconds.
+✔ Test aSharpEdgeIsTwoAreas() passed after 49.824 seconds.
+✔ Test closedFitDoesNotDependOnWhereTheChainStarts() passed after 49.824 seconds.
+✔ Test circlesStayRound(radius:) with 5 test cases passed after 49.824 seconds.
+✔ Test shortChains() passed after 49.824 seconds.
+✔ Test deterministicAcrossReuse() passed after 49.824 seconds.
+✔ Test loopThroughAJunctionKeepsItsEnd() passed after 49.824 seconds.
+✔ Test gentleBendsStaySmooth() passed after 49.824 seconds.
+✔ Test ellipsesStayRound() passed after 49.825 seconds.
+✔ Test tinyLoopsComeOutRound() passed after 49.825 seconds.
+✔ Test squareKeepsSharpCorners() passed after 49.825 seconds.
+✔ Test aLineAcrossAFrameOfStrokesCutsBothSides() passed after 49.825 seconds.
+✔ Test aShapeDrawnInPiecesCloses() passed after 49.825 seconds.
+✔ Test aFarShapeIsNotJudgedAgainByALineAcrossItsWeb() passed after 49.825 seconds.
+✔ Test openChainsKeepPinnedEnds() passed after 49.826 seconds.
+✔ Test editorsShareRulesOnlyWhereTheyLayAlike() passed after 49.826 seconds.
+✔ Test aLineLeavingTheCanvasLaysItsSecondRunAsBefore() passed after 49.826 seconds.
+✔ Test spacingRaisesOnlyTheFloor() passed after 49.826 seconds.
+✔ Test linesOnWebsClearOfTheOutlineCutAsBefore() passed after 49.826 seconds.
+✔ Test settingsWithoutTheFieldDecodeAsBefore() passed after 49.826 seconds.
+✔ Test aShapeClosedThroughStrokesMeetingMidwayIsCut() passed after 49.826 seconds.
+✔ Test aClosedLoopInsideCutsOutAnArea() passed after 49.826 seconds.
+✔ Test withoutSpacingTheDistanceIsWhatItWas() passed after 49.826 seconds.
+✔ Test aLineAlongTheColorChangeCutsTwoAreasInTheTwoColors() passed after 49.826 seconds.
+✔ Test aThinCanvasIsADetailAreaAndOneThinnerIsNone() passed after 49.826 seconds.
+✔ Test aBandAnOpenLineClosesWithRoomOnlyForADetailNumberIsADetailArea() passed after 49.826 seconds.
+✔ Test anOpenLineDividesADetailAreaAsBefore() passed after 49.826 seconds.
+✔ Test aSliverBesideInkStaysWithIt() passed after 49.826 seconds.
+✔ Test aChordAcrossARingOfThousandsOfStrokesCutsBothSides() passed after 49.826 seconds.
+✔ Test aFillMatchesAPaintWithinTheLinesTolerance() passed after 49.826 seconds.
+✔ Test newSettingsSpaceThePaints() passed after 49.826 seconds.
+✔ Test twoLinesBetweenShapesCloseTheStripBetween() passed after 49.826 seconds.
+✔ Test recordedSettingsRemakeTheOldTemplate() passed after 49.826 seconds.
+✔ Test aWedgeOpenedByACornerCutAwayIsCutAsBefore() passed after 49.826 seconds.
+✔ Test aFillAndALookApplyAndTheErasersFindNothing() passed after 49.826 seconds.
+✔ Test aShapeInAWebTheLineDoesNotReachIsCutAsBefore() passed after 49.826 seconds.
+✔ Test aThinStripeAndACellEdgeAcrossItAreCut() passed after 49.826 seconds.
+✔ Test aBlankRoundTrips() passed after 49.826 seconds.
+✔ Test aPaintLeftWithNoAreaLeavesThePalette() passed after 49.826 seconds.
+✔ Test theSameInputsGiveTheSameBytes() passed after 49.826 seconds.
+✔ Test everyKindOfEditLaysAsPinned() passed after 49.826 seconds.
+✔ Test aBlankIsOneAreaOverTheCanvas() passed after 49.826 seconds.
+✔ Test richTurnsFurtherAndLeavesABroadBackgroundCalm() passed after 49.826 seconds.
+✔ Test onlyAFacesSkinThatDiffersSplits() passed after 49.826 seconds.
+✔ Test splitPaintsStayAJustNoticeableDifferenceApart() passed after 49.826 seconds.
+✔ Test aPaleFacesShadowIsMixedWarm() passed after 49.827 seconds.
+✔ Test detailMinimumRadiusIsAchievable() passed after 49.826 seconds.
+✔ Test aFaceTakesItsOwnPaintFromWhatItSharedOneWith() passed after 49.826 seconds.
+✔ Test digitCounts() passed after 49.826 seconds.
+✔ Test minimalRegionsGetTheSameFontSize() passed after 49.827 seconds.
+✔ Test detailNumbersHaveTheirOwnFloor() passed after 49.827 seconds.
+✔ Test svgNeverDropsNumbers() passed after 49.826 seconds.
+✔ Test minimumRadiusIsAchievable() passed after 49.826 seconds.
+✔ Test aBendIntoAThinBandLaysAsBefore() passed after 49.827 seconds.
+✔ Test settingsWithoutAMixDecodeAsThePhotos() passed after 49.827 seconds.
+✔ Test richTemplateWithoutAFaceKeepsTheRegions() passed after 49.827 seconds.
+✔ Test facesCountEachPaintsPixelsOnAFaceAndReadItsSkin() passed after 49.827 seconds.
+✔ Test aMutedPaintGetsBolderAndAFacesSkinStaysClose() passed after 49.827 seconds.
+✔ Test greysKeepTheirOrder() passed after 49.827 seconds.
+✔ Test aPaleFacesPaintsKeepTheirLightnessOrder() passed after 49.827 seconds.
+✔ Test paintsStayInGamutOrderedAndApart() passed after 49.827 seconds.
+✔ Test runComponentsMatchPixelComponents() passed after 49.827 seconds.
+✔ Test paletteBuildStopsWhenOnlyTheCallingThreadSeesCancellation() passed after 49.827 seconds.
+✔ Test kitTemplateKeepsTheRegionsAndMovesOnlyThePaints() passed after 49.828 seconds.
+✔ Test tinyImages(size:) with 4 test cases passed after 49.828 seconds.
+✔ Test invariantsAcrossSmoothness(smoothness:) with 2 test cases passed after 49.827 seconds.
+✔ Test aPaleFacesLitSideIsPaintedLighterAndPeach() passed after 49.828 seconds.
+✔ Test uniformImage() passed after 49.828 seconds.
+✔ Test invariantsAcrossDetail(detail:) with 3 test cases passed after 49.828 seconds.
+✔ Test emptyImage() passed after 49.828 seconds.
+✔ Test minPaletteDistanceNeverBelowJND() passed after 49.828 seconds.
+✔ Test shapesSpanTheDrag() passed after 49.828 seconds.
+✔ Test aLinePassingBesideFreeTipsMeetsThem() passed after 49.828 seconds.
+✔ Test aCurveThatOvershotEndsAtTheCrossing() passed after 49.828 seconds.
+✔ Test erasedLinesAreNoTargets() passed after 49.828 seconds.
+✔ Test transparentPixelsBecomePaper() passed after 49.828 seconds.
+✔ Test aListLaysByTheRulesOfItsEditor() passed after 49.829 seconds.
+✔ Test paletteSpacing(colors:) with 4 test cases passed after 49.829 seconds.
+✔ Test publishedPaletteFloor() passed after 49.828 seconds.
+✔ Test lowDetailHasLargerRegions() passed after 49.829 seconds.
+✔ Test freedPaintsAreRespent() passed after 49.828 seconds.
+✔ Test aSlantedEndMeetsTheLineWithoutAHook() passed after 49.828 seconds.
+✔ Test aStraightLineEndsOnTheLineItTouches() passed after 49.828 seconds.
+✔ Test anArchOnALineKeepsItsFeet() passed after 49.828 seconds.
+✔ Test penLinesAreSmoothedAndThinned() passed after 49.828 seconds.
+✔ Test tappedLinesRunFromJunctionToJunction() passed after 49.828 seconds.
+✔ Test aSteadiedLineTrailsTheFingerByItsString() passed after 49.828 seconds.
+✔ Test aTailThatLandsOnALineIsKept() passed after 49.828 seconds.
+✔ Test polygonsAndStarsSpanTheDrag() passed after 49.828 seconds.
+✔ Test deterministic() passed after 49.828 seconds.
+✔ Test displayP3Input() passed after 49.828 seconds.
+✔ Test neutralsComeLastLightToDark() passed after 49.828 seconds.
+✔ Test aLoopClosesOnItsStart() passed after 49.828 seconds.
+✔ Test salientSmallColorGetsAPaint() passed after 49.828 seconds.
+✔ Test aLoopThatRanPastItsStartClosesOnIt() passed after 49.828 seconds.
+✔ Test aSteadiedLineLeavesTheWobbleOut() passed after 49.828 seconds.
+✔ Test aSteadiedCurveKeepsItsShape() passed after 49.828 seconds.
+✔ Test importanceIsHonoured() passed after 49.828 seconds.
+✔ Test anEndHeadingAtALineMeetsIt() passed after 49.828 seconds.
+✔ Test cancellation() passed after 49.828 seconds.
+✔ Test anEndThatRanAlongALineIsCutBackToWhereItMetIt() passed after 49.828 seconds.
+✔ Test thePenMovesOnlyATouchingEnd() passed after 49.828 seconds.
+✔ Test vocabularyPassesTheLibraryOracle() passed after 49.828 seconds.
+✔ Test tsvPreservesTableOrderAndAssignments() passed after 49.828 seconds.
+✔ Test progressIsMonotonic() passed after 49.828 seconds.
+✔ Test paletteHonoursThePublishedFloor(colorCount:) with 3 test cases passed after 49.828 seconds.
+✔ Test inscribedDiscTestMatchesDistanceTransform() passed after 49.828 seconds.
+✔ Test seedFoldsAUUIDStably() passed after 49.828 seconds.
+✔ Test differentSeedsGiveDifferentNames() passed after 49.828 seconds.
+✔ Test enforceLabelRoomUsesDigitCount() passed after 49.828 seconds.
+✔ Test bandFusingKeepsThePaintBudget() passed after 49.829 seconds.
+✔ Test oracleChecksWordCapsSizeAndGamut() passed after 49.828 seconds.
+✔ Test paletteOrderingGroupsHues() passed after 49.828 seconds.
+✔ Test thinPartsArePeeled() passed after 49.828 seconds.
+✔ Test farOrNonFinitePaintsFallBackToTheStructuredName() passed after 49.828 seconds.
+✔ Test unknownVersionsUseTheNewestKnownVocabulary() passed after 49.828 seconds.
+✔ Test proposedNamesAreActuallyUsed() passed after 49.828 seconds.
+✔ Test versionOneTableSHA256IsFrozen() passed after 49.829 seconds.
+✔ Test malformedTablesAreReported(edit:) with 5 test cases passed after 49.828 seconds.
+✔ Test samplePalettesHaveNearbyAnchors() passed after 49.828 seconds.
+✔ Test crowdedPalettesStayUniqueWhereAnchorsAllow() passed after 49.828 seconds.
+✔ Test parrotsPaletteGetsDistinctNicknames() passed after 49.827 seconds.
+✔ Test theNearestAnchorWinsMostOften() passed after 49.828 seconds.
+✔ Test highColorScene() passed after 49.829 seconds.
+✔ Test oracleRejectsStyleViolations(edit:) with 11 test cases passed after 49.827 seconds.
+✔ Test assignmentIsDeterministic() passed after 49.786 seconds.
+✔ Test namesAreUniqueWithin150Colors() passed after 49.787 seconds.
+✔ Test drawsStayCloseToTheNearestAnchor() passed after 49.789 seconds.
+✔ Test theStudyTriesThePaintingsPaintsAndNotItsPicture() passed after 40.969 seconds.
+✔ Suite "Paint names" passed after 49.876 seconds.
+✔ Suite "Ground" passed after 49.876 seconds.
+✔ Suite "Stone book" passed after 49.876 seconds.
+✔ Suite "v0's settings carried over" passed after 49.876 seconds.
+✔ Suite "MakingOf" passed after 49.876 seconds.
+✔ Suite "Template" passed after 49.876 seconds.
+✔ Suite "The hand" passed after 49.876 seconds.
+✔ Suite "MosaicKit" passed after 49.876 seconds.
+✔ Suite "The gold ground" passed after 49.876 seconds.
+✔ Suite "Traced faces" passed after 49.876 seconds.
+✔ Suite "Bundled mosaics" passed after 49.876 seconds.
+✔ Suite "Mouth" passed after 49.876 seconds.
+✔ Suite "Determinism" passed after 49.876 seconds.
+✔ Suite "The engine at speed" passed after 49.876 seconds.
+✔ Suite "MosaicEngine" passed after 49.876 seconds.
+✔ Suite "MosaicEngine primitives" passed after 49.877 seconds.
+✔ Suite "Recipe" passed after 49.877 seconds.
+✔ Suite "Refine's marks" passed after 49.877 seconds.
+✔ Suite ShowStreamsTests passed after 49.877 seconds.
+✔ Suite SplitMixDrawsTests passed after 49.877 seconds.
+✔ Suite PlaneTests passed after 49.877 seconds.
+✔ Suite ShowSpecTests passed after 49.877 seconds.
+✔ Suite InkCoverageTests passed after 49.877 seconds.
+✔ Suite CardsTests passed after 49.877 seconds.
+✔ Suite ExactMathTests passed after 49.877 seconds.
+✔ Suite ArrivalTests passed after 49.877 seconds.
+✔ Suite LabelingTests passed after 49.877 seconds.
+✔ Suite OutlinesTests passed after 49.878 seconds.
+✔ Suite PaintSeedsTests passed after 49.878 seconds.
+✔ Suite ShowTemplateTests passed after 49.878 seconds.
+✔ Suite CompositorTests passed after 49.878 seconds.
+✔ Suite LayersTests passed after 49.878 seconds.
+✔ Suite ShowPicturesTests passed after 49.878 seconds.
+✔ Suite "Palette pin" passed after 49.878 seconds.
+✔ Suite FieldShowTests passed after 49.878 seconds.
+✔ Suite SamplingTests passed after 49.878 seconds.
+✔ Suite LineMaskTests passed after 49.878 seconds.
+✔ Suite "Vectorizer" passed after 49.878 seconds.
+✔ Suite "Template coding" passed after 49.878 seconds.
+✔ Suite "Edit distribute" passed after 49.878 seconds.
+✔ Suite "Beauty paint" passed after 49.878 seconds.
+✔ Suite InterpTests passed after 49.878 seconds.
+✔ Suite "The Cave" passed after 49.878 seconds.
+✔ Suite "Line art" passed after 49.878 seconds.
+✔ Suite TimelineTests passed after 49.878 seconds.
+✔ Suite "Edit merge" passed after 49.878 seconds.
+✔ Suite "Edit recolor" passed after 49.878 seconds.
+✔ Suite WatercolorMakingOfTests passed after 49.878 seconds.
+✔ Suite "Edit paint area" passed after 49.878 seconds.
+✔ Suite "Edit check" passed after 49.878 seconds.
+✔ Suite "Template editor" passed after 49.878 seconds.
+✔ Suite "Remade rub probe" passed after 49.878 seconds.
+✔ Suite "Lively paint" passed after 49.878 seconds.
+✔ Suite "Shared painting" passed after 49.879 seconds.
+✔ Suite "Fills" passed after 49.879 seconds.
+✔ Suite "Pipeline tuning and line art settings" passed after 49.879 seconds.
+✔ Suite "Refine practice" passed after 49.879 seconds.
+✔ Suite "Detail coding" passed after 49.879 seconds.
+✔ Suite "Zen Mode's demo in Settings" passed after 49.879 seconds.
+✔ Suite PhotoDepthTests passed after 49.879 seconds.
+✔ Suite "Edit reshape" passed after 49.879 seconds.
+✔ Suite "Band rings" passed after 49.879 seconds.
+✔ Suite "Edit lookups" passed after 49.879 seconds.
+✔ Suite "Writing coding" passed after 49.879 seconds.
+✔ Suite "Edit split" passed after 49.879 seconds.
+✔ Suite "Stained Glass" passed after 49.879 seconds.
+✔ Suite "Writing" passed after 49.879 seconds.
+✔ Suite WatercolorTests passed after 49.879 seconds.
+✔ Suite "Woodblock" passed after 49.879 seconds.
+✔ Suite "Foundation" passed after 49.879 seconds.
+✔ Suite "Line edits" passed after 49.879 seconds.
+✔ Suite RefineGesturesTests passed after 49.879 seconds.
+✔ Suite "Region merging" passed after 49.879 seconds.
+✔ Suite "Region remap" passed after 49.879 seconds.
+✔ Suite "Edit coding" passed after 49.879 seconds.
+✔ Suite "Refine cells" passed after 49.879 seconds.
+✔ Suite DrawingTests passed after 49.879 seconds.
+✔ Suite "Local lines probe" passed after 49.879 seconds.
+✔ Suite "Pipeline snapshots" passed after 49.879 seconds.
+✔ Suite "Edit cell edge" passed after 49.879 seconds.
+✔ Suite "Edit work done once" passed after 49.879 seconds.
+✔ Suite "Zen Mode's temperament" passed after 49.879 seconds.
+✔ Suite "Auto settings" passed after 49.879 seconds.
+✔ Suite "Template validation work limits" passed after 49.880 seconds.
+✔ Suite "Line art coding" passed after 49.880 seconds.
+✔ Suite "Edit paints" passed after 49.880 seconds.
+✔ Suite "Edit move label" passed after 49.881 seconds.
+✔ Suite "Paint Together" passed after 49.880 seconds.
+✔ Suite "ColorNaming" passed after 49.881 seconds.
+✔ Suite "Region size" passed after 49.881 seconds.
+✔ Suite "ColorNickname v2" passed after 49.881 seconds.
+✔ Suite "Edit brush" passed after 49.881 seconds.
+✔ Suite "Blur strips" passed after 49.881 seconds.
+✔ Suite "CurveFitter" passed after 49.881 seconds.
+✔ Suite "Blank start" passed after 49.882 seconds.
+✔ Suite "Paint spacing" passed after 49.882 seconds.
+✔ Suite "Edit golden" passed after 49.882 seconds.
+✔ Suite "Rich paint" passed after 49.882 seconds.
+✔ Suite "Edit trail" passed after 49.882 seconds.
+✔ Suite "Label sizing" passed after 49.882 seconds.
+✔ Suite "Segmentation" passed after 49.882 seconds.
+✔ Suite "Kit paint" passed after 49.883 seconds.
+✔ Suite RefineGeometryTests passed after 49.883 seconds.
+✔ Suite "ColorNickname" passed after 49.883 seconds.
+✔ Test overlappingOwnershipSpansHaveBoundedDecoding() passed after 49.870 seconds.
+◇ Test aClassicTemplateIsTheSameAtEveryBandCount() started.
+✔ Suite "Decoder hostile input" passed after 49.887 seconds.
+✔ Test aClassicTemplateIsTheSameAtEveryBandCount() passed after 0.261 seconds.
+◇ Test aColoringBookIsTheSameAtEveryBandCount() started.
+✔ Test aColoringBookIsTheSameAtEveryBandCount() passed after 0.095 seconds.
+◇ Test writingIsTheSameAtEveryBandCount() started.
+✔ Test markingThePencilLineTracesIt() passed after 50.625 seconds.
+✔ Suite "Refine practice note" passed after 50.654 seconds.
+✔ Test itPlaysEveryPassageAndNeverPaintsThePaper() passed after 43.064 seconds.
+✔ Suite WatercolorStudyTests passed after 51.965 seconds.
+✔ Test writingIsTheSameAtEveryBandCount() passed after 3.548 seconds.
+◇ Test autosChoiceIsTheSameAtEveryBandCount() started.
+✔ Test autosChoiceIsTheSameAtEveryBandCount() passed after 0.611 seconds.
+✔ Suite "Band counts" passed after 54.402 seconds.
+✔ Test run with 979 tests in 113 suites passed after 54.405 seconds.
