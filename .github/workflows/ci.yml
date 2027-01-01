@@ -372,21 +372,38 @@ jobs:
         id: boot
         if: env.COMPILE != '1'
         run: |
-          # A boot that doesn't finish in 15 minutes never has on these runners: say what the
-          # runner has instead of waiting out the job's limit.
-          if ! timeout 900 xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > out/boot.log 2>&1; then
-            echo "::error::The simulator didn't boot in 15 minutes"
+          # From December 28, 2026 the image's iOS 27.0 iPad never finished booting (the image
+          # also carries iOS 27.2 runtimes now). So: the chosen device, at most 8 minutes
+          # (macOS has no `timeout`: perl's alarm), then a brand-new one on the newest runtime
+          # that runs it (SIM_FRESH, ci/simulators.sh). Later steps use this step's udid.
+          boot() { perl -e 'alarm shift; exec @ARGV' 480 xcrun simctl bootstatus "$1" -b >> out/boot.log 2>&1; }
+          diagnose() {
             tail -40 out/boot.log || true
             xcrun simctl list runtimes || true
             xcrun simctl list devices booted || true
-            xcrun simctl list devices "${{ steps.sim.outputs.runtime }}" || true
-            log show --last 10m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator"' 2>/dev/null | tail -80 || true
-            exit 1
+            log show --last 10m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator"' 2>/dev/null | tail -60 || true
+          }
+          mkdir -p out
+          UDID="${{ steps.sim.outputs.udid }}"
+          RUNTIME="${{ steps.sim.outputs.runtime }}"
+          if ! boot "$UDID"; then
+            echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; trying a new device on the newest runtime"
+            diagnose
+            xcrun simctl shutdown "$UDID" 2> /dev/null || true
+            read -r _ UDID MODEL RUNTIME < <(SIM_FRESH=1 ci/simulators.sh "$DEVICE")
+            echo "$MODEL $RUNTIME $UDID"
+            if ! boot "$UDID"; then
+              echo "::error::Neither simulator booted in 8 minutes"
+              diagnose
+              exit 1
+            fi
           fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "runtime=$RUNTIME" >> "$GITHUB_OUTPUT"
           # A UI test's `XCUIDevice.shared.appearance` changes nothing on a simulator whose
           # appearance was never set (DarkPaperTests, with no screenshots before it).
-          xcrun simctl ui "${{ steps.sim.outputs.udid }}" appearance dark || true
-          xcrun simctl ui "${{ steps.sim.outputs.udid }}" appearance light || true
+          xcrun simctl ui "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" appearance dark || true
+          xcrun simctl ui "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" appearance light || true
       - name: Demo caches key
         id: demo-key
         if: env.COMPILE != '1'
@@ -397,7 +414,7 @@ jobs:
         run: |
           # `test` borrows ipad-ui's caches (release-tests' in that build) and `duo` ipad's (and
           # neither saves them: they run only some of the scenarios): the Plan step's CACHE.
-          echo "key=demo-caches-$CACHE-${{ steps.sim.outputs.runtime }}-$INPUTS" >> "$GITHUB_OUTPUT"
+          echo "key=demo-caches-$CACHE-${{ steps.boot.outputs.runtime || steps.sim.outputs.runtime }}-$INPUTS" >> "$GITHUB_OUTPUT"
       - name: Restore demo caches
         id: demo-cache
         if: env.COMPILE != '1'
@@ -409,7 +426,7 @@ jobs:
         if: steps.demo-cache.outputs.cache-hit == 'true'
         # Caches only save time: a run without them makes what it needs.
         continue-on-error: true
-        run: ci/demo_caches.sh in "${{ steps.sim.outputs.udid }}" "$APP" build/demo-caches
+        run: ci/demo_caches.sh in "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" "$APP" build/demo-caches
       - name: Screenshots
         id: shots
         if: env.SHOTS == '1'
@@ -418,7 +435,7 @@ jobs:
         run: |
           # One argument per scenario.
           # shellcheck disable=SC2086
-          ci/screenshots.sh "$APP" out/shots "$DEVICE" "${{ steps.sim.outputs.udid }}" ${SCENARIOS:-$(cat ci/scenarios.txt)}
+          ci/screenshots.sh "$APP" out/shots "$DEVICE" "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" ${SCENARIOS:-$(cat ci/scenarios.txt)}
       - name: Duo poses
         id: duo
         if: env.DUO == '1'
@@ -427,7 +444,7 @@ jobs:
         run: |
           # One argument per scenario.
           # shellcheck disable=SC2086
-          ci/duo.sh "$APP" out/shots "${{ steps.sim.outputs.udid }}" ${SCENARIOS:-$(cat ci/duo-scenarios.txt)}
+          ci/duo.sh "$APP" out/shots "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" ${SCENARIOS:-$(cat ci/duo-scenarios.txt)}
       - name: Warm up demo caches
         id: warmup
         # Without screenshots before them, the UI tests would make the fixed pictures' templates
@@ -435,7 +452,7 @@ jobs:
         # Unit tests alone (`[test unit]`, a suite) need none of it.
         if: env.SHOTS == '0' && env.COMPILE != '1' && env.DUO != '1' && steps.demo-cache.outputs.cache-hit != 'true' && (env.ONLY == '' || contains(env.ONLY, 'PaintByNumberUITests'))
         run: |
-          ci/screenshots.sh "$APP" build/warm-up "$DEVICE" "${{ steps.sim.outputs.udid }}" \
+          ci/screenshots.sh "$APP" build/warm-up "$DEVICE" "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" \
             gallery@300 gallery-favorites@300 create-preview@180 create-from-file@180
           cp build/warm-up/*-steps.log out/warm-up-steps.log
       - name: Test
@@ -449,7 +466,7 @@ jobs:
           for test in $ONLY; do SELECT+=("-only-testing:$test"); done
           for test in $SKIP; do SELECT+=("-skip-testing:$test"); done
           xcodebuild test-without-building -project "$PROJECT" -scheme "$SCHEME" -configuration "$CONFIG" \
-            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd "${SELECT[@]}" \
+            -destination "id=${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" -derivedDataPath build/dd "${SELECT[@]}" \
             -retry-tests-on-failure -test-iterations 2 -resultBundlePath build/Tests.xcresult -quiet \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/app-test.log | tail -120
           if [[ "${{ matrix.job }}" == test ]]; then
@@ -538,7 +555,7 @@ jobs:
           ${{ !cancelled() && matrix.job != 'test' && matrix.job != 'duo' && !(matrix.job == 'release-tests' && github.ref_name == 'main') && steps.demo-cache.outputs.cache-hit != 'true' && steps.test.outcome == 'success'
           && steps.shots.outcome != 'failure' && steps.warmup.outcome != 'failure' }}
         run: |
-          ci/demo_caches.sh out "${{ steps.sim.outputs.udid }}" "$APP" build/demo-caches
+          ci/demo_caches.sh out "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" "$APP" build/demo-caches
           [[ -n "$(ls -A build/demo-caches)" ]]
       - uses: actions/cache/save@v5
         if: ${{ !cancelled() && steps.demo-out.outcome == 'success' }}
@@ -558,7 +575,7 @@ jobs:
         run: |
           mkdir -p out
           echo "$OUTCOMES" > out/outcomes.txt
-          ci/collect.sh "${{ steps.sim.outputs.udid }}"
+          ci/collect.sh "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}"
           if [[ "${{ runner.environment }}" == self-hosted ]]; then xcrun simctl shutdown all 2> /dev/null || true; fi
       - uses: actions/upload-artifact@v5
         if: always()
