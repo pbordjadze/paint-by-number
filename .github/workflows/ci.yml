@@ -352,7 +352,10 @@ jobs:
           # December 28, 2026, every build-for-testing that overlapped a boot on GitHub's
           # xcode-27 runners ran past the job's limit, while the compile check, which boots
           # nothing, builds the same in about 6 minutes.
-          read -r _ UDID MODEL RUNTIME < <(ci/simulators.sh "$DEVICE")
+          # A brand-new device on the newest runtime (SIM_FRESH, ci/simulators.sh): on the image's
+          # iOS 27.0 devices `simctl ui` took 14 minutes and more from December 28, 2026
+          # (29bdbf0's run), and screenshots.sh and the tests' dark pages call it too.
+          read -r _ UDID MODEL RUNTIME < <(SIM_FRESH=1 ci/simulators.sh "$DEVICE")
           echo "$MODEL $RUNTIME $UDID"
           mkdir -p out
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
