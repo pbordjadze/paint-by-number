@@ -132,8 +132,8 @@ final class PaintingSession {
     /// selected color, as the hint does (`zenPause`, `zenShinePause`).
     @ObservationIgnored var flowsToNextArea = false
     /// Zen Mode moves by the day's temperament (`ZenTemperament.today`: its pause, flight,
-    /// framing and taste in areas, painting-company row 394) rather than the balanced middle
-    /// the release keeps.
+    /// framing and taste in areas, painting-company row 394; from 1.7) rather than the balanced
+    /// middle: the painting screen turns it on, tests choose.
     @ObservationIgnored var zenHasMoods = false
     /// Reduce Motion: the canvas shines no finished color, so Zen Mode has none to wait out.
     @ObservationIgnored var reduceMotion = false
