@@ -6,7 +6,7 @@
 # image is the workflows' `runs-on` label (`xcode-27`: GitHub's image for Xcode 27, on macOS 27;
 # 27.1 is the first with the iPhone Duo's SDK and simulator, ci/duo.sh). The Metal toolchain is
 # a separate download since Xcode 26: fetched here if the image lacks it (the app's shaders).
-# ci/simulators.sh boots the iOS runtime of this Xcode's simulator SDK.
+# ci/simulators.sh picks the simulators' runtime (ci.yml asks for the newest: SIM_FRESH).
 set -euo pipefail
 VERSION=27.1
 DIR="/Applications/Xcode_$VERSION.app/Contents/Developer"

@@ -314,9 +314,11 @@ MET_QUERIES = [
     ({"medium": "Codices", "q": "*"}, ("Codices",)),
     ({"q": "poster", "departmentId": 9}, ("Prints",)),
 ]
-# Pieces of glass rather than windows, and pages that are writing alone (a Qur'an's above all,
-# which is not ours to paint over): the Met's titles name them.
-MET_LEFT_OUT = re.compile(r"\bfragments?\b|qur'an|koran|calligraph", re.IGNORECASE)
+# A Qur'an's pages are not ours to paint over, from any museum; and from the Met, fragments
+# (of glass, of papyrus) and pages of writing alone, which its departments hold many of: the
+# titles name them. (The other museums' "calligraphy" is mostly albums of paintings with it.)
+SCRIPTURE = re.compile(r"qur['’]?an|koran", re.IGNORECASE)
+MET_LEFT_OUT = re.compile(r"\bfragments?\b|calligraph", re.IGNORECASE)
 MET_KINDS = {"Paintings": "painting", "Codices": "painting", "Manuscripts and Illuminations": "painting",
              "Glass-Stained": "painting", "Prints": "print", "Drawings": "drawing"}
 
@@ -407,6 +409,8 @@ def rules(c):
     text = " ".join([c["title"]] + [t for t in c["terms"] if isinstance(t, str)])
     if REFUSED_RE.search(text):
         return "subject"
+    if SCRIPTURE.search(c["title"]):
+        return "a Qur'an's page"
     if c["source"] == "met" and MET_LEFT_OUT.search(c["title"]):
         return "a fragment, or writing alone"
     return None
@@ -811,7 +815,13 @@ def write(a):
         })
     if a.base:
         gathered = {c["source"] for c in records(a.out)}
-        works += [w for w in json.loads(a.base.read_text())["works"] if w["museum"] not in gathered]
+        for w in json.loads(a.base.read_text())["works"]:
+            if w["museum"] in gathered:
+                continue
+            if SCRIPTURE.search(w["title"]):
+                reasons["a Qur'an's page"] = reasons.get("a Qur'an's page", 0) + 1
+                continue
+            works.append(w)
     works.sort(key=lambda w: w["id"])
     counts = {}
     for w in works:

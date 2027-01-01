@@ -7,8 +7,8 @@
 # runtime too. (Xcode 27.1's iOS 27.1 runtime came for the iPhone Duo, and a runtime need not run
 # every device.) The devices: the newest iPhone Pro, the largest iPad Pro and the iPhone Duo, the
 # foldable (ci/duo.sh folds it), using the runner image's device of that type if it has one, else
-# creating a PBN-<kind>. With SIM_FRESH=1 (Wait for simulator's second try, when the first
-# device never booted): any runtime, newest first, newer than the SDK too (an app built with an
+# creating a PBN-<kind>. With SIM_FRESH=1 (what ci.yml asks for since January 1, 2027: the
+# image's iOS 27.0 devices stalled simctl from December 28): any runtime, newest first, newer than the SDK too (an app built with an
 # older SDK runs there), and always a brand-new device.
 set -euo pipefail
 python3 - "$@" <<'PY'

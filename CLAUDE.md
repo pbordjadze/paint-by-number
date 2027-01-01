@@ -432,7 +432,7 @@ Saved paintings must open in every later build. The format history is documented
 ## App rules
 
 - Deployment target iOS 26.0, iPhone + iPad. Build with Xcode 27.1 (CI, on GitHub's `xcode-27`
-  runners; named once, in `ci/xcode.sh`, and the simulators run its SDK's iOS): the iOS 27.1 SDK is
+  runners; named once, in `ci/xcode.sh`, and the simulators run the image's newest iOS, fresh devices from January 1, 2027: `ci/simulators.sh`'s `SIM_FRESH`): the iOS 27.1 SDK is
   the first an iPhone Duo runs edge to edge on both its displays (App/CLAUDE.md › iPhone Duo; an
   older SDK's build is letterboxed there). APIs newer than iOS 26 sit behind `#available`. Swift 6 with
   `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and approachable concurrency: app types are MainActor

@@ -395,7 +395,7 @@ jobs:
           UDID="${{ steps.sim.outputs.udid }}"
           RUNTIME="${{ steps.sim.outputs.runtime }}"
           if [[ "${{ steps.boot-first.outcome }}" != success ]]; then
-            echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; trying a new device on the newest runtime"
+            echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; restarting CoreSimulator and trying another new device"
             tail -20 out/boot.log || true
             killall -9 com.apple.CoreSimulator.CoreSimulatorService 2> /dev/null || true
             sleep 5
