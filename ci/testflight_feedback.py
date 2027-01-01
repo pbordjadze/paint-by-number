@@ -46,25 +46,19 @@ def created(item):
 
 
 def submissions(client, app_id, kind, since):
+    """(submission, its build's CFBundleVersion or ""), newest first."""
     path = f"/apps/{app_id}/{kind}"
-    query = {"limit": "50", "sort": "-createdDate"}
+    query = {"limit": "50", "sort": "-createdDate", "include": "build"}
     while path:
         page = client.call("GET", path, query=query)
+        builds = {b["id"]: b.get("attributes") or {} for b in page.get("included", []) if b.get("type") == "builds"}
         for item in page.get("data", []):
             when = created(item)
             if when and when < since:
                 return
-            yield item
+            build = ((item.get("relationships") or {}).get("build") or {}).get("data") or {}
+            yield item, builds.get(build.get("id"), {}).get("version") or ""
         path, query = following(page)
-
-
-def build_version(client, path, item):
-    """The build's CFBundleVersion (e.g. 32.1), or "" when App Store Connect doesn't say."""
-    try:
-        build = client.call("GET", f"/{path}/{item['id']}/build").get("data") or {}
-        return (build.get("attributes") or {}).get("version") or ""
-    except APIError:
-        return ""
 
 
 def eastern(when):
@@ -112,7 +106,7 @@ def markdown(kind, item, version, app_name=""):
     return "\n".join(lines)
 
 
-def save(client, out, path, kind, item, app_name=""):
+def save(client, out, kind, item, version, app_name=""):
     """Writes one submission; returns its folder, or None when it was already there. Anything
     that fails leaves `submission.json` (the done mark) unwritten, so the next run tries again."""
     a = item["attributes"]
@@ -135,7 +129,7 @@ def save(client, out, path, kind, item, app_name=""):
         with open(os.path.join(folder, "crash.txt"), "w") as f:
             f.write(text)
     with open(os.path.join(folder, "feedback.md"), "w") as f:
-        f.write(markdown(kind, item, build_version(client, path, item), app_name))
+        f.write(markdown(kind, item, version, app_name))
     with open(os.path.join(folder, "submission.json"), "w") as f:
         json.dump(item, f, indent=2)
     return folder
@@ -157,10 +151,10 @@ def fetch(client, app_id, out, since, added, app_name=""):
     for path, kind in KINDS.items():
         tally = counts[kind] = [0, 0, 0]
         try:
-            for item in submissions(client, app_id, path, since):
+            for item, version in submissions(client, app_id, path, since):
                 tally[0] += 1
                 try:
-                    folder = save(client, out, path, kind, item, app_name)
+                    folder = save(client, out, kind, item, version, app_name)
                 except Exception as error:
                     tally[2] += 1
                     errors.append(f"{kind} {item['id']}: {say(error)}")
