@@ -378,16 +378,25 @@ jobs:
           # (SIM_FRESH, ci/simulators.sh). Every simctl call here has a limit (`bounded`: macOS
           # has no timeout(1), and perl's alarm didn't stop a hung bootstatus in b194808's run).
           # Later steps use this step's udid.
-          # `bounded`: the command in a process group of its own, killed whole (xcrun's simctl
-          # children too: one left holding the step's output kept b3d2f26's step open), and
-          # everything it prints to a file, shown after.
+          # `bounded`: the command in a process group of its own, everything it prints to a file
+          # shown after, and never waited on past its limit: 0b39e88's step outlived every limit,
+          # so the hung call didn't die of kill -9 (a process stuck in the kernel doesn't). Its
+          # exit status comes back through a file; past the limit the group is killed and left.
           bounded() {
             local secs=$1 out=$2; shift 2
-            perl -e 'setpgrp(0, 0); exec @ARGV' "$@" >> "$out" 2>&1 < /dev/null & local pid=$!
-            ( sleep "$secs"; kill -9 -- "-$pid" ) > /dev/null 2>&1 < /dev/null & local dog=$!
-            local rc=0; wait "$pid" || rc=$?
-            kill -9 -- "-$pid" 2> /dev/null || true
-            kill "$dog" 2> /dev/null || true
+            local rcf; rcf=$(mktemp)
+            rm -f "$rcf"
+            perl -e 'setpgrp(0, 0); exec @ARGV' bash -c '"${@:2}"; echo $? > "$1"' _ "$rcf" "$@" >> "$out" 2>&1 < /dev/null &
+            local pid=$! end=$((SECONDS + secs))
+            while [[ ! -s "$rcf" ]]; do
+              if (( SECONDS >= end )); then
+                kill -9 -- "-$pid" 2> /dev/null || true
+                echo "(gave up after ${secs}s: $*)" >> "$out"
+                return 124
+              fi
+              sleep 2
+            done
+            local rc; rc=$(cat "$rcf"); rm -f "$rcf"
             return "$rc"
           }
           boot() { bounded 480 out/boot.log xcrun simctl bootstatus "$1" -b; }
@@ -406,7 +415,7 @@ jobs:
           if ! boot "$UDID"; then
             echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; restarting CoreSimulator and trying a new device on the newest runtime"
             diagnose
-            killall -9 com.apple.CoreSimulator.CoreSimulatorService 2> /dev/null || true
+            bounded 30 out/diagnose.log killall -9 com.apple.CoreSimulator.CoreSimulatorService || true
             sleep 5
             : > out/fresh-sim.txt
             bounded 300 out/fresh-sim.txt env SIM_FRESH=1 ci/simulators.sh "$DEVICE" || true
