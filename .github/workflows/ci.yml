@@ -243,8 +243,10 @@ jobs:
       cancel-in-progress: false
     # iPhone's screenshots and tests, in one job, took up to 158 minutes (November 13) and were cut
     # off at 75, 100 and 130 on slow runners; split in two (`iphone`, `iphone-ui`) each takes
-    # about half. The limit stays for a slow runner on a cache miss.
-    timeout-minutes: 160
+    # about half. The limit stays for a slow runner on a cache miss. 190 from January 1, 2027:
+    # the iPad's job on fresh iOS 27.2 devices, demo caches missed, passed every check and was cut
+    # off in its benchmark at 160 (86e961f's run: screenshots 86 minutes, twice their usual).
+    timeout-minutes: 190
     strategy:
       fail-fast: false
       matrix:
