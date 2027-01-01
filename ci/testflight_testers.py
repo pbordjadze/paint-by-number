@@ -53,6 +53,7 @@ WHAT_TO_TEST = (
     "New in this version is the Museum. Please try:\n"
     "- Tap +, then Museum: browse the works by movement, search, open one and tap Paint This.\n"
     "- Stained glass and illuminated manuscripts (The Met's, new): do they make good paintings?\n"
+    "- Zen Mode (More > Zen Mode): it moves a little differently each day; Settings shows today's mood.\n"
     "- Edit on a painting with lots of lines: unsaved changes should survive closing the app.\n"
     "- Anything that stutters or makes you wait: tell us where.\n\n"
     "Unlimited Paintings is free in TestFlight; nothing is charged.\n\n"

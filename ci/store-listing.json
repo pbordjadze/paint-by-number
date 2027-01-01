@@ -48,6 +48,7 @@
     "whatsNew": [
       "The Museum: paint the great works of art.",
       "• The Museum: thousands of public-domain paintings, prints, stained glass windows and illuminated manuscripts from four great museums, by movement. Tap + and choose Museum, then paint any of them.",
+      "• Zen Mode has moods now: each day it moves a little differently, calmer on some days and livelier on others. Settings shows you today's.",
       "• Edit keeps your work: unsaved changes survive the app closing, and holding Undo no longer runs away.",
       "• Lines stay just as you draw them, without little snags at corners.",
       "• Undo, redo and reopening stay quick, even after thousands of edits, and a Blank Page has no edit limit.",
@@ -107,7 +108,7 @@
       "",
       "Everything runs on the device, including the on-device models that draw the lines. The app makes network requests of its own only when someone taps Send in Give Feedback (the More menu on a painting), which uploads the report they reviewed to the developers, and for the Museum (new in 1.7): opening it downloads the catalog of works from the app's GitHub repository, and its pictures come from the museums' own image servers. Nothing about the user is sent. From 1.7 the app also posts a few anonymous usage counts to the feedback relay (a step's name, such as first-painting-finished, with no identifier, device or content), declared in App Privacy as product interaction, not linked, for analytics.",
       "",
-      "New in 1.7: the Museum. Tap + (New Painting), then Museum under Your Own: public-domain paintings, prints, stained glass and manuscripts from The Art Institute of Chicago, The Cleveland Museum of Art, the National Gallery of Art and The Metropolitan Museum of Art, each released by its museum as public domain (CC0, open access). Browse by movement or search, open a work for its wall label, and tap Paint This to make it a painting like any picture. Works whose titles or subjects mention nudity are left out of the catalog. Also in 1.7: Edit (the drawing tools) keeps unsaved changes, lines stay as drawn, and undo stays quick at thousands of edits.",
+      "New in 1.7: the Museum. Tap + (New Painting), then Museum under Your Own: public-domain paintings, prints, stained glass and manuscripts from The Art Institute of Chicago, The Cleveland Museum of Art, the National Gallery of Art and The Metropolitan Museum of Art, each released by its museum as public domain (CC0, open access). Browse by movement or search, open a work for its wall label, and tap Paint This to make it a painting like any picture. Works whose titles or subjects mention nudity are left out of the catalog. Also in 1.7: Zen Mode (More > Zen Mode in a painting) moves a little differently each day, and Settings shows a short demo of today's mood; Edit (the drawing tools) keeps unsaved changes, lines stay as drawn, and undo stays quick at thousands of edits.",
       "",
       "Paint Together (SharePlay, from 1.3): during a FaceTime call, open a painting that isn't finished and choose More (the ⋯ button) > Paint Together; the other person joins from the SharePlay prompt and receives the same painting, and each one's fills appear on both screens. The painting and the fills travel only between the people on the call; nothing goes to us. Widgets and the iMessage sticker pack (from 1.3) read pictures the app saves in its own app group; they make no network requests.",
       "",
@@ -163,6 +164,7 @@
       "whatsNew": [
         "Das Museum: male die großen Kunstwerke.",
         "• Das Museum: Tausende gemeinfreie Gemälde, Drucke, Glasfenster und Buchmalereien aus vier großen Museen, nach Stilrichtung. Tippe auf + und wähle Museum, dann male, was dir gefällt.",
+        "• Der Zen-Modus hat jetzt Launen: Jeden Tag bewegt er sich ein wenig anders, an manchen Tagen ruhiger, an anderen lebhafter. In den Einstellungen siehst du die von heute.",
         "• Bearbeiten bewahrt deine Arbeit: Ungesicherte Änderungen bleiben erhalten, wenn die App schließt, und gehaltenes Widerrufen läuft nicht mehr davon.",
         "• Linien bleiben genau so, wie du sie zeichnest, ohne kleine Zacken an Ecken.",
         "• Widerrufen, Wiederholen und erneutes Öffnen bleiben schnell, auch nach Tausenden Änderungen, und ein leeres Blatt hat keine Grenze.",
@@ -217,6 +219,7 @@
       "whatsNew": [
         "El Museo: pinta las grandes obras de arte.",
         "• El Museo: miles de cuadros, grabados, vidrieras y manuscritos iluminados de dominio público de cuatro grandes museos, por movimiento. Toca + y elige Museo, y pinta el que quieras.",
+        "• El Modo Zen ahora tiene estados de ánimo: cada día se mueve un poco distinto, más tranquilo unos días y más animado otros. En Ajustes ves el de hoy.",
         "• Editar guarda tu trabajo: los cambios sin guardar se conservan si la app se cierra, y mantener Deshacer ya no se descontrola.",
         "• Las líneas quedan tal como las dibujas, sin pequeños picos en las esquinas.",
         "• Deshacer, rehacer y volver a abrir siguen siendo rápidos, incluso tras miles de cambios, y una página en blanco no tiene límite.",
@@ -274,6 +277,7 @@
       "whatsNew": [
         "Le Musée : peignez les grands chefs-d’œuvre.",
         "• Le Musée : des milliers de tableaux, d’estampes, de vitraux et d’enluminures du domaine public, issus de quatre grands musées, classés par mouvement. Touchez + puis Musée, et peignez celui qui vous plaît.",
+        "• Le Mode zen a désormais ses humeurs : chaque jour, il bouge un peu autrement, plus calme certains jours, plus vif d’autres. Les Réglages vous montrent celle du jour.",
         "• Modifier garde votre travail : les changements non enregistrés survivent à la fermeture de l’app, et maintenir Annuler ne s’emballe plus.",
         "• Les traits restent tels que vous les dessinez, sans petits accrocs aux angles.",
         "• Annuler, rétablir et rouvrir restent rapides, même après des milliers de modifications, et une page blanche n’a plus de limite.",
@@ -331,6 +335,7 @@
       "whatsNew": [
         "Il Museo: dipingi i grandi capolavori.",
         "• Il Museo: migliaia di dipinti, stampe, vetrate e manoscritti miniati di pubblico dominio da quattro grandi musei, per movimento. Tocca + e scegli Museo, poi dipingi quello che preferisci.",
+        "• La Modalità Zen ora ha i suoi umori: ogni giorno si muove in modo un po’ diverso, più calma certi giorni e più vivace altri. Nelle Impostazioni vedi quello di oggi.",
         "• Modifica conserva il tuo lavoro: le modifiche non salvate restano se l’app si chiude, e tenere premuto Annulla non va più fuori controllo.",
         "• Le linee restano come le disegni, senza piccoli scatti negli angoli.",
         "• Annulla, ripeti e riapri restano rapidi anche dopo migliaia di modifiche, e una pagina bianca non ha limiti.",
@@ -385,6 +390,7 @@
       "whatsNew": [
         "美術館：名画を塗ろう。",
         "• 美術館：四つの名だたる美術館から、パブリックドメインの絵画、版画、ステンドグラス、彩飾写本を何千点も、様式ごとに。＋から「美術館」を選んで、好きな作品を塗れます。",
+        "• 禅モードに気分ができました。日ごとに少しずつ動きが変わり、穏やかな日もあれば、にぎやかな日もあります。今日の気分は設定で見られます。",
         "• 編集が作業を守ります：アプリが閉じても未保存の変更は残り、取り消すを長押ししても止まらなくなることはありません。",
         "• 線は描いたとおりに残り、角に小さな引っかかりができません。",
         "• 何千回編集しても、取り消し・やり直し・再表示はすばやいまま。白紙には編集の上限がありません。",
@@ -439,6 +445,7 @@
       "whatsNew": [
         "미술관: 위대한 명작을 칠해 보세요.",
         "• 미술관: 네 곳의 큰 미술관이 공개한 퍼블릭 도메인 회화, 판화, 스테인드글라스, 채색 필사본 수천 점을 사조별로. +를 누르고 미술관을 고른 뒤 마음에 드는 작품을 칠해 보세요.",
+        "• 젠 모드에 기분이 생겼어요. 날마다 조금씩 다르게 움직여서, 어떤 날은 더 차분하고 어떤 날은 더 활기차요. 오늘의 기분은 설정에서 볼 수 있어요.",
         "• 편집이 작업을 지켜요: 앱이 닫혀도 저장하지 않은 변경이 남고, 실행 취소를 길게 눌러도 더 이상 멈추지 않고 계속되지 않아요.",
         "• 선이 그린 그대로 남고, 모서리에 작은 걸림이 생기지 않아요.",
         "• 수천 번 편집해도 실행 취소, 다시 실행, 다시 열기가 빠르고, 빈 페이지에는 편집 제한이 없어요.",
@@ -493,6 +500,7 @@
       "whatsNew": [
         "Het Museum: schilder de grote meesterwerken.",
         "• Het Museum: duizenden schilderijen, prenten, glas-in-loodramen en verluchte handschriften uit het publieke domein, van vier grote musea, per stroming. Tik op + en kies Museum, en schilder wat je mooi vindt.",
+        "• Zen-modus heeft nu stemmingen: elke dag beweegt hij een beetje anders, op sommige dagen rustiger, op andere levendiger. In Instellingen zie je die van vandaag.",
         "• Bewerken bewaart je werk: niet-bewaarde wijzigingen blijven als de app sluit, en Herstel ingedrukt houden schiet niet meer door.",
         "• Lijnen blijven precies zoals je ze tekent, zonder kleine haakjes in hoeken.",
         "• Herstellen, opnieuw en heropenen blijven snel, ook na duizenden wijzigingen, en een leeg blad heeft geen limiet.",
@@ -547,6 +555,7 @@
       "whatsNew": [
         "O Museu: pinte as grandes obras de arte.",
         "• O Museu: milhares de pinturas, gravuras, vitrais e manuscritos iluminados em domínio público de quatro grandes museus, por movimento. Toque em + e escolha Museu, e pinte o que quiser.",
+        "• O Modo Zen agora tem humores: a cada dia ele se move um pouco diferente, mais calmo em alguns dias e mais animado em outros. Os Ajustes mostram o de hoje.",
         "• Editar guarda seu trabalho: alterações não salvas continuam se o app fechar, e segurar Desfazer não dispara mais.",
         "• As linhas ficam como você desenha, sem pequenos tropeços nos cantos.",
         "• Desfazer, refazer e reabrir continuam rápidos mesmo depois de milhares de edições, e uma página em branco não tem limite.",
@@ -601,6 +610,7 @@
       "whatsNew": [
         "美术馆：来画伟大的名作。",
         "• 美术馆：来自四家大型博物馆的数千件公有领域画作、版画、彩色玻璃窗和泥金手抄本，按流派浏览。点按 + 选择“美术馆”，挑一幅来画。",
+        "• 禅模式现在有了心情：每天的动态都略有不同，有的日子更安静，有的日子更活泼。在“设置”里可以看到今天的心情。",
         "• 编辑会保住你的作品：应用关闭时未保存的改动也会留下，按住撤销也不会一路撤个不停。",
         "• 线条保持你画的样子，转角不再有小毛刺。",
         "• 即使编辑上千次，撤销、重做和重新打开依然很快；空白页不再有编辑上限。",
@@ -655,6 +665,7 @@
       "whatsNew": [
         "美術館：來畫偉大的名作。",
         "• 美術館：來自四家大型博物館的數千件公有領域畫作、版畫、彩繪玻璃窗和泥金手抄本，依流派瀏覽。點一下 + 選擇「美術館」，挑一幅來畫。",
+        "• 禪模式現在有了心情：每天的動態都略有不同，有些日子更安靜，有些日子更活潑。在「設定」裡可以看到今天的心情。",
         "• 編輯會保住你的作品：App 關閉時未儲存的變更也會留下，按住還原也不會一路還原個不停。",
         "• 線條保持你畫的樣子，轉角不再有小毛刺。",
         "• 即使編輯上千次，還原、重做和重新打開依然很快；空白頁不再有編輯上限。",
