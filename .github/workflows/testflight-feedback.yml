@@ -5,6 +5,10 @@ name: TestFlight feedback
 # (ci/testflight_feedback.py, its docstring the manual). Every hour, and on request: Actions ›
 # TestFlight feedback › Run workflow, or a push to a `claude/testflight-feedback*` branch (which ci.yml ignores). Nothing
 # testers wrote reaches this public repository's logs: only counts.
+#
+# The other apps of the account come the same way, into the feedback repository's `apps/<app>/`, each
+# issue labelled `<app>` (this app's carry no such label): one fetcher, so the key and the token are
+# nowhere new. How each app's sessions read theirs: that repository's README.
 
 on:
   workflow_dispatch:
@@ -48,13 +52,13 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           DAYS: ${{ inputs.days || '14' }}
-        run: '"$RUNNER_TEMP/venv/bin/python" ci/testflight_feedback.py feedback/reports --days "$DAYS" --new-list "$RUNNER_TEMP/new.txt"'
+        run: '"$RUNNER_TEMP/venv/bin/python" ci/testflight_feedback.py feedback/reports --others feedback/apps --days "$DAYS" --new-list "$RUNNER_TEMP/new.txt"'
       - name: Commit
         # What was saved goes in even when another submission failed (the Fetch step is red then).
         if: always() && steps.python.outcome == 'success'
         working-directory: feedback
         run: |
-          git add reports
+          git add -A
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git -c user.name="TestFlight feedback" -c user.email="actions@users.noreply.github.com" \
             commit --quiet -m "TestFlight feedback $(TZ=America/New_York date '+%Y-%m-%d %H:%M ET')"
@@ -72,6 +76,7 @@ jobs:
           GH_TOKEN: ${{ secrets.FEEDBACK_GITHUB_TOKEN }}
         run: |
           [ -s "$RUNNER_TEMP/new.txt" ] || exit 0
+          failed=0
           while read -r folder; do
             [ -f "$folder/submission.json" ] || continue
             rel=${folder#feedback/}
@@ -83,5 +88,17 @@ jobs:
             done
             printf '\n[All the files of this report](https://github.com/pbordjadze/paint-feedback/tree/main/%s)\n' "$rel" >> "$body"
             title=$(head -1 "$folder/feedback.md" | sed 's/^# //')
-            gh issue create --repo pbordjadze/paint-feedback --title "$title" --body-file "$body" > /dev/null
+            label=()
+            case "$rel" in
+              apps/*) app=$(cut -d/ -f2 <<< "$rel")
+                      gh label create "$app" --repo pbordjadze/paint-feedback --force > /dev/null 2>&1 || true
+                      label=(--label "$app") ;;
+            esac
+            # Three tries, and one that fails doesn't keep the next from its issue: the run is red.
+            for attempt in 1 2 3 stop; do
+              [ "$attempt" = stop ] && { echo "an issue could not be opened"; failed=1; break; }
+              gh issue create --repo pbordjadze/paint-feedback --title "$title" --body-file "$body" "${label[@]}" > /dev/null 2>&1 && break
+              sleep $((attempt * 5))
+            done
           done < "$RUNNER_TEMP/new.txt"
+          exit $failed

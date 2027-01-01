@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copies TestFlight's beta feedback (screenshots with a comment, and crashes) into a folder.
 
-    ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_P8=… python3 ci/testflight_feedback.py <out> [--days 14]
+    ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_P8=… python3 ci/testflight_feedback.py <out> [--others <dir>] [--days 14]
 
 What testers send from the TestFlight app (a screenshot's Share Beta Feedback, or a crash's) lands
 in App Store Connect, not in the feedback relay. This writes each submission of the last `--days`
@@ -13,17 +13,22 @@ download) is tried again next run, and the run exits 1 so it is seen. Run by `.g
 feedback repository's `reports/` every hour: the comments and pictures are testers' own, so nothing of them is printed
 here (the repository's logs are public), only counts. Needs `cryptography`; the client is
 ci/testflight_testers.py's.
+
+With `--others`, every other app the key sees is fetched too, found by asking App Store Connect, so
+a new app needs no change here: each to `<dir>/<app>/<YYYY-MM-DD>/testflight-<id>/`, `<app>` the
+last part of its bundle id. They are counted together, never named, since the logs are public.
 """
 
 import argparse
 import datetime
 import json
 import os
+import re
 import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from testflight_testers import APIError, Client, find_app, private_key, summarize  # noqa: E402
+from testflight_testers import APIError, BUNDLE_ID, Client, find_app, private_key, summarize  # noqa: E402
 
 KINDS = {
     "betaFeedbackScreenshotSubmissions": "screenshot",
@@ -50,8 +55,7 @@ def submissions(client, app_id, kind, since):
             if when and when < since:
                 return
             yield item
-        nxt = page.get("links", {}).get("next")
-        path, query = (nxt.removeprefix("https://api.appstoreconnect.apple.com/v1"), None) if nxt else (None, None)
+        path, query = following(page)
 
 
 def build_version(client, path, item):
@@ -72,10 +76,31 @@ def eastern(when):
     return local.strftime("%B %-d, %-I:%M %p ET")
 
 
-def markdown(kind, item, version):
+def other_apps(client):
+    """(app, folder name) for every app but this one."""
+    found, path, query = [], "/apps", {"limit": "200", "fields[apps]": "bundleId,name"}
+    while path:
+        page = client.call("GET", path, query=query)
+        for app in page.get("data", []):
+            bundle = app["attributes"].get("bundleId") or ""
+            if bundle != BUNDLE_ID:
+                # The name is a folder and a GitHub label: letters, digits and hyphens only.
+                slug = re.sub(r"[^a-z0-9-]", "", bundle.rsplit(".", 1)[-1].lower())
+                found.append((app, slug or "app-" + app["id"]))
+        path, query = following(page)
+    return found
+
+
+def following(page):
+    nxt = page.get("links", {}).get("next")
+    return (nxt.removeprefix("https://api.appstoreconnect.apple.com/v1"), None) if nxt else (None, None)
+
+
+def markdown(kind, item, version, app_name=""):
     a = item["attributes"]
     # The first line, without its "# ", is the report's issue title too (the workflow's Issues step).
-    lines = [f"# TestFlight {kind} feedback, {eastern(created(item))} ({version or '?'})", ""]
+    prefix = f"{app_name}: " if app_name else ""
+    lines = [f"# {prefix}TestFlight {kind} feedback, {eastern(created(item))} ({version or '?'})", ""]
     lines.append(f"{a.get('createdDate', '?')}, build {version or '?'} "
                  f"on {a.get('deviceModel', '?')} ({a.get('deviceFamily', '')}), {a.get('osVersion', '?')}")
     lines += ["", "## Comment", "", a.get("comment") or "(none)", ""]
@@ -85,7 +110,7 @@ def markdown(kind, item, version):
     return "\n".join(lines)
 
 
-def save(client, out, path, kind, item):
+def save(client, out, path, kind, item, app_name=""):
     """Writes one submission; returns its folder, or None when it was already there. Anything
     that fails leaves `submission.json` (the done mark) unwritten, so the next run tries again."""
     a = item["attributes"]
@@ -108,50 +133,73 @@ def save(client, out, path, kind, item):
         with open(os.path.join(folder, "crash.txt"), "w") as f:
             f.write(text)
     with open(os.path.join(folder, "feedback.md"), "w") as f:
-        f.write(markdown(kind, item, build_version(client, path, item)))
+        f.write(markdown(kind, item, build_version(client, path, item), app_name))
     with open(os.path.join(folder, "submission.json"), "w") as f:
         json.dump(item, f, indent=2)
     return folder
 
 
+def fetch(client, app_id, out, since, app_name=""):
+    """One app's submissions; returns {kind: [found, new, to try again]}, the new folders and the
+    errors, which name a path of ids or a network failure, never what a tester wrote."""
+    counts, saved, errors = {}, [], []
+    for path, kind in KINDS.items():
+        tally = counts[kind] = [0, 0, 0]
+        try:
+            for item in submissions(client, app_id, path, since):
+                tally[0] += 1
+                try:
+                    folder = save(client, out, path, kind, item, app_name)
+                except (APIError, OSError) as error:
+                    tally[2] += 1
+                    errors.append(f"{kind} {item['id']}: {error}")
+                    continue
+                if folder:
+                    tally[1] += 1
+                    saved.append(folder)
+        except (APIError, OSError) as error:
+            errors.append(f"{kind}: {error}")
+    return counts, saved, errors
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("out")
+    parser.add_argument("--others", help="a folder for every other app's feedback, one folder an app")
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--new-list", help="a file to write the folders this run added to, one a line")
     args = parser.parse_args()
     client = Client(private_key())
-    app_id = find_app(client)["id"]
     since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=args.days)
-    lines, saved, failed = [], [], False
-    for path, kind in KINDS.items():
-        found = new = missed = 0
+
+    def tell(counts, label=""):
+        return [f"{label}{kind}: {found} in the last {args.days} days, {new} new, {missed} to try again"
+                for kind, (found, new, missed) in counts.items()]
+
+    counts, saved, errors = fetch(client, find_app(client)["id"], args.out, since)
+    lines = tell(counts)
+    if args.others:
+        total, apps = {kind: [0, 0, 0] for kind in KINDS.values()}, []
         try:
-            for item in submissions(client, app_id, path, since):
-                found += 1
-                try:
-                    folder = save(client, args.out, path, kind, item)
-                except (APIError, OSError) as error:
-                    # The error names a path of ids or a network failure, never what a tester wrote.
-                    missed += 1
-                    lines.append(f"{kind} {item['id']}: {error}")
-                    continue
-                if folder:
-                    new += 1
-                    saved.append(folder)
+            apps = other_apps(client)
         except (APIError, OSError) as error:
-            lines.append(f"{kind}: {error}")
-            failed = True
-            continue
-        failed = failed or missed > 0
-        lines.append(f"{kind}: {found} in the last {args.days} days, {new} new, {missed} to try again")
+            errors.append(f"other apps: {error}")
+        for app, slug in apps:
+            counts, new, failed = fetch(client, app["id"], os.path.join(args.others, slug), since,
+                                        app["attributes"].get("name") or slug)
+            saved += new
+            errors += failed
+            for kind, tally in counts.items():
+                total[kind] = [a + b for a, b in zip(total[kind], tally)]
+        lines += tell(total, f"{len(apps)} other apps, ")
+    lines += errors
     if args.new_list:
         with open(args.new_list, "w") as f:
             f.write("".join(folder + "\n" for folder in saved))
     print("\n".join(lines))
     summarize(lines)
     # Red, so a lasting failure (an expired key) is seen; what was saved is still committed.
-    sys.exit(1 if failed else 0)
+    sys.exit(1 if errors else 0)
 
 
 if __name__ == "__main__":
