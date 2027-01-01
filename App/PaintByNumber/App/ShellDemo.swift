@@ -112,7 +112,7 @@ import PaintCore
 ///   "Open in Paint by Moonlight" does with a `.moonlight` file: The Great Wave refined as in
 ///   `create-refine`, sent with its photo as Send Template… makes it (`sentPaintingFile`), added
 ///   to the empty library and opened, blank.
-/// - `museum`, `museum-dark`: the Paint page's Museum (SideStore and Debug builds), Most Colorful
+/// - `museum`, `museum-dark`: the Paint page's Museum (in the release from 1.7), Most Colorful
 ///   first; `museum-art-nouveau` its Art Nouveau; `museum-work`, `museum-work-dark` the first
 ///   Ukiyo-e work's page. Ready once the pictures in view have come (`MuseumView`): they come from
 ///   the museums' servers.

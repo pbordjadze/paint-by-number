@@ -600,6 +600,7 @@ struct BigSheetView: View {
             if placed == nil { orderButton }
         }
         .task(id: product) { await draw() }
+        .onAppear { UsageCounts.forLaunch.count(.printPageOpened) }
         // Another size is another order: an earlier try's key never answers for it.
         .onChange(of: product) { orderKey = BigSheetService.newKey() }
         .task(id: QuoteKey(product: product, country: country, attempt: attempt)) { await fetchQuote() }
@@ -930,6 +931,7 @@ struct BigSheetView: View {
                     let key = orderKey
                     try await sendSheet(key: key).value
                     placed = try await service.order(product, recipient, paid, key)
+                    UsageCounts.forLaunch.count(.printBought)
                     return PKPaymentAuthorizationResult(status: .success, errors: nil)
                 } catch {
                     Log.library.error("A paid big sheet's order failed: \(String(describing: error), privacy: .public)")

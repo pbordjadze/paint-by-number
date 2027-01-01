@@ -176,7 +176,7 @@ jobs:
         shell: bash
         run: |
           apt-get install -y -qq --no-install-recommends nodejs > /dev/null
-          node --test feedback-relay/worker.test.js feedback-relay/votes.test.js feedback-relay/print.test.js
+          node --test feedback-relay/worker.test.js feedback-relay/votes.test.js feedback-relay/print.test.js feedback-relay/counts.test.js
       - name: Quality regression
         # Also after failed tests: the metrics help explain them.
         if: ${{ !cancelled() && env.COMPILE != '1' }}
@@ -243,8 +243,10 @@ jobs:
       cancel-in-progress: false
     # iPhone's screenshots and tests, in one job, took up to 158 minutes (November 13) and were cut
     # off at 75, 100 and 130 on slow runners; split in two (`iphone`, `iphone-ui`) each takes
-    # about half. The limit stays for a slow runner on a cache miss.
-    timeout-minutes: 160
+    # about half. The limit stays for a slow runner on a cache miss. 190 from January 1, 2027:
+    # the iPad's job on fresh iOS 27.2 devices, demo caches missed, passed every check and was cut
+    # off in its benchmark at 160 (86e961f's run: screenshots 86 minutes, twice their usual).
+    timeout-minutes: 190
     strategy:
       fail-fast: false
       matrix:
@@ -348,11 +350,16 @@ jobs:
         id: sim
         if: env.COMPILE != '1'
         run: |
-          # The first boot on a fresh runner takes minutes; it overlaps the build.
-          read -r _ UDID MODEL RUNTIME < <(ci/simulators.sh "$DEVICE")
+          # Booted after the build (Wait for simulator's `bootstatus -b`), not beside it: from
+          # December 28, 2026, every build-for-testing that overlapped a boot on GitHub's
+          # xcode-27 runners ran past the job's limit, while the compile check, which boots
+          # nothing, builds the same in about 6 minutes.
+          # A brand-new device on the newest runtime (SIM_FRESH, ci/simulators.sh): on the image's
+          # iOS 27.0 devices `simctl ui` took 14 minutes and more from December 28, 2026
+          # (29bdbf0's run), and screenshots.sh and the tests' dark pages call it too.
+          read -r _ UDID MODEL RUNTIME < <(SIM_FRESH=1 ci/simulators.sh "$DEVICE")
           echo "$MODEL $RUNTIME $UDID"
           mkdir -p out
-          nohup xcrun simctl boot "$UDID" > out/boot.log 2>&1 &
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "runtime=$RUNTIME" >> "$GITHUB_OUTPUT"
       - name: Build for testing
@@ -367,14 +374,50 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd -quiet \
             ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/app-build.log | tail -120
       - name: Wait for simulator
+        id: boot-first
+        if: env.COMPILE != '1'
+        # From December 28, 2026 the image's iOS 27.0 iPad often never finishes booting, and a
+        # hung boot can't be stopped from the script (it outlived kill -9 in 0b39e88's and
+        # 48d7147's runs): the runner's own limit stops it, and the next step tries again.
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          echo "first try: ${{ steps.sim.outputs.udid }} (iOS ${{ steps.sim.outputs.runtime }})"
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > out/boot.log 2>&1
+      - name: Simulator booted
         id: boot
         if: env.COMPILE != '1'
+        timeout-minutes: 15
         run: |
-          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > /dev/null
-          # A UI test's `XCUIDevice.shared.appearance` changes nothing on a simulator whose
-          # appearance was never set (DarkPaperTests, with no screenshots before it).
-          xcrun simctl ui "${{ steps.sim.outputs.udid }}" appearance dark || true
-          xcrun simctl ui "${{ steps.sim.outputs.udid }}" appearance light || true
+          # After a hung first boot: CoreSimulator restarted and a brand-new device on the
+          # newest runtime that runs it (SIM_FRESH, ci/simulators.sh; b3d2f26's run booted one
+          # so). Later steps use this step's udid.
+          mkdir -p out
+          UDID="${{ steps.sim.outputs.udid }}"
+          RUNTIME="${{ steps.sim.outputs.runtime }}"
+          if [[ "${{ steps.boot-first.outcome }}" != success ]]; then
+            echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; restarting CoreSimulator and trying another new device"
+            tail -20 out/boot.log || true
+            killall -9 com.apple.CoreSimulator.CoreSimulatorService 2> /dev/null || true
+            sleep 5
+            read -r _ UDID MODEL RUNTIME < <(SIM_FRESH=1 ci/simulators.sh "$DEVICE")
+            echo "second try: $MODEL $RUNTIME $UDID"
+            xcrun simctl bootstatus "$UDID" -b >> out/boot.log 2>&1
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "runtime=$RUNTIME" >> "$GITHUB_OUTPUT"
+      - name: Set appearance
+        if: env.COMPILE != '1'
+        # A UI test's `XCUIDevice.shared.appearance` changes nothing on a simulator whose
+        # appearance was never set (DarkPaperTests, with no screenshots before it). In
+        # 29bdbf0's run `simctl ui` took 14 minutes on iOS 27.0 after a boot that took 1, and
+        # past 15 in the other job; on a fresh iOS 27.2 device both calls took 6 (1986555's run).
+        timeout-minutes: 10
+        continue-on-error: true
+        run: |
+          xcrun simctl ui "${{ steps.boot.outputs.udid }}" appearance dark
+          xcrun simctl ui "${{ steps.boot.outputs.udid }}" appearance light
       - name: Demo caches key
         id: demo-key
         if: env.COMPILE != '1'
@@ -385,7 +428,7 @@ jobs:
         run: |
           # `test` borrows ipad-ui's caches (release-tests' in that build) and `duo` ipad's (and
           # neither saves them: they run only some of the scenarios): the Plan step's CACHE.
-          echo "key=demo-caches-$CACHE-${{ steps.sim.outputs.runtime }}-$INPUTS" >> "$GITHUB_OUTPUT"
+          echo "key=demo-caches-$CACHE-${{ steps.boot.outputs.runtime || steps.sim.outputs.runtime }}-$INPUTS" >> "$GITHUB_OUTPUT"
       - name: Restore demo caches
         id: demo-cache
         if: env.COMPILE != '1'
@@ -397,7 +440,7 @@ jobs:
         if: steps.demo-cache.outputs.cache-hit == 'true'
         # Caches only save time: a run without them makes what it needs.
         continue-on-error: true
-        run: ci/demo_caches.sh in "${{ steps.sim.outputs.udid }}" "$APP" build/demo-caches
+        run: ci/demo_caches.sh in "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" "$APP" build/demo-caches
       - name: Screenshots
         id: shots
         if: env.SHOTS == '1'
@@ -406,7 +449,7 @@ jobs:
         run: |
           # One argument per scenario.
           # shellcheck disable=SC2086
-          ci/screenshots.sh "$APP" out/shots "$DEVICE" "${{ steps.sim.outputs.udid }}" ${SCENARIOS:-$(cat ci/scenarios.txt)}
+          ci/screenshots.sh "$APP" out/shots "$DEVICE" "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" ${SCENARIOS:-$(cat ci/scenarios.txt)}
       - name: Duo poses
         id: duo
         if: env.DUO == '1'
@@ -415,7 +458,7 @@ jobs:
         run: |
           # One argument per scenario.
           # shellcheck disable=SC2086
-          ci/duo.sh "$APP" out/shots "${{ steps.sim.outputs.udid }}" ${SCENARIOS:-$(cat ci/duo-scenarios.txt)}
+          ci/duo.sh "$APP" out/shots "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" ${SCENARIOS:-$(cat ci/duo-scenarios.txt)}
       - name: Warm up demo caches
         id: warmup
         # Without screenshots before them, the UI tests would make the fixed pictures' templates
@@ -423,7 +466,7 @@ jobs:
         # Unit tests alone (`[test unit]`, a suite) need none of it.
         if: env.SHOTS == '0' && env.COMPILE != '1' && env.DUO != '1' && steps.demo-cache.outputs.cache-hit != 'true' && (env.ONLY == '' || contains(env.ONLY, 'PaintByNumberUITests'))
         run: |
-          ci/screenshots.sh "$APP" build/warm-up "$DEVICE" "${{ steps.sim.outputs.udid }}" \
+          ci/screenshots.sh "$APP" build/warm-up "$DEVICE" "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" \
             gallery@300 gallery-favorites@300 create-preview@180 create-from-file@180
           cp build/warm-up/*-steps.log out/warm-up-steps.log
       - name: Test
@@ -437,7 +480,7 @@ jobs:
           for test in $ONLY; do SELECT+=("-only-testing:$test"); done
           for test in $SKIP; do SELECT+=("-skip-testing:$test"); done
           xcodebuild test-without-building -project "$PROJECT" -scheme "$SCHEME" -configuration "$CONFIG" \
-            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd "${SELECT[@]}" \
+            -destination "id=${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" -derivedDataPath build/dd "${SELECT[@]}" \
             -retry-tests-on-failure -test-iterations 2 -resultBundlePath build/Tests.xcresult -quiet \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/app-test.log | tail -120
           if [[ "${{ matrix.job }}" == test ]]; then
@@ -526,7 +569,7 @@ jobs:
           ${{ !cancelled() && matrix.job != 'test' && matrix.job != 'duo' && !(matrix.job == 'release-tests' && github.ref_name == 'main') && steps.demo-cache.outputs.cache-hit != 'true' && steps.test.outcome == 'success'
           && steps.shots.outcome != 'failure' && steps.warmup.outcome != 'failure' }}
         run: |
-          ci/demo_caches.sh out "${{ steps.sim.outputs.udid }}" "$APP" build/demo-caches
+          ci/demo_caches.sh out "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}" "$APP" build/demo-caches
           [[ -n "$(ls -A build/demo-caches)" ]]
       - uses: actions/cache/save@v5
         if: ${{ !cancelled() && steps.demo-out.outcome == 'success' }}
@@ -546,7 +589,7 @@ jobs:
         run: |
           mkdir -p out
           echo "$OUTCOMES" > out/outcomes.txt
-          ci/collect.sh "${{ steps.sim.outputs.udid }}"
+          ci/collect.sh "${{ steps.boot.outputs.udid || steps.sim.outputs.udid }}"
           if [[ "${{ runner.environment }}" == self-hosted ]]; then xcrun simctl shutdown all 2> /dev/null || true; fi
       - uses: actions/upload-artifact@v5
         if: always()

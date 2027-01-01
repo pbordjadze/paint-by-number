@@ -404,14 +404,16 @@ below name both alike.
   canvas to the next area of the selected color `zenPause` after each fill or stroke, as the
   hint does, and `zenShinePause` after one that finished a color, whose shine shows first
   (the usual pause under Reduce Motion, `PaintingSession.reduceMotion`: nothing shines). A tap during
-  any camera flight lands it and paints; only a tap on a fling just stops it. In SideStore and
-  Debug builds (`#if UNRELEASED`, painting-company row 394) Zen has a daily temperament shown
-  only in how it moves, never in words: each day leans calm (lingering, slow flights, broad
-  areas) or lively (quick, small areas, wandering across the painting) around the release's
-  motion (PaintCore's `ZenTemperament`, from the date: the pause before it flies, the flight's
+  any camera flight lands it and paints; only a tap on a fling just stops it. From 1.7
+  (painting-company row 394) Zen has a daily temperament shown only in how it moves, never in
+  words: each day leans calm (lingering, slow flights, broad
+  areas) or lively (quick, small areas, wandering across the painting) around the balanced
+  middle, Zen's motion before 1.7 (PaintCore's `ZenTemperament`, from the date: the pause before it flies, the flight's
   length, how close it frames the next area and which area it likes, `score`; `PaintingSession.zenHasMoods`,
   `ZenTemperament.today`, Debug's `-zenDate YYYY-MM-DD` pins a day). The hint button's flight
-  keeps the balanced middle.
+  keeps the balanced middle. Settings › Zen Mode shows the day on a little painting of its own
+  (`ZenDemoView`, PaintCore's `ZenDemo`: the view flying, framing and resting as today's Zen
+  does), its footer the one line about it, which names no sign.
 - Drag painting scans the capsule the brush sweeps (`PaintingSession.drag`, radius capped at
   `PaintingSession.maxBrushRadius`); a stroke keeps the color it began with, though finishing
   it moves the selection on.
@@ -1280,7 +1282,7 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   stretches every duration N times for their `Slowed` runs, and `-handoffFallback S` sets the
   seconds a painting has to draw: CI's simulators take several to open one, and stall their main
   thread for seconds meanwhile, so a motion of half a second is a frame or two there.
-- The Museum (SideStore and Debug builds, `#if UNRELEASED`; painting-company row 369;
+- The Museum (in the release from 1.7; painting-company row 369;
   `Features/Museum/`, in `App/Shared` with the frame): Your Own's Museum tile opens `MuseumView` over the Paint page, the
   open-access works of museums (`MuseumCatalog`: one JSON that `tools/museum/catalog.py` writes
   and the `museum` branch serves, kept in the caches folder and fetched again after a day) by
@@ -1291,7 +1293,7 @@ a length already cut while the painting is open is made again as it was, `cuts`)
   hangs in a little frame on the wall, and one with a painting under way says Resume on its
   page, which closes the flow and opens that painting (`MuseumPainted`: by the painting's name,
   and the ids Paint This records; the shell's `resumePainting`). Every mode's + menu opens it
-  too (`ModeShell`, The frame every mode shares). Pictures go through `MuseumImages`, a
+  too in SideStore and Debug builds (`ModeShell`, The frame every mode shares). Pictures go through `MuseumImages`, a
   URL cache of their own on disk. Its scenarios are `museum` (with `-dark`), `museum-art-nouveau`
   and `museum-work` (with `-dark`), which need the network; `-demoMuseumPaint YES` paints the
   opened work once it is fetched.

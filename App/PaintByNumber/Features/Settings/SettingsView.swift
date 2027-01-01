@@ -79,6 +79,16 @@ struct SettingsView: View {
                                     comment: "Header of the Settings section about how painting behaves (the activity, not a picture); it holds Advance to Next Color, Paper and Line Weight"))
                     }
 
+                    // Zen Mode's day, shown as Zen shows it: in how it moves (painting-company row
+                    // 394). Its switch stays in the painting's More menu; this is only a look.
+                    Section {
+                        ZenDemoView()
+                    } header: {
+                        Text("Zen Mode")
+                    } footer: {
+                        Text("Zen Mode follows its zodiac, but would rather not say which.")
+                    }
+
                     Section {
                         Toggle(isOn: $tipsEnabled) {
                             SwiftUI.Label("Tips", systemImage: "lightbulb")

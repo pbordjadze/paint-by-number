@@ -240,10 +240,8 @@ struct PaintView: View {
         .onChange(of: autoAdvance, initial: true) { _, advance in session.autoAdvance = advance }
         .onChange(of: zenMode, initial: true) { was, zen in
             session.flowsToNextArea = zen
-            #if UNRELEASED
             // Zen Mode's personality is only in how it moves: the day's temperament.
             session.zenHasMoods = true
-            #endif
             if zen && !isWarmup { PaintTips.used(.benchZen) }
             if zen && !was { sayWhatZenDoes() }
         }
@@ -260,7 +258,12 @@ struct PaintView: View {
         .onChange(of: peek.isShown) { _, shown in
             if shown { PaintTips.used(.benchShowPhoto) }
         }
+        // A gallery painting's first area and finish count once on the device (`UsageCounts`).
+        .onChange(of: session.isStarted) { was, started in
+            if started, !was, asksForRating, !isWarmup { UsageCounts.forLaunch.count(.firstPaintingStarted) }
+        }
         .onChange(of: session.isComplete) { was, complete in
+            if complete, !was, asksForRating, !isWarmup { UsageCounts.forLaunch.count(.firstPaintingFinished) }
             if complete, !was, asksForRating, !countedFinish {
                 countedFinish = true
                 if RatingPrompt.forLaunch?.paintingFinished() == true { ratingMoment += 1 }

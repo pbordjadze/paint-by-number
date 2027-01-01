@@ -1,9 +1,8 @@
-#if UNRELEASED
 import Foundation
 import SwiftUI
 import UIKit
 
-/// The Museum (SideStore and Debug builds, `#if UNRELEASED`; painting-company row 369): the
+/// The Museum (painting-company row 369; in the release from 1.7): the
 /// catalog's works hung on the page's paper, each whole, at its own shape, over its title,
 /// artist and date, in the order and under the movement the painter picks. A work opens
 /// `MuseumWorkView`, its wall label and Paint This, which hands the full image to the create
@@ -417,4 +416,3 @@ extension Color {
                   blue: Double(value & 0xff) / 255)
     }
 }
-#endif

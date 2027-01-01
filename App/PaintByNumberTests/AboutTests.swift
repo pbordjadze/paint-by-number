@@ -27,9 +27,11 @@ struct PrivacyManifestTests {
 
     /// What Send uploads (`FeedbackUploader`): the painter's notes (customer support), the app,
     /// device and system and the painting's settings (other diagnostic data), the painting with its
-    /// marks and the photo if switched on (photos or videos). Nothing is linked to a person, none
-    /// is used for tracking, and each is for the app's function; PRIVACY.md says the same.
-    @Test func manifestDeclaresExactlyTheDataFeedbackSends() throws {
+    /// marks and the photo if switched on (photos or videos). And the anonymous usage counts
+    /// (`UsageCounts`): a step's name (product interaction), for analytics. Nothing is linked to a
+    /// person, none is used for tracking, and each but the counts is for the app's function;
+    /// PRIVACY.md says the same.
+    @Test func manifestDeclaresExactlyTheDataFeedbackAndCountsSend() throws {
         let manifest = try Self.manifest()
         let entries = try #require(manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         let types = entries.compactMap { $0["NSPrivacyCollectedDataType"] as? String }
@@ -37,11 +39,15 @@ struct PrivacyManifestTests {
             "NSPrivacyCollectedDataTypeCustomerSupport",
             "NSPrivacyCollectedDataTypeOtherDiagnosticData",
             "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypeProductInteraction",
         ])
         for entry in entries {
+            let type = entry["NSPrivacyCollectedDataType"] as? String ?? ""
             #expect(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool == false)
             #expect(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool == false)
-            #expect(entry["NSPrivacyCollectedDataTypePurposes"] as? [String] == ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
+            let purpose = type == "NSPrivacyCollectedDataTypeProductInteraction"
+                ? "NSPrivacyCollectedDataTypePurposeAnalytics" : "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            #expect(entry["NSPrivacyCollectedDataTypePurposes"] as? [String] == [purpose])
         }
     }
 

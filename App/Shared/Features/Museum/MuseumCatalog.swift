@@ -1,9 +1,8 @@
-#if UNRELEASED
 import CoreGraphics
 import Foundation
 import os
 
-/// The Museum's catalog (SideStore and Debug builds, `#if UNRELEASED`; painting-company row 369):
+/// The Museum's catalog (painting-company row 369; in the release from 1.7):
 /// open-access paintings, prints and drawings from museums that publish them as public domain
 /// (CC0), each with the movement it belongs to and how colorful it is, browsed in `MuseumView`.
 ///
@@ -299,4 +298,3 @@ final class MuseumLibrary {
         }
     }
 }
-#endif

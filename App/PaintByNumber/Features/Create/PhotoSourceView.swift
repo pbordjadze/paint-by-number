@@ -7,7 +7,7 @@ import UIKit
 /// First step of the create flow, the Paint page (painting-company row 239, "Paint Now, through
 /// the Shelf's door"): one shelf of pictures. Tonight's Picture (a library painting, another each
 /// day) large at the top, then Your Own: a photo from the system picker, the camera, a blank page
-/// and, in SideStore and Debug builds, the Museum (`MuseumView`, the open-access catalog); then
+/// and the Museum (`MuseumView`, the open-access catalog, from 1.7); then
 /// The Library, its paintings and photographs. A picture picked opens as a painting with no preview step
 /// (`CreateModel.paintsNow`); a blank page opens the drawing tools (`CreateModel.loadScratch()`).
 ///
@@ -24,14 +24,12 @@ struct PhotoSourceView: View {
     @State private var isShowingCamera = false
     /// Blank Page was tapped before Unlimited Paintings, which the drawing tools come with, was bought.
     @State private var offersRefineUnlock = false
-    #if UNRELEASED
     @State private var isShowingMuseum = false
     /// The work the Museum handed over, loaded once its cover has gone.
     @State private var museumPick: (data: Data, title: String)?
     /// A painting under way the Museum's Resume chose, opened once its cover has gone.
     @State private var museumResume: UUID?
     @Environment(\.resumePainting) private var resumePainting
-    #endif
     @Environment(UnlimitedPaintings.self) private var paintings
     @State private var width: CGFloat = 0
     @State private var height: CGFloat = 0
@@ -122,7 +120,6 @@ struct PhotoSourceView: View {
             }
             .ignoresSafeArea()
         }
-        #if UNRELEASED
         .fullScreenCover(isPresented: $isShowingMuseum, onDismiss: paintMuseumPick) {
             MuseumView { data, title in
                 museumPick = (data, title)
@@ -141,7 +138,6 @@ struct PhotoSourceView: View {
                 isShowingMuseum = true
             }
         }
-        #endif
         #endif
     }
 
@@ -194,13 +190,11 @@ struct PhotoSourceView: View {
                 .accessibilityHint(Text("Draw your own picture on a blank page"))
                 .accessibilityValue(paintings.locksRefine ? Text("Comes with Unlimited Paintings") : Text(verbatim: ""))
                 .accessibilityIdentifier("from-scratch")
-                #if UNRELEASED
                 Button { isShowingMuseum = true } label: {
                     OwnTile(title: Text("Museum"), systemImage: "building.columns")
                 }
                 .accessibilityHint(Text("Browse thousands of artworks to paint"))
                 .accessibilityIdentifier("museum")
-                #endif
             }
             .buttonStyle(PressableCardStyle())
         }
@@ -319,7 +313,6 @@ struct PhotoSourceView: View {
         onPicked()
     }
 
-    #if UNRELEASED
     #if DEBUG
     /// The `museum` scenarios open the Museum once, not again as the page comes back.
     private static var demoOpenedMuseum = false
@@ -339,7 +332,6 @@ struct PhotoSourceView: View {
         model.load(imageData: pick.data, title: pick.title)
         onPicked()
     }
-    #endif
 
     /// The full picker, for a photo.
     private func browseAll() {

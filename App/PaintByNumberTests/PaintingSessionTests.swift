@@ -474,8 +474,8 @@ struct PaintingSessionTests {
         #expect(session.colorOf(next) == 4 && !session.isPainted(next))
     }
 
-    /// Zen Mode's flights move as the release's did, the balanced middle, unless the session
-    /// has moods (SideStore and Debug builds): then by the day's temperament, and the hint
+    /// Zen Mode's flights move by the balanced middle, as before 1.7, unless the session has
+    /// moods (the painting screen turns them on): then by the day's temperament, and the hint
     /// button's flight never.
     @Test(arguments: [false, true])
     func zenModeFliesByTheDaysTemperament(moods: Bool) async throws {

@@ -1,4 +1,3 @@
-#if UNRELEASED
 import Foundation
 import ImageIO
 import UIKit
@@ -46,4 +45,3 @@ final class MuseumImages {
         return data
     }
 }
-#endif
