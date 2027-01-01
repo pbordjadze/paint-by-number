@@ -404,14 +404,16 @@ below name both alike.
   canvas to the next area of the selected color `zenPause` after each fill or stroke, as the
   hint does, and `zenShinePause` after one that finished a color, whose shine shows first
   (the usual pause under Reduce Motion, `PaintingSession.reduceMotion`: nothing shines). A tap during
-  any camera flight lands it and paints; only a tap on a fling just stops it. In SideStore and
-  Debug builds (`#if UNRELEASED`, painting-company row 394) Zen has a daily temperament shown
-  only in how it moves, never in words: each day leans calm (lingering, slow flights, broad
-  areas) or lively (quick, small areas, wandering across the painting) around the release's
-  motion (PaintCore's `ZenTemperament`, from the date: the pause before it flies, the flight's
+  any camera flight lands it and paints; only a tap on a fling just stops it. From 1.7
+  (painting-company row 394) Zen has a daily temperament shown only in how it moves, never in
+  words: each day leans calm (lingering, slow flights, broad
+  areas) or lively (quick, small areas, wandering across the painting) around the balanced
+  middle, Zen's motion before 1.7 (PaintCore's `ZenTemperament`, from the date: the pause before it flies, the flight's
   length, how close it frames the next area and which area it likes, `score`; `PaintingSession.zenHasMoods`,
   `ZenTemperament.today`, Debug's `-zenDate YYYY-MM-DD` pins a day). The hint button's flight
-  keeps the balanced middle.
+  keeps the balanced middle. Settings › Zen Mode shows the day on a little painting of its own
+  (`ZenDemoView`, PaintCore's `ZenDemo`: the view flying, framing and resting as today's Zen
+  does), its footer the one line about it, which names no sign.
 - Drag painting scans the capsule the brush sweeps (`PaintingSession.drag`, radius capped at
   `PaintingSession.maxBrushRadius`); a stroke keeps the color it began with, though finishing
   it moves the selection on.

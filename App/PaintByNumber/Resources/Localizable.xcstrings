@@ -57655,6 +57655,72 @@
         }
       }
     },
+    "Zen Mode follows its zodiac, but would rather not say which." : {
+      "comment" : "Footer of Settings › Zen Mode, under a little animated painting that shows how Zen Mode moves today (each day it moves a little differently: calmer or livelier). A playful line: Zen Mode keeps its star sign to itself. Keep it light; don't name any sign.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zen-Modus richtet sich nach seinem Sternzeichen, verrät aber lieber nicht, welches."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modo Zen sigue a su signo del zodiaco, pero prefiere no decir cuál."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mode zen suit son signe du zodiaque, mais préfère ne pas dire lequel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modalità Zen segue il suo segno zodiacale, ma preferisce non dire quale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禅モードは自分の星座に従って動きますが、どの星座かは内緒です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "젠 모드는 자기 별자리를 따르지만, 어떤 별자리인지는 말하고 싶지 않대요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Zen-modus volgt zijn sterrenbeeld, maar zegt liever niet welk."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Modo Zen segue seu signo, mas prefere não dizer qual."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禅模式跟着自己的星座走，但不想说是哪个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禪模式跟著自己的星座走，但不想說是哪個。"
+          }
+        }
+      }
+    },
     "Zoom In" : {
       "comment" : "Paint menu item (iPad menu bar): zoom in on the canvas",
       "extractionState" : "manual",

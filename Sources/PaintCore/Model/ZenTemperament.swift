@@ -15,7 +15,7 @@ import Foundation
 ///   than to the area beside the last;
 /// - and, apart from the mood, how close it frames the next area (`closeness`, 0.35 to 0.55 of
 ///   the view).
-/// A mood of 0 is the release's motion (`balanced`). October 5 is the calmest day of all.
+/// A mood of 0 is the balanced middle (`balanced`), Zen's motion before 1.7. October 5 is the calmest day of all.
 public struct ZenTemperament: Equatable, Sendable {
     /// Seconds a fill shows before Zen Mode flies on (a fill that finished a color waits for its
     /// shine instead, whatever the day).
@@ -38,7 +38,7 @@ public struct ZenTemperament: Equatable, Sendable {
         self.wander = wander
     }
 
-    /// The release's motion: what Zen Mode did before it had a temperament.
+    /// The balanced middle: what Zen Mode did before it had a temperament (before 1.7).
     public static let balanced = ZenTemperament(pause: 0.35, flight: 0.55, closeness: 0.45, taste: 0)
 
     /// Each value's band: (lively end, calm end) for the mood's, (low, high) for closeness.
