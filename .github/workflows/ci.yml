@@ -409,9 +409,9 @@ jobs:
         if: env.COMPILE != '1'
         # A UI test's `XCUIDevice.shared.appearance` changes nothing on a simulator whose
         # appearance was never set (DarkPaperTests, with no screenshots before it). In
-        # 29bdbf0's run `simctl ui` took 14 minutes after a boot that took 1, and past 15 in
-        # the other job: it was what held these steps all along, so it gets a limit of its own.
-        timeout-minutes: 3
+        # 29bdbf0's run `simctl ui` took 14 minutes on iOS 27.0 after a boot that took 1, and
+        # past 15 in the other job; on a fresh iOS 27.2 device both calls took 6 (1986555's run).
+        timeout-minutes: 10
         continue-on-error: true
         run: |
           xcrun simctl ui "${{ steps.boot.outputs.udid }}" appearance dark
