@@ -372,26 +372,39 @@ jobs:
         id: boot
         if: env.COMPILE != '1'
         run: |
-          # From December 28, 2026 the image's iOS 27.0 iPad never finished booting (the image
-          # also carries iOS 27.2 runtimes now). So: the chosen device, at most 8 minutes
-          # (macOS has no `timeout`: perl's alarm), then a brand-new one on the newest runtime
-          # that runs it (SIM_FRESH, ci/simulators.sh). Later steps use this step's udid.
-          boot() { perl -e 'alarm shift; exec @ARGV' 480 xcrun simctl bootstatus "$1" -b >> out/boot.log 2>&1; }
+          # From December 28, 2026 the image's iOS 27.0 iPad often never finished booting (the image
+          # also carries iOS 27.2 runtimes now). So: the chosen device, at most 8 minutes, then
+          # CoreSimulator restarted and a brand-new device on the newest runtime that runs it
+          # (SIM_FRESH, ci/simulators.sh). Every simctl call here has a limit (`bounded`: macOS
+          # has no timeout(1), and perl's alarm didn't stop a hung bootstatus in b194808's run).
+          # Later steps use this step's udid.
+          bounded() {
+            local secs=$1; shift
+            "$@" & local pid=$!
+            ( sleep "$secs"; kill -9 "$pid" ) > /dev/null 2>&1 & local dog=$!
+            local rc=0; wait "$pid" || rc=$?
+            kill "$dog" 2> /dev/null || true
+            return "$rc"
+          }
+          boot() { bounded 480 xcrun simctl bootstatus "$1" -b >> out/boot.log 2>&1; }
           diagnose() {
             tail -40 out/boot.log || true
-            xcrun simctl list runtimes || true
-            xcrun simctl list devices booted || true
-            log show --last 10m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator"' 2>/dev/null | tail -60 || true
+            bounded 60 xcrun simctl list runtimes || true
+            bounded 60 xcrun simctl list devices booted || true
+            bounded 60 log show --last 10m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator"' 2>/dev/null | tail -60 || true
           }
           mkdir -p out
           UDID="${{ steps.sim.outputs.udid }}"
           RUNTIME="${{ steps.sim.outputs.runtime }}"
+          echo "first try: $UDID (iOS $RUNTIME)"
           if ! boot "$UDID"; then
-            echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; trying a new device on the newest runtime"
+            echo "::warning::$UDID (iOS $RUNTIME) didn't boot in 8 minutes; restarting CoreSimulator and trying a new device on the newest runtime"
             diagnose
-            xcrun simctl shutdown "$UDID" 2> /dev/null || true
-            read -r _ UDID MODEL RUNTIME < <(SIM_FRESH=1 ci/simulators.sh "$DEVICE")
-            echo "$MODEL $RUNTIME $UDID"
+            killall -9 com.apple.CoreSimulator.CoreSimulatorService 2> /dev/null || true
+            sleep 5
+            bounded 300 env SIM_FRESH=1 ci/simulators.sh "$DEVICE" > out/fresh-sim.txt
+            read -r _ UDID MODEL RUNTIME < out/fresh-sim.txt
+            echo "second try: $MODEL $RUNTIME $UDID"
             if ! boot "$UDID"; then
               echo "::error::Neither simulator booted in 8 minutes"
               diagnose
