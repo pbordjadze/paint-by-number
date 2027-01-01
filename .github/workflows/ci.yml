@@ -402,10 +402,17 @@ jobs:
           fi
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "runtime=$RUNTIME" >> "$GITHUB_OUTPUT"
-          # A UI test's `XCUIDevice.shared.appearance` changes nothing on a simulator whose
-          # appearance was never set (DarkPaperTests, with no screenshots before it).
-          xcrun simctl ui "$UDID" appearance dark || true
-          xcrun simctl ui "$UDID" appearance light || true
+      - name: Set appearance
+        if: env.COMPILE != '1'
+        # A UI test's `XCUIDevice.shared.appearance` changes nothing on a simulator whose
+        # appearance was never set (DarkPaperTests, with no screenshots before it). In
+        # 29bdbf0's run `simctl ui` took 14 minutes after a boot that took 1, and past 15 in
+        # the other job: it was what held these steps all along, so it gets a limit of its own.
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          xcrun simctl ui "${{ steps.boot.outputs.udid }}" appearance dark
+          xcrun simctl ui "${{ steps.boot.outputs.udid }}" appearance light
       - name: Demo caches key
         id: demo-key
         if: env.COMPILE != '1'
