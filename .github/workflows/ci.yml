@@ -378,20 +378,26 @@ jobs:
           # (SIM_FRESH, ci/simulators.sh). Every simctl call here has a limit (`bounded`: macOS
           # has no timeout(1), and perl's alarm didn't stop a hung bootstatus in b194808's run).
           # Later steps use this step's udid.
+          # `bounded`: the command in a process group of its own, killed whole (xcrun's simctl
+          # children too: one left holding the step's output kept b3d2f26's step open), and
+          # everything it prints to a file, shown after.
           bounded() {
-            local secs=$1; shift
-            "$@" & local pid=$!
-            ( sleep "$secs"; kill -9 "$pid" ) > /dev/null 2>&1 & local dog=$!
+            local secs=$1 out=$2; shift 2
+            perl -e 'setpgrp(0, 0); exec @ARGV' "$@" >> "$out" 2>&1 < /dev/null & local pid=$!
+            ( sleep "$secs"; kill -9 -- "-$pid" ) > /dev/null 2>&1 < /dev/null & local dog=$!
             local rc=0; wait "$pid" || rc=$?
+            kill -9 -- "-$pid" 2> /dev/null || true
             kill "$dog" 2> /dev/null || true
             return "$rc"
           }
-          boot() { bounded 480 xcrun simctl bootstatus "$1" -b >> out/boot.log 2>&1; }
+          boot() { bounded 480 out/boot.log xcrun simctl bootstatus "$1" -b; }
           diagnose() {
+            : > out/diagnose.log
+            bounded 60 out/diagnose.log xcrun simctl list runtimes || true
+            bounded 60 out/diagnose.log xcrun simctl list devices booted || true
+            bounded 60 out/diagnose.log log show --last 10m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator"' || true
             tail -40 out/boot.log || true
-            bounded 60 xcrun simctl list runtimes || true
-            bounded 60 xcrun simctl list devices booted || true
-            bounded 60 log show --last 10m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator"' 2>/dev/null | tail -60 || true
+            tail -100 out/diagnose.log || true
           }
           mkdir -p out
           UDID="${{ steps.sim.outputs.udid }}"
@@ -402,8 +408,10 @@ jobs:
             diagnose
             killall -9 com.apple.CoreSimulator.CoreSimulatorService 2> /dev/null || true
             sleep 5
-            bounded 300 env SIM_FRESH=1 ci/simulators.sh "$DEVICE" > out/fresh-sim.txt
-            read -r _ UDID MODEL RUNTIME < out/fresh-sim.txt
+            : > out/fresh-sim.txt
+            bounded 300 out/fresh-sim.txt env SIM_FRESH=1 ci/simulators.sh "$DEVICE" || true
+            cat out/fresh-sim.txt
+            read -r _ UDID MODEL RUNTIME < <(grep -E '^(iphone|ipad|duo) ' out/fresh-sim.txt)
             echo "second try: $MODEL $RUNTIME $UDID"
             if ! boot "$UDID"; then
               echo "::error::Neither simulator booted in 8 minutes"
