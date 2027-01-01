@@ -88,7 +88,9 @@ def other_apps(client):
                 slug = re.sub(r"[^a-z0-9-]", "", bundle.rsplit(".", 1)[-1].lower())
                 found.append((app, slug or "app-" + app["id"]))
         path, query = following(page)
-    return found
+    # Two bundle ids may end alike: then each keeps its own id in the name.
+    slugs = [slug for _, slug in found]
+    return [(app, slug if slugs.count(slug) == 1 else f"{slug}-{app['id']}") for app, slug in found]
 
 
 def following(page):
@@ -139,10 +141,19 @@ def save(client, out, path, kind, item, app_name=""):
     return folder
 
 
-def fetch(client, app_id, out, since, app_name=""):
-    """One app's submissions; returns {kind: [found, new, to try again]}, the new folders and the
-    errors, which name a path of ids or a network failure, never what a tester wrote."""
-    counts, saved, errors = {}, [], []
+def fetch(client, app_id, out, since, added, app_name=""):
+    """One app's submissions; returns {kind: [found, new, to try again]} and the errors. `added` is
+    told each new folder at once: a run cut short still has its list. Every kind of failure is
+    caught, so one app's bad answer costs no other app its reports."""
+    counts, errors = {}, []
+
+    def say(error):
+        # An Apple id or a folder would name another app in the public log: only what went wrong.
+        if app_name:
+            status = re.search(r": (\d{3}) ", str(error))
+            return type(error).__name__ + (" " + status[1] if status else "")
+        return str(error) if isinstance(error, (APIError, OSError)) else type(error).__name__
+
     for path, kind in KINDS.items():
         tally = counts[kind] = [0, 0, 0]
         try:
@@ -150,16 +161,16 @@ def fetch(client, app_id, out, since, app_name=""):
                 tally[0] += 1
                 try:
                     folder = save(client, out, path, kind, item, app_name)
-                except (APIError, OSError) as error:
+                except Exception as error:
                     tally[2] += 1
-                    errors.append(f"{kind} {item['id']}: {error}")
+                    errors.append(f"{kind} {item['id']}: {say(error)}")
                     continue
                 if folder:
                     tally[1] += 1
-                    saved.append(folder)
-        except (APIError, OSError) as error:
-            errors.append(f"{kind}: {error}")
-    return counts, saved, errors
+                    added(folder)
+        except Exception as error:
+            errors.append(f"{kind}: {say(error)}")
+    return counts, errors
 
 
 def main():
@@ -172,30 +183,34 @@ def main():
     client = Client(private_key())
     since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=args.days)
 
+    if args.new_list:
+        open(args.new_list, "w").close()
+
+    def added(folder):
+        if args.new_list:
+            with open(args.new_list, "a") as f:
+                f.write(folder + "\n")
+
     def tell(counts, label=""):
         return [f"{label}{kind}: {found} in the last {args.days} days, {new} new, {missed} to try again"
                 for kind, (found, new, missed) in counts.items()]
 
-    counts, saved, errors = fetch(client, find_app(client)["id"], args.out, since)
+    counts, errors = fetch(client, find_app(client)["id"], args.out, since, added)
     lines = tell(counts)
     if args.others:
         total, apps = {kind: [0, 0, 0] for kind in KINDS.values()}, []
         try:
             apps = other_apps(client)
-        except (APIError, OSError) as error:
-            errors.append(f"other apps: {error}")
+        except Exception as error:
+            errors.append(f"other apps: {type(error).__name__}")
         for app, slug in apps:
-            counts, new, failed = fetch(client, app["id"], os.path.join(args.others, slug), since,
-                                        app["attributes"].get("name") or slug)
-            saved += new
+            counts, failed = fetch(client, app["id"], os.path.join(args.others, slug), since, added,
+                                   app["attributes"].get("name") or slug)
             errors += failed
             for kind, tally in counts.items():
                 total[kind] = [a + b for a, b in zip(total[kind], tally)]
         lines += tell(total, f"{len(apps)} other apps, ")
     lines += errors
-    if args.new_list:
-        with open(args.new_list, "w") as f:
-            f.write("".join(folder + "\n" for folder in saved))
     print("\n".join(lines))
     summarize(lines)
     # Red, so a lasting failure (an expired key) is seen; what was saved is still committed.
