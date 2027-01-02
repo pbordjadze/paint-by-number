@@ -1,0 +1,153 @@
+Building for debugging...
+[Computing dependencies]
+[Pre-planning 1 / 561]
+[Planning deferred tasks]
+[115 / 266] MakingOf
+[125 / 266]
+[130 / 266]
+[132 / 268] MosaicKit
+[135 / 306]
+[136 / 315]
+[139 / 315]
+[141 / 315]
+[142 / 315]
+[144 / 315]
+[149 / 315]
+[150 / 315]
+[151 / 315]
+[154 / 315]
+[155 / 315]
+[156 / 315]
+[157 / 315]
+[158 / 315]
+[160 / 315]
+[163 / 315]
+[165 / 315]
+[166 / 315]
+[167 / 315]
+[171 / 315] PaintCore
+[175 / 315] PaintCore
+[182 / 315] MosaicKit
+[185 / 315] pbn-product
+[186 / 315] PaintCore
+[188 / 315] PaintCore
+[189 / 315] MosaicKit
+[190 / 315] MosaicKitTests-product
+[191 / 315] MosaicKitTests-product
+[197 / 316]
+[199 / 361]
+[200 / 361]
+[201 / 361]
+[204 / 361]
+[205 / 361]
+[206 / 361]
+[207 / 361]
+[209 / 361]
+[211 / 361]
+[213 / 361]
+[214 / 361]
+[215 / 361]
+[216 / 361]
+[219 / 361]
+[220 / 361]
+[222 / 361]
+[225 / 361]
+[227 / 361]
+[228 / 361]
+[230 / 361]
+[231 / 361]
+[232 / 361]
+[233 / 361]
+[235 / 361]
+[236 / 361]
+[237 / 361]
+[238 / 361]
+[240 / 361] pbn-product
+[241 / 361] pbn-product
+[242 / 361] pbn-product
+[243 / 361]
+[245 / 361] MosaicKitTests-product
+[247 / 362]
+[249 / 366] MosaicEngine
+[250 / 366] MosaicEngine
+[251 / 366] MosaicEngine
+[258 / 366] MosaicEngine
+[264 / 367]
+[265 / 373]
+[268 / 374] MosaicEngine
+[269 / 374]
+[271 / 378] MosaicCore
+[273 / 378] MosaicCore
+[284 / 378] MosaicKitTests-product
+[285 / 378] MosaicKitTests-product
+[288 / 378] PaintCore
+[288 / 378] MosaicCore
+[289 / 378] mosaic-product
+[290 / 378] mosaic-product
+[292 / 378] MosaicKitTests-product
+[297 / 378]
+[298 / 379]
+[300 / 381] mosaic-product
+[303 / 381] PaintCoreTests-product
+[306 / 383] MakingOf
+[307 / 388] PaintCoreTests-product
+[308 / 388] mosaic-product
+[310 / 392] PaintCoreTests-product
+[311 / 392] MakingOf
+[313 / 392] MakingOf
+[325 / 392] PaintCoreTests-product
+[326 / 392] PaintCoreTests-product
+[329 / 392] MosaicCore
+[329 / 392] MakingOf
+[330 / 392] MosaicCore
+[331 / 392] MakingOf
+[333 / 392] PaintCoreTests-product
+[337 / 392] PaintCore-product
+[339 / 392]
+[344 / 392]
+[348 / 393] MosaicEngineTests-product
+[350 / 397] MosaicEngineTests-product
+[351 / 397] MosaicEngineTests-product
+[352 / 397] MosaicEngineTests-product
+[354 / 397] MosaicEngineTests-product
+[359 / 397] MosaicCoreTests-product
+[361 / 398] mosaic-product
+[363 / 402] mosaic-product
+[364 / 402] MosaicCoreTests-product
+[367 / 402] MosaicEngineTests-product
+[373 / 402] MosaicCoreTests-product
+[374 / 402] MosaicEngineTests-product
+[375 / 402]
+[379 / 402]
+[379 / 402] MosaicCoreTests-product
+[381 / 402] MosaicCoreTests-product
+[383 / 402] MosaicCoreTests-product
+[385 / 402] MakingOf
+[387 / 402] MakingOf
+[392 / 403]
+[392 / 403] MakingOfTests-product
+[396 / 407] MakingOfTests-product
+[397 / 407] MakingOfTests-product
+[401 / 407] MakingOfTests-product
+[403 / 407] MakingOfTests-product
+[404 / 407] MakingOfTests-product
+[405 / 407] MakingOfTests-product
+Build complete! (314.40 sec)
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "ColorNickname v2" started.
+◇ Test canonicalAnchorsAreFrozenAndMatchTheOriginalTable() started.
+◇ Test fallbackIsIntegerAndHandlesExhaustionAndExtremeInputs() started.
+◇ Test sharedPlatformPins() started.
+◇ Test binary32QuantizationHasSpecifiedEdges() started.
+◇ Test integerDistanceWeightAndMappingBoundaries() started.
+◇ Test drawStaysNearAndUniqueWithVariedSeeds() started.
+✔ Test fallbackIsIntegerAndHandlesExhaustionAndExtremeInputs() passed after 0.014 seconds.
+✔ Test binary32QuantizationHasSpecifiedEdges() passed after 0.014 seconds.
+✔ Test canonicalAnchorsAreFrozenAndMatchTheOriginalTable() passed after 0.015 seconds.
+✔ Test integerDistanceWeightAndMappingBoundaries() passed after 0.014 seconds.
+✔ Test sharedPlatformPins() passed after 0.028 seconds.
+✔ Test drawStaysNearAndUniqueWithVariedSeeds() passed after 0.077 seconds.
+✔ Suite "ColorNickname v2" passed after 0.077 seconds.
+✔ Test run with 6 tests in 1 suite passed after 0.078 seconds.
