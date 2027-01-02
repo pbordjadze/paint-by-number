@@ -1,0 +1,13 @@
+Retrying tests on failure. Running tests repeatedly up to 2 times.
+
+Writing result bundle at path:
+	/Users/runner/work/paint-by-number/paint-by-number/build/Tests.xcresult
+
+2027-01-02 08:36:54.923 xcodebuild[30844:85057] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:25.808 xcodebuild[30844:85057] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:25.817 xcodebuild[30844:85057] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:26.067 xcodebuild[30844:85057] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:53:07.955 xcodebuild[30844:85057] [MT] IDETestOperationsObserverDebug: 975.986 elapsed -- Testing started completed.
+2027-01-02 08:53:07.955 xcodebuild[30844:85057] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 08:53:07.955 xcodebuild[30844:85057] [MT] IDETestOperationsObserverDebug: 975.986 sec, +975.986 sec -- end
+Testing started

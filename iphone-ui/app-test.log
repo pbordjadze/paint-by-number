@@ -1,0 +1,782 @@
+Retrying tests on failure. Running tests repeatedly up to 2 times.
+
+Writing result bundle at path:
+	/Users/runner/work/paint-by-number/paint-by-number/build/Tests.xcresult
+
+2027-01-02 08:32:57.616 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:33:49.718 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:33:49.718 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:33:50.180 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:19.588 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:19.603 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:19.697 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:20.128 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:34:20.128 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:34:20.331 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:39.238 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:39.254 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:39.323 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:40.028 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:34:40.028 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:34:40.178 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:56.847 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:56.848 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:56.849 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:34:57.653 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:34:57.653 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:34:57.791 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:19.662 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:19.663 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:19.706 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:20.664 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:35:20.664 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:35:20.756 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:37.543 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:37.544 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:37.545 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:38.498 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:35:38.498 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:35:38.612 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:55.680 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:55.683 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:55.686 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:35:56.606 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:35:56.606 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:35:56.754 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:39:11.764 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:39:11.839 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:39:11.893 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:39:12.043 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:39:12.043 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:39:12.180 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:39:53.157 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:39:53.180 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:39:53.198 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:39:54.012 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:39:54.012 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:39:54.237 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:40:25.275 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:40:25.277 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:40:25.290 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:40:30.252 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:40:30.252 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:40:30.406 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:40:51.117 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:40:51.121 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:40:51.124 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:40:52.075 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:40:52.075 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:40:52.168 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:43:08.195 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:43:08.233 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:43:08.265 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:43:08.600 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:43:08.600 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:43:08.688 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:43:48.185 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:43:48.187 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:43:48.189 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:43:57.025 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:43:57.025 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:43:57.267 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:44:13.980 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:44:13.981 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:44:13.982 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:44:14.846 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:44:14.846 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:44:14.910 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:44:51.851 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:44:51.856 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:44:51.868 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:44:52.765 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:44:52.765 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:44:52.919 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:45:18.901 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:45:18.903 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:45:18.909 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:45:23.928 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:45:23.928 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:45:23.984 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:45:49.166 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:45:49.174 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:45:49.176 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:45:55.016 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:45:55.016 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:45:55.125 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:46:56.570 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:46:56.573 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:46:56.583 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:46:57.244 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:46:57.244 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:46:57.432 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:20.352 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:20.364 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:20.365 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:21.214 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:47:21.214 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:47:21.307 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:33.885 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:33.887 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:33.889 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:34.829 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:47:34.829 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:47:34.918 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:43.295 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:43.297 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:43.299 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:44.245 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:47:44.245 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:47:44.270 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:52.580 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:52.580 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:52.581 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:47:53.532 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:47:53.532 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:47:53.624 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:48:27.385 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:48:27.386 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:48:27.622 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:48:28.275 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:48:28.275 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:48:28.417 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:48:45.755 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:48:45.797 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:48:45.805 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:48:46.616 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:48:46.616 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:48:46.724 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:06.041 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:06.043 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:06.045 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:08.031 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:49:08.031 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:49:08.117 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:31.652 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:31.653 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:31.656 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:33.096 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:49:33.096 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:49:34.251 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:57.798 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:57.798 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:57.799 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:49:58.712 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:49:58.712 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:49:58.800 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:50:51.863 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:50:51.864 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:50:51.866 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:50:52.898 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:50:52.898 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:50:53.035 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:51:30.294 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:51:30.297 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:51:30.301 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:51:31.262 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:51:31.262 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:51:31.362 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:51:49.254 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:51:49.254 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:51:49.255 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:51:50.179 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:51:50.179 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:51:50.251 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:06.685 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:06.685 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:06.686 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:07.493 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:52:07.493 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:52:07.615 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:25.756 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:25.756 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:25.757 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:26.781 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:52:26.781 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:52:26.823 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:48.807 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:48.807 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:48.818 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:52:49.797 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:52:49.797 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:52:49.826 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:53:12.960 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:53:12.961 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:53:12.962 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:53:14.058 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:53:14.058 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:53:14.159 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:54:14.985 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:54:14.986 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:54:14.987 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:54:15.995 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:54:15.995 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:54:16.048 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:54:43.002 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:54:43.002 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:54:43.003 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:54:44.012 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:54:44.012 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:54:44.088 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:10.687 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:10.687 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:10.688 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:11.677 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:55:11.677 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:55:11.723 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:20.622 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:20.622 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:20.623 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:21.660 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:55:21.660 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:55:21.678 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:47.816 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:47.817 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:47.818 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:55:48.811 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:55:48.811 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:55:48.852 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:09.536 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:09.537 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:09.539 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:10.378 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:56:10.378 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:56:10.423 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:19.525 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:19.525 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:19.525 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:20.522 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:56:20.522 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:56:20.543 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:45.402 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:45.405 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:45.407 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:56:46.446 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:56:46.447 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:56:46.567 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:59:22.970 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:59:22.972 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:59:22.983 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 08:59:23.705 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 08:59:23.705 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 08:59:24.018 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:00:05.701 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:00:05.702 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:00:05.716 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:00:08.632 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:00:08.633 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:00:08.809 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:03.284 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:03.346 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:03.380 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:04.289 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:01:04.289 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:01:04.782 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:20.266 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:20.267 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:20.269 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:21.282 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:01:21.282 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:01:21.405 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:32.598 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:32.598 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:32.610 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:33.635 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:01:33.635 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:01:33.756 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:50.161 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:50.162 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:50.163 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:01:51.063 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:01:51.063 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:01:51.155 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:02:25.116 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:02:25.117 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:02:25.119 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:02:25.955 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:02:25.955 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:02:26.088 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:02:38.135 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:02:38.148 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:02:38.150 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:02:38.920 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:02:38.920 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:02:39.037 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:01.599 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:01.602 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:01.620 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:02.417 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:03:02.417 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:03:02.572 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:18.941 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:18.943 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:18.945 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:19.834 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:03:19.834 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:03:19.944 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:40.181 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:40.182 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:40.182 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:03:41.152 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:03:41.152 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:03:41.198 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:15.298 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:15.301 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:15.303 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:16.083 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:04:16.083 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:04:16.171 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:30.744 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:30.744 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:30.745 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:31.764 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:04:31.764 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:04:31.809 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:43.734 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:43.735 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:43.737 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:04:44.697 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:04:44.697 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:04:44.726 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:02.807 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:02.808 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:02.809 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:03.714 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:05:03.714 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:05:03.775 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:25.198 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:25.198 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:25.199 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:26.230 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:05:26.230 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:05:26.318 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:37.850 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:37.850 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:37.851 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:38.730 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:05:38.730 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:05:38.756 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:51.243 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:51.243 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:51.244 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:05:52.155 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:05:52.155 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:05:52.196 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:06.022 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:06.034 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:06.036 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:07.021 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:06:07.021 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:06:07.093 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:18.488 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:18.489 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:18.489 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:19.430 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:06:19.430 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:06:19.456 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:55.688 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:55.730 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:55.737 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:06:56.005 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:06:56.005 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:06:56.135 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:07:30.089 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:07:30.090 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:07:30.092 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:07:30.847 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:07:30.847 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:07:30.951 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:07:55.266 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:07:55.267 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:07:55.270 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:07:55.781 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:07:55.781 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:07:55.844 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:10.736 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:10.736 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:10.738 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:11.727 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:08:11.727 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:08:12.019 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:29.839 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:29.855 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:29.899 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:30.193 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:08:30.194 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:08:30.469 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:50.522 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:50.523 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:50.524 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:08:51.250 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:08:51.250 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:08:51.426 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:09:14.994 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:09:14.995 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:09:14.996 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:09:15.944 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:09:15.944 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:09:16.041 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:09:38.862 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:09:38.886 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:09:38.887 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:09:39.830 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:09:39.830 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:09:39.954 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:03.450 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:03.455 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:03.491 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:04.290 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:10:04.290 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:10:04.447 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:27.001 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:27.003 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:27.069 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:27.870 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:10:27.870 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:10:27.991 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:50.077 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:50.078 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:50.080 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:10:50.951 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:10:50.951 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:10:51.059 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:09.894 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:09.897 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:09.903 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:10.814 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:11:10.814 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:11:10.964 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:28.955 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:28.956 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:28.967 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:29.813 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:11:29.813 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:11:29.905 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:47.345 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:47.345 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:47.346 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:11:48.263 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:11:48.263 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:11:48.315 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:09.813 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:09.815 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:09.828 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:10.598 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:12:10.598 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:12:10.735 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:35.794 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:35.795 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:35.796 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:36.788 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:12:36.788 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:12:36.931 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:55.205 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:55.220 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:55.222 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:12:56.115 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:12:56.115 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:12:56.196 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:13.094 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:13.096 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:13.108 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:14.065 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:13:14.065 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:13:14.186 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:31.965 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:31.966 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:31.980 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:32.847 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:13:32.847 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:13:32.922 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:54.838 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:54.839 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:54.841 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:13:55.712 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:13:55.712 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:13:55.826 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:14:10.585 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:14:10.614 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:14:10.651 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:14:11.507 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:14:11.507 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:14:11.606 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:14:40.596 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:14:40.600 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:14:40.603 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:14:41.552 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:14:41.552 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:14:41.650 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:01.280 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:01.281 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:01.285 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:02.225 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:15:02.226 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:15:02.335 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:33.375 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:33.381 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:33.384 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:34.200 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:15:34.200 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:15:34.319 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:52.418 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:52.420 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:52.451 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:15:53.187 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:15:53.187 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:15:53.336 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:16:21.320 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:16:21.323 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:16:21.340 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:16:22.183 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:16:22.183 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:16:22.246 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:16:35.564 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:16:35.593 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:16:35.597 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:17:26.439 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:17:26.441 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:17:26.898 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:03.681 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:03.683 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:03.686 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:04.588 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:18:04.588 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:18:04.861 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:35.893 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:35.895 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:35.898 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:36.620 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:18:36.620 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:18:36.741 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:51.457 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:51.461 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:51.463 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:18:52.378 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:18:52.378 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:18:52.501 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:06.899 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:06.900 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:06.901 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:07.830 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:19:07.830 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:19:07.936 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:26.856 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:26.857 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:26.859 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:27.349 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:19:27.349 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:19:27.493 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:45.008 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:45.009 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:45.011 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:19:45.947 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:19:45.948 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:19:46.069 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:20:10.269 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:20:10.276 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:20:10.288 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:20:11.151 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:20:11.151 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:20:11.257 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:21:12.807 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:21:12.821 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:21:12.830 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:21:13.813 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:21:13.813 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:21:13.899 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:21:58.995 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:21:58.996 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:21:58.997 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:22:00.052 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:22:00.052 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:22:00.202 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:23:05.520 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:23:05.521 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:23:05.522 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:23:06.405 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:23:06.405 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:23:06.509 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:24:05.112 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:24:05.115 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:24:05.117 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:24:05.952 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:24:05.952 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:24:06.038 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:25:33.324 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:25:33.328 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:25:33.329 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:25:34.281 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:25:34.281 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:25:34.399 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:27:04.327 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:27:04.329 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:27:04.334 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:27:05.283 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:27:05.283 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:27:05.380 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:29:25.866 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:29:25.896 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:29:25.941 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:29:26.833 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:29:26.833 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:29:26.988 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:30:41.982 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:30:41.983 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:30:41.986 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:30:44.912 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:30:44.912 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:30:45.034 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:31:28.619 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:31:28.626 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:31:28.636 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:31:29.466 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:31:29.467 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:31:29.615 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:32:09.564 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:32:09.565 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:32:09.567 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:32:10.600 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:32:10.600 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:32:10.741 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:33:52.778 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:33:52.783 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:33:52.792 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:33:53.647 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:33:53.647 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:33:53.830 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:34:22.909 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:34:22.910 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:34:22.911 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:34:29.777 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:34:29.777 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:34:29.936 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:34:54.694 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:34:54.695 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:34:54.698 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:34:58.257 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:34:58.257 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:34:58.391 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:35:23.142 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:35:23.143 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:35:23.145 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:35:25.580 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:35:25.580 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:35:25.680 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:37:09.978 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:37:09.985 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:37:09.989 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:37:10.854 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:37:10.854 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:37:10.984 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:38:03.981 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:38:03.983 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:38:03.987 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:38:04.963 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:38:04.963 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:38:05.108 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:39:40.560 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:39:40.560 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:39:40.562 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:39:41.506 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:39:41.506 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:39:41.601 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:40:32.264 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:40:32.266 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:40:32.268 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:40:33.163 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:40:33.163 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:40:33.303 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:40:56.312 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:40:56.317 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:40:56.375 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:40:58.279 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:40:58.279 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:40:58.391 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:41:42.767 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:41:42.791 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:41:42.843 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:41:43.663 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:41:43.663 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:41:43.753 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:42:11.743 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:42:11.757 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:42:11.760 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:42:12.616 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:42:12.617 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:42:12.751 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:42:46.410 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:42:46.412 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:42:46.427 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:42:47.281 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:42:47.281 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:42:47.393 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:45:27.900 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:45:27.917 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:45:27.949 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:45:28.328 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:45:28.330 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:45:28.595 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:46:27.600 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:46:27.601 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:46:27.626 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:46:28.519 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:46:28.519 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:46:28.575 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:47:17.286 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:47:17.288 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:47:17.296 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:47:22.020 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:47:22.020 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:47:22.193 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:48:04.923 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:48:04.923 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:48:05.028 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:48:05.751 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:48:05.751 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:48:05.888 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:48:46.926 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:48:46.930 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:48:46.934 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:48:47.560 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:48:47.560 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:48:47.677 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:49:08.479 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:49:08.482 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:49:08.486 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:49:09.498 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:49:09.498 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:49:09.608 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:49:30.362 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:49:30.368 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:49:30.377 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:49:31.312 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:49:31.312 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:49:31.406 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:50:03.311 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:50:03.341 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:50:03.347 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:50:04.091 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:50:04.091 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:50:04.221 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:50:24.557 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:50:24.558 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:50:24.560 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:50:25.529 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-02 09:50:25.529 xcodebuild[21786:63306] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-02 09:50:25.618 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:53:51.423 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:53:51.424 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:53:51.429 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:53:51.762 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:53:51.763 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:53:51.779 xcodebuild[21786:63306] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 09:54:29.458 xcodebuild[21786:63306] [MT] IDETestOperationsObserverDebug: 4895.533 elapsed -- Testing started completed.
+2027-01-02 09:54:29.458 xcodebuild[21786:63306] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 09:54:29.458 xcodebuild[21786:63306] [MT] IDETestOperationsObserverDebug: 4895.533 sec, +4895.533 sec -- end
+Failing tests:
+	CreateFlowTests.testTitleNamesThePainting()
+	DynamicTypeUITests.testNewPaintingTitleAndSamples()
+	PaintingTipsTests.testOneTapOnMoreOpensItsMenuUnderTheTip()
+
+** TEST EXECUTE FAILED **
+
+Testing started

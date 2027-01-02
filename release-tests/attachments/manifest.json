@@ -1,0 +1,764 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "41F2808A-A6BF-42C9-BCA8-0650F8AFFCA8.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "fills_0_C89C2A16-3CC0-404D-92FE-7AC6DC349454.png",
+        "timestamp" : 1798879077.499
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/paintedRegionsShowTheirPaintAndTheRestIsPaper()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/paintedRegionsShowTheirPaintAndTheRestIsPaper()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "09586AC3-2F0C-4B62-893B-471721976CA6.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "outlines-finished_0_7603FFE8-576D-4713-A8D6-2F631F22AD0E.png",
+        "timestamp" : 1798879077.727
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "042A5A47-8865-477C-9C04-6B628E22B05F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "outlines-blank_0_8C328729-7E8E-41C0-A8A7-5F2188686B08.png",
+        "timestamp" : 1798879077.71
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/outlinesDarkenOpenBoundariesAndDissolveBetweenPaintedRegions()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/outlinesDarkenOpenBoundariesAndDissolveBetweenPaintedRegions()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "6A632C81-E8B5-476A-A7D6-8EE76AAFD974.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "numbers_0_E92F207C-C9B7-4A42-81C8-7B1BFAA6779B.png",
+        "timestamp" : 1798879077.856
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/numbersAppearWhenLegibleAndVanishOncePainted()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/numbersAppearWhenLegibleAndVanishOncePainted()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "E33B0BA5-F845-42AA-8632-9D070C12AA1D.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "highlight_0_3C71E126-D9EC-4BA9-B082-CC802FEF0641.png",
+        "timestamp" : 1798879077.902
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/selectedColorIsHighlighted()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/selectedColorIsHighlighted()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "435C3ADD-A8D6-4096-8F98-E87422665411.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "large-timings_0_CFAE7F9E-7897-4AB9-8D51-76F16FA13934.txt",
+        "timestamp" : 1798879078.477
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "5F012DE8-BD7A-4A52-A2FB-E15371760B99.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "large_0_0221FD94-CB02-4831-B4E3-E8E297ED9162.png",
+        "timestamp" : 1798879078.474
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/largeTemplateBuildsAndRendersQuickly()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/largeTemplateBuildsAndRendersQuickly()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "EE2B15E3-6691-4802-A297-75C7AF564C52.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "real-template-timings_0_5076DE1B-BBE9-41BD-8954-A1AAF031E457.txt",
+        "timestamp" : 1798879079.662
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/realTemplateFrameCost()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/realTemplateFrameCost()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "BA2EEF81-1D0D-4FFC-892F-9A28E2439309.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "photo-overlay_0_F152A9D3-9C02-42CC-AD43-98F2283DDF9C.png",
+        "timestamp" : 1798879079.713
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/photoOverlayCoversTheCanvasExactly()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/photoOverlayCoversTheCanvasExactly()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "798FA0DB-D939-4607-80C5-E456FBF5E253.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "timelapse-frame_0_85E008B9-6571-434C-8203-A275C4421267.png",
+        "timestamp" : 1798879079.754
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/timelapseFramesReplayTheStrokeLog()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/timelapseFramesReplayTheStrokeLog()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "0C1B2475-17B4-47AC-BAA7-3115884E5EEB.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "dark-paper-highlight_0_2C54FA4B-2F34-49BD-AD08-A48442435C8E.png",
+        "timestamp" : 1798879079.841
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "6C99BF8B-2EC0-413B-8D03-F968A7EB4562.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "dark-paper_0_E95744EF-F417-4E12-9D22-D11CC9C07C5D.png",
+        "timestamp" : 1798879079.794
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/darkPaperKeepsPaintAndLightensPaperNumbersAndHighlight()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/darkPaperKeepsPaintAndLightensPaperNumbersAndHighlight()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "30CB8A3B-6F2E-4EC5-9805-CFF7F110EB10.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "dark-paper-rim_0_A05644EB-90D0-4E46-88DB-9B332AAB6163.png",
+        "timestamp" : 1798879079.867
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/darkPaperDrawsARimInsteadOfAShadow()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/darkPaperDrawsARimInsteadOfAShadow()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "F188479A-6104-48AD-8001-969C15A8EC65.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "handoff-page_0_474BED82-6809-41E6-9E2E-2D66C8D0989B.png",
+        "timestamp" : 1798879080.22
+      }
+    ],
+    "testIdentifier" : "CanvasRenderTests/theHandoffPageCoversThePage()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/CanvasRenderTests/theHandoffPageCoversThePage()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "38FE4695-20A1-46F9-B852-955AD4787680.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "feedback-marked_0_38EABF08-9876-42F5-8D32-DCE959CAA791.png",
+        "timestamp" : 1798879525.148
+      }
+    ],
+    "testIdentifier" : "FeedbackTests/bundleIsAPictureAndAZip()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/FeedbackTests/bundleIsAPictureAndAZip()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "A92884BD-2484-41D5-BC2B-B63AC88FE338.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "finished-without-lines_0_C1EFE51E-62F1-4AE7-9DDD-BA2AE8635188.png",
+        "timestamp" : 1798879528.254
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "EA917583-222D-48B2-8EE1-C3EBB32F12C6.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "finished-with-lines_0_A2CA072C-5831-45F6-B576-C4E68A6EC96B.png",
+        "timestamp" : 1798879528.167
+      }
+    ],
+    "testIdentifier" : "FinishedWithoutLinesTests/theCanvasDrawsTheFinishedPictureWithoutItsInk()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/FinishedWithoutLinesTests/theCanvasDrawsTheFinishedPictureWithoutItsInk()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "889BABC9-D730-4D33-8374-900C348DCA6B.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "picture-without-lines-thumbnail_0_F3B524EC-61AE-4060-8839-3831AAEDC27B.png",
+        "timestamp" : 1798879528.496
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "2290DB4E-F303-46F4-8C5E-35774F59BE63.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "picture-without-lines-finished_0_61E11B94-694F-42E0-BAFB-6FE85823A737.png",
+        "timestamp" : 1798879528.428
+      }
+    ],
+    "testIdentifier" : "FinishedWithoutLinesTests/picturesDrawTheFinishedPictureWithoutItsInk()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/FinishedWithoutLinesTests/picturesDrawTheFinishedPictureWithoutItsInk()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "BFD7D5EB-70D4-47E5-8A66-9AA5B2582907.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "hed-fixture-comparison_0_CD05888E-B034-4C56-AAFE-3E9D759417DE.txt",
+        "timestamp" : 1798879666.651
+      }
+    ],
+    "testIdentifier" : "EdgeDetectorTests/edgeMapMatchesThePyTorchReference()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/EdgeDetectorTests/edgeMapMatchesThePyTorchReference()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "263F5E90-ADE1-40E0-A8DC-70E7A5C9E574.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "lineart-fixture-comparison_0_692F4859-0E0B-49F0-B8FE-ED0AFC544EA6.txt",
+        "timestamp" : 1798879667.147
+      }
+    ],
+    "testIdentifier" : "EdgeDetectorTests/lineDrawingMatchesThePyTorchReferenceAndCombinesWithHED()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/EdgeDetectorTests/lineDrawingMatchesThePyTorchReferenceAndCombinesWithHED()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "8F5359A3-0069-415E-96AE-15BA74A3BE5C.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "hed-timings_0_95F60A56-F517-4402-8D5B-6E5C520ED8F4.txt",
+        "timestamp" : 1798879682.519
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "D548760F-7D1D-4454-B764-C98932791810",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "red-fox-hed-edges_0_D6589376-8255-476B-8BF5-B3E8FA684A51.pgm",
+        "timestamp" : 1798879682.519
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "D384800F-2533-44D1-AFD3-1EC8B9633739",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "red-fox-hed-input_0_101C5E4D-5963-4DC2-AA27-3BB29CDDC2AC.ppm",
+        "timestamp" : 1798879682.518
+      }
+    ],
+    "testIdentifier" : "EdgeDetectorTests/edgeMapIsIdenticalAcrossRunsAtTheModelsSize()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/EdgeDetectorTests/edgeMapIsIdenticalAcrossRunsAtTheModelsSize()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "E0DEE8A9-1EA5-41A0-8F37-A3A6846C947A.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "face-fixture-eyes_0_1A495A30-B325-485C-B8F6-09EA9DCED408.txt",
+        "timestamp" : 1798879697.13
+      }
+    ],
+    "testIdentifier" : "EyeFinderTests/findsBothEyesOfAFaceWithTheirIrises()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/EyeFinderTests/findsBothEyesOfAFaceWithTheirIrises()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "A0E564A2-E63C-403B-A5F6-073FBBFA74B9.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "writing-unpainted_0_1E2B31AF-C5A9-41C2-A7BA-93F03F5F0F23.png",
+        "timestamp" : 1798879738.265
+      }
+    ],
+    "testIdentifier" : "LineArtRenderingTests/canvasTurnsWritingOverDarkPaintLightAsItsRegionIsPainted()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/LineArtRenderingTests/canvasTurnsWritingOverDarkPaintLightAsItsRegionIsPainted()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "019E97A3-23F7-43F4-8BB3-E6B4CD94282F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "book-mosaic-selected_0_D0899C57-0882-4A05-B5B3-DEF60D7263D4.png",
+        "timestamp" : 1798879739.256
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "75AB7662-0863-4BF3-B93A-7CEBA02B421D.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "book-mosaic_0_EA1EBC6A-674C-4363-826E-83CBDC7800B4.png",
+        "timestamp" : 1798879738.999
+      }
+    ],
+    "testIdentifier" : "LineArtRenderingTests/coloringBookDrawsTheDrawingOverEverything()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/LineArtRenderingTests/coloringBookDrawsTheDrawingOverEverything()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "5F8D797D-B684-4761-A492-9C82E8FCE8BA.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "book-stripes-print_0_7E9248BC-D616-4F5F-AB49-AE53F119BACF.png",
+        "timestamp" : 1798879739.401
+      }
+    ],
+    "testIdentifier" : "LineArtRenderingTests/coloringBookPicturesAndPrint()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/LineArtRenderingTests/coloringBookPicturesAndPrint()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "06B22142-31A7-4C30-A1A6-A719CC752A4E.pdf",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "book-fox_0_DDEECEE5-767C-4422-A3EA-4CCC5864C8A2.pdf",
+        "timestamp" : 1798879740.4
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "ABB07D37-1C2D-4617-A194-B89E5438EC52.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "book-fox-finished_0_CB139959-EC8F-42E2-8182-6C1C401A6C10.png",
+        "timestamp" : 1798879740.314
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "248327A0-140F-44E8-8EE2-EF5AB3321D6C.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "book-fox-thumbnail_0_ADE747E7-7925-4502-9643-DB9BDDDEC374.png",
+        "timestamp" : 1798879740.274
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "8ACE87E6-F7CD-44B6-A883-C3D742634DDF.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "book-fox-canvas_0_3C97A252-A72D-42A2-A5E9-F608697D1B99.png",
+        "timestamp" : 1798879740.241
+      }
+    ],
+    "testIdentifier" : "LineArtRenderingTests/coloringBookPicturesForReview()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/LineArtRenderingTests/coloringBookPicturesForReview()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "B411DADB-C66D-4A6A-9F43-219DD1FA67D4.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "fox-subjects_0_9073D537-D030-4E7B-82AF-395B9C7F7B7E.png",
+        "timestamp" : 1798879744.917
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "28BEAD33-C544-4859-A4F4-81CB078DA980.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "fox-subjects_0_67143321-FEA1-4DBA-A35E-1DB486FFD72C.txt",
+        "timestamp" : 1798879744.856
+      }
+    ],
+    "testIdentifier" : "ObjectFinderTests/foxSilhouetteIsWellFormedAndRecorded()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/ObjectFinderTests/foxSilhouetteIsWellFormedAndRecorded()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "4A7D528B-4E40-4328-89AE-DE733EF5A807.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "zoomed-out-drag-timings_0_EC0927CB-D3AA-409A-9B86-E7DEE793F272.txt",
+        "timestamp" : 1798879769.808
+      }
+    ],
+    "testIdentifier" : "PaintingSessionTests/zoomedOutDragIsFast()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/PaintingSessionTests/zoomedOutDragIsFast()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "1AF630D0-6E87-464F-98C7-7688E3136F84.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "print-preview-painted_0_ED1F5BCB-B6E7-4A46-AA91-C202F9F40AD9.png",
+        "timestamp" : 1798879787.264
+      }
+    ],
+    "testIdentifier" : "PrintLayoutTests/thePreviewDrawsEveryPage()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/PrintLayoutTests/thePreviewDrawsEveryPage()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "C8BBC82D-3435-4725-99CE-52EDA5BBF5B8.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "print-layers-hints-720x483_0_5BA17DC0-1744-4142-868B-5EFACF829BC3.png",
+        "timestamp" : 1798879788.013
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "BF6407DA-1699-4C19-B81D-BEDE987EFABC.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "print-layers-hints-60x40_0_3B6E32C4-4DDE-4998-A0E3-AFA0D4302782.png",
+        "timestamp" : 1798879787.824
+      }
+    ],
+    "testIdentifier" : "PrintLayoutTests/eachLayerChangesThePage()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/PrintLayoutTests/eachLayerChangesThePage()"
+  },
+  {
+    "attachments" : [
+      {
+        "arguments" : [
+          "true"
+        ],
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "3EACB0CE-DD1B-457C-B1B8-52CB46C5B416.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "stripes-template-vector_0_B86DE878-8478-4806-B10C-90338FF9F76F.png",
+        "timestamp" : 1798879795.507
+      },
+      {
+        "arguments" : [
+          "false"
+        ],
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "70BAE5A4-6BF9-48ED-B6B7-BC34B6AFC97F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "stripes-template-raster_0_D47E0DD7-814A-4C20-8971-CF8C3845AC45.png",
+        "timestamp" : 1798879795.51
+      }
+    ],
+    "testIdentifier" : "RasterizerTests/templateHasPaperOutlinesAndNumbers(vector:)",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/RasterizerTests/templateHasPaperOutlinesAndNumbers(vector:)"
+  },
+  {
+    "attachments" : [
+      {
+        "arguments" : [
+          "false"
+        ],
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "3BD99A9F-CC9D-4DF5-A241-B0630472BF2A.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "three-digit-number-template_0_0C0999BD-48CF-455B-9697-22B904F41C95.png",
+        "timestamp" : 1798879795.565
+      },
+      {
+        "arguments" : [
+          "true"
+        ],
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "72598951-E702-46F4-895D-03516745F7DE.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "three-digit-number-printable_0_ED8EC2CD-7ED9-43D3-A274-283EC52ABD01.png",
+        "timestamp" : 1798879795.567
+      }
+    ],
+    "testIdentifier" : "RasterizerTests/threeDigitNumbersFit(printable:)",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/RasterizerTests/threeDigitNumbersFit(printable:)"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "7C823089-BCBB-4346-87D6-580A9EF3F0B9.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "great-wave-numbers_0_01061FDC-8CFA-4749-BD19-86CA8F015336.png",
+        "timestamp" : 1798879796.396
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "F0AE8F85-1041-4979-97D5-984621B0493B.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "great-wave-finished_0_FF682B46-F793-47B3-82AD-95F8E231A088.png",
+        "timestamp" : 1798879796.396
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "D4CFB4FE-0B0B-4365-A40A-318FED0A7465.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "great-wave-thumbnail-40_0_D412B3CE-D7B7-4DBA-897E-0F924FF3DE2D.png",
+        "timestamp" : 1798879796.396
+      }
+    ],
+    "testIdentifier" : "RasterizerTests/rendersGeneratedSample()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/RasterizerTests/rendersGeneratedSample()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "CE561FC7-2F07-4164-A347-F42BD3993307.pdf",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "stripes_0_04A42F92-B48B-455D-95F4-7B2811C1C68F.pdf",
+        "timestamp" : 1798879797.516
+      }
+    ],
+    "testIdentifier" : "PDFExporterTests/documentHasTemplateAndColorKeyPages()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/PDFExporterTests/documentHasTemplateAndColorKeyPages()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "8757E3B5-BE58-49C7-B828-24326BBA5E54.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "great-wave-pdf-page2_0_409C1E62-64C3-4098-9E62-F5F3283E57B5.png",
+        "timestamp" : 1798879798.193
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "DD34BD58-824A-46BE-A1F1-A73C38EF93C6.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "great-wave-pdf-page1_0_37898F61-5121-4AB0-BA1B-4A1F8AE4D462.png",
+        "timestamp" : 1798879798.115
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "583A3B1F-426D-43FF-A9F0-613A10B1874A.pdf",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "great-wave_0_843A3F72-1E4C-4177-B431-207965D45E21.pdf",
+        "timestamp" : 1798879798.058
+      }
+    ],
+    "testIdentifier" : "PDFExporterTests/samplePDFRendersPages()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/PDFExporterTests/samplePDFRendersPages()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "0A43627F-6928-498F-B5EA-5E0E64268807.pdf",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "stripes-nicknames_0_A1E74355-D165-4EBC-A442-63D869BFC529.pdf",
+        "timestamp" : 1798879798.275
+      }
+    ],
+    "testIdentifier" : "PDFExporterTests/colorKeyShowsNicknameShadeAndHex()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/PDFExporterTests/colorKeyShowsNicknameShadeAndHex()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "DE993B46-9126-4C9F-BAFF-DD04C2F9CE0A.pdf",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "stripes-sheets_0_8070E7BE-D5BD-4BB2-8F15-65F8CF7B9210.pdf",
+        "timestamp" : 1798879798.334
+      }
+    ],
+    "testIdentifier" : "PDFExporterTests/largeTemplatesPrintOnSheetsWithLegibleNumbers()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/PDFExporterTests/largeTemplatesPrintOnSheetsWithLegibleNumbers()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "E3FF12E8-D677-4785-B4CE-A47BD8FB2183.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "text-finder-lines_0_814C547E-1A1B-4A3C-9420-5DC1B999FCB2.txt",
+        "timestamp" : 1798879816.148
+      }
+    ],
+    "testIdentifier" : "TextFinderTests/noteLinesAreWellFormedAndRecorded()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/TextFinderTests/noteLinesAreWellFormedAndRecorded()"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DF194606-3081-4837-A52D-44184D093F87",
+        "deviceName" : "PBN-ipad",
+        "exportedFileName" : "DEF3061D-141D-45AA-8310-B556DBC75848.txt",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "zen-demo-pacing_0_EE4C8166-66B9-4541-BA4D-3C220C5CDFA8.txt",
+        "timestamp" : 1798879944.168
+      }
+    ],
+    "testIdentifier" : "ZenDemoPacingTests/theDemoKeepsTheSettingsScreenSmooth()",
+    "testIdentifierURL" : "test://com.apple.xcode/PaintByNumber/PaintByNumberTests/ZenDemoPacingTests/theDemoKeepsTheSettingsScreenSmooth()"
+  }
+]
